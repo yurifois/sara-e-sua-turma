@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do site | Sara e Sua Turma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sol: #ffc93c; --papel: #fff4dc; --tinta: #1d1033; --vermelho: #e8333a; --roxo: #8e3fd0;
+    --verde: #1f9d55; --cinza: #6b5f7a; --linha: #eadfc6; --branco: #fff;
+    --display: "Bricolage Grotesque", system-ui, sans-serif; --texto: "Figtree", system-ui, sans-serif;
+    --sombra: 0 14px 30px -16px rgba(29,16,51,.35); --mola: cubic-bezier(.34,1.56,.64,1); --suave: cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 16px/1.5 var(--texto); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.03em; margin: 0; line-height: 1.05; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--roxo); outline-offset: 2px; }
+  img { display: block; max-width: 100%; }
+  .oculto { display: none !important; }
+
+  .demo { background: var(--roxo); color: #fff; text-align: center; padding: 8px 16px; font-weight: 700; font-size: 14px; }
+
+  /* Topo */
+  .topo { background: var(--sol); padding: 20px clamp(16px, 4vw, 40px) 0; position: sticky; top: 0; z-index: 5; box-shadow: 0 1px 0 rgba(29,16,51,.1); }
+  .topo__linha { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; max-width: 1180px; margin: 0 auto; }
+  .topo h1 { font-size: clamp(22px, 3vw, 30px); }
+  .topo h1 small { display: block; font: 700 13px var(--texto); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+  .publicar { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .publicar__estado { font-size: 14px; text-align: right; line-height: 1.3; min-width: 0; overflow-wrap: break-word; }
+  #btn-publicar { flex-shrink: 0; }
+  .publicar__estado b { display: block; }
+  .abas { display: flex; gap: 4px; max-width: 1180px; margin: 16px auto 0; overflow-x: auto; scrollbar-width: none; }
+  .aba {
+    border: 0; background: transparent; padding: 12px 18px; border-radius: 16px 16px 0 0; cursor: pointer;
+    font: 800 17px var(--display); white-space: nowrap; display: flex; align-items: center; gap: 8px;
+  }
+  .aba span { background: rgba(29,16,51,.12); border-radius: 99px; padding: 0 8px; font-size: 13px; }
+  .aba[aria-selected="true"] { background: var(--papel); }
+  .aba[aria-selected="true"] span { background: var(--tinta); color: var(--sol); }
+
+  /* Botões */
+  .botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+    border-radius: 999px; border: 2.5px solid var(--tinta); background: transparent; cursor: pointer;
+    font: 800 16px var(--display); text-decoration: none; transition: transform .3s var(--mola), background .2s, color .2s;
+  }
+  .botao:hover { transform: translateY(-2px); }
+  .botao:disabled { opacity: .5; cursor: wait; transform: none; }
+  .botao--cheio { background: var(--vermelho); border-color: var(--vermelho); color: #fff; box-shadow: 0 5px 0 #a71d23; }
+  .botao--escuro { background: var(--tinta); border-color: var(--tinta); color: var(--sol); }
+  .botao--pequeno { min-height: 38px; padding: 0 14px; font-size: 14px; border-width: 2px; }
+  .botao--pendente { position: relative; }
+  .botao--pendente::after {
+    content: attr(data-pendentes); position: absolute; top: -8px; right: -6px; min-width: 24px; height: 24px; padding: 0 6px;
+    border-radius: 99px; background: var(--tinta); color: var(--sol); font-size: 13px; display: grid; place-items: center;
+  }
+
+  /* Conteúdo */
+  main { max-width: 1180px; margin: 0 auto; padding: 28px clamp(16px, 4vw, 40px) 80px; }
+  .barra { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .barra h2 { font-size: clamp(26px, 3.4vw, 38px); margin-right: auto; }
+  .busca { min-height: 48px; border: 2px solid var(--linha); background: #fff; border-radius: 999px; padding: 0 18px; width: min(320px, 100%); }
+  .ajuda { background: #fff; border-radius: 18px; padding: 14px 18px; margin-bottom: 22px; font-size: 15px; border: 2px dashed var(--linha); }
+
+  .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; list-style: none; margin: 0; padding: 0; }
+  .lista--linhas { grid-template-columns: 1fr; gap: 10px; }
+  .item { background: #fff; border-radius: 20px; box-shadow: var(--sombra); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform .3s var(--mola); }
+  .item:hover { transform: translateY(-3px); }
+  .item--escondido { opacity: .55; }
+  .item__img { aspect-ratio: 1; background: var(--papel) center / contain no-repeat; position: relative; }
+  .item__img--video { aspect-ratio: 16 / 9; background-size: cover; }
+  .item__img--pers { background-size: contain; background-color: #fff8e8; }
+  .item__selo { position: absolute; top: 10px; left: 10px; font: 700 12px var(--texto); padding: 3px 10px; border-radius: 99px; background: var(--verde); color: #fff; }
+  .item--escondido .item__selo { background: var(--cinza); }
+  .item__corpo { padding: 14px 16px 16px; display: grid; gap: 10px; align-content: space-between; }
+  .item__titulo { font: 800 17px/1.15 var(--display); }
+  .item__sub { font-size: 13px; color: var(--cinza); }
+  .item__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+  .linha { background: #fff; border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+  .linha.item--escondido { opacity: .55; }
+  .linha__titulo { font-weight: 700; }
+  .vazio { text-align: center; padding: 60px 20px; color: var(--cinza); }
+
+  /* Editor (gaveta lateral) */
+  .fundo { position: fixed; inset: 0; background: rgba(29,16,51,.45); z-index: 20; opacity: 0; transition: opacity .3s; }
+  .fundo.aberto { opacity: 1; }
+  .gaveta {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--papel); z-index: 21;
+    display: grid; grid-template-rows: auto 1fr auto; transform: translateX(100%); transition: transform .45s var(--suave);
+    box-shadow: -20px 0 60px -20px rgba(29,16,51,.5);
+  }
+  .gaveta.aberta { transform: none; }
+  .gaveta__topo { padding: 22px 24px 14px; display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--linha); }
+  .gaveta__topo h2 { font-size: 26px; margin-right: auto; }
+  .fechar { border: 0; background: var(--tinta); color: var(--sol); width: 42px; height: 42px; border-radius: 50%; cursor: pointer; font: 800 15px var(--display); }
+  .gaveta__corpo { overflow-y: auto; padding: 20px 24px 28px; display: grid; gap: 18px; align-content: start; }
+  .gaveta__rodape { padding: 16px 24px; border-top: 2px solid var(--linha); display: flex; gap: 12px; justify-content: flex-end; background: #fff8e8; }
+
+  .campo { display: grid; gap: 6px; }
+  .campo label, .campo legend { font: 800 15px var(--display); }
+  .campo .obrig { color: var(--vermelho); }
+  .campo small { color: var(--cinza); font-size: 13px; }
+  .campo input[type="text"], .campo input[type="url"], .campo input[type="number"], .campo textarea, .campo select {
+    width: 100%; min-height: 48px; border: 2px solid var(--linha); border-radius: 14px; background: #fff; padding: 10px 14px;
+  }
+  .campo textarea { min-height: 130px; resize: vertical; }
+  .campo input:focus, .campo textarea:focus, .campo select:focus { border-color: var(--roxo); outline: none; }
+  .campo--erro input, .campo--erro textarea, .campo--erro .soltar { border-color: var(--vermelho) !important; }
+  .campo__erro { color: var(--vermelho); font-weight: 700; font-size: 13px; }
+  fieldset.campo { border: 0; padding: 0; margin: 0; }
+  .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opcao { position: relative; }
+  .opcao input { position: absolute; opacity: 0; }
+  .opcao span { display: inline-block; padding: 7px 14px; border-radius: 99px; border: 2px solid var(--linha); background: #fff; cursor: pointer; font-weight: 600; font-size: 14px; }
+  .opcao input:checked + span { background: var(--tinta); color: var(--sol); border-color: var(--tinta); }
+  .opcao input:focus-visible + span { outline: 3px solid var(--roxo); }
+
+  .soltar {
+    border: 2.5px dashed var(--cinza); border-radius: 18px; background: #fff; min-height: 170px; display: grid; place-items: center;
+    text-align: center; padding: 16px; cursor: pointer; position: relative; overflow: hidden; transition: border-color .2s, background .2s;
+  }
+  .soltar.sobre { border-color: var(--roxo); background: #f6edff; }
+  .soltar img { max-height: 240px; width: auto; border-radius: 12px; }
+  .soltar__texto { font-weight: 700; }
+  .soltar__texto small { display: block; font-weight: 400; color: var(--cinza); }
+  .soltar input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .previa-video { border-radius: 16px; overflow: hidden; aspect-ratio: 16/9; background: var(--tinta) center / cover; position: relative; }
+  .previa-video span { position: absolute; left: 12px; bottom: 12px; background: var(--vermelho); color: #fff; font: 800 14px var(--display); padding: 6px 14px; border-radius: 99px; }
+
+  /* Avisos */
+  .aviso {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); z-index: 40; max-width: min(560px, calc(100% - 32px));
+    background: var(--tinta); color: #fff; padding: 14px 20px; border-radius: 18px; box-shadow: var(--sombra); font-weight: 600;
+    transition: transform .45s var(--mola);
+  }
+  .aviso.visivel { transform: translate(-50%, 0); }
+  .aviso--erro { background: var(--vermelho); }
+  .carregando { text-align: center; padding: 80px 20px; font: 800 22px var(--display); }
+  .carregando::after { content: ""; display: block; width: 44px; height: 44px; margin: 20px auto 0; border-radius: 50%; border: 5px solid var(--sol); border-top-color: var(--vermelho); animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* Administradores */
+  .admins { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 720px; }
+  .admin { background: #fff; border-radius: 16px; box-shadow: var(--sombra); padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .admin__inicial { width: 44px; height: 44px; border-radius: 50%; background: var(--tinta); color: var(--sol); display: grid; place-items: center; font: 800 18px var(--display); flex-shrink: 0; }
+  .admin__dados { margin-right: auto; min-width: 0; }
+  .admin__email { font-weight: 700; overflow-wrap: anywhere; }
+  .admin__selo { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--sol); margin-left: 6px; }
+  .novo-admin { display: flex; gap: 10px; flex-wrap: wrap; max-width: 720px; margin-bottom: 18px; }
+  .novo-admin input { flex: 1 1 260px; min-height: 48px; border: 2px solid var(--linha); border-radius: 999px; background: #fff; padding: 0 18px; }
+  .novo-admin input:focus { border-color: var(--roxo); outline: none; }
+  .quem { font-size: 13px; opacity: .75; }
+  .bloqueio { max-width: 520px; margin: 60px auto; text-align: center; background: #fff; border-radius: 24px; padding: 40px 28px; box-shadow: var(--sombra); display: grid; gap: 14px; }
+  .bloqueio h2 { font-size: 30px; }
+
+  @media (max-width: 640px) {
+    .admin { flex-wrap: wrap; }
+    .publicar { width: 100%; flex-wrap: wrap; margin: 6px 0 0; }
+    .publicar__estado { flex: 1 1 100%; }
+    #btn-publicar { flex: 1 1 100%; }
+    .publicar__estado { text-align: left; }
+    .duas { grid-template-columns: 1fr; }
+    .lista { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .item__corpo { padding: 10px 12px 12px; }
+    .linha { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+  <div class="demo oculto" id="demo">Modo demonstração: as mudanças ficam só nesta tela e nada vai para o site.</div>
+
+  <header class="topo">
+    <div class="topo__linha">
+      <h1><small>Sara e Sua Turma</small>Painel do site</h1>
+      <div class="publicar">
+        <div class="publicar__estado" id="estado"><b>Carregando...</b></div>
+        <button class="botao botao--cheio" id="btn-publicar" disabled>Publicar site</button>
+      </div>
+    </div>
+    <nav class="abas" role="tablist" aria-label="Seções do site" id="abas"></nav>
+  </header>
+
+  <main id="conteudo"><p class="carregando">Abrindo o painel</p></main>
+
+  <div class="fundo oculto" id="fundo"></div>
+  <aside class="gaveta oculto" id="gaveta" role="dialog" aria-modal="true" aria-labelledby="gaveta-titulo">
+    <div class="gaveta__topo">
+      <h2 id="gaveta-titulo">Editar</h2>
+      <button class="fechar" id="fechar" aria-label="Fechar">X</button>
+    </div>
+    <form class="gaveta__corpo" id="form" novalidate></form>
+    <div class="gaveta__rodape">
+      <button class="botao" type="button" id="cancelar">Cancelar</button>
+      <button class="botao botao--escuro" type="submit" form="form" id="salvar">Salvar</button>
+    </div>
+  </aside>
+
+  <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================ Conexão com o back-end
+   Dentro do Google Apps Script usa google.script.run. Fora dele (demonstração) usa um
+   back-end de mentira, alimentado por dados.json, que guarda tudo só na memória. */
+const noGoogle = !!(window.google && google.script && google.script.run);
+
+function api(fn, ...args) {
+  if (noGoogle) {
+    return new Promise((ok, falha) =>
+      google.script.run.withSuccessHandler(ok).withFailureHandler((e) => falha(e && e.message ? e : new Error(String(e))))[fn](...args));
+  }
+  return Demo[fn](...args);
+}
+
+const Demo = {
+  dados: null,
+  chaves: { livros: "id", personagens: "id", midia: "url", videos: "youtube_id" },
+  espera: (ms = 450) => new Promise((r) => setTimeout(r, ms)),
+  async listar() {
+    if (!this.dados) {
+      const r = await fetch("dados.json");
+      this.dados = await r.json();
+      this.dados.pendentes = 0;
+      this.dados.quem = "dono.do.site@exemplo.com";
+      this.dados.ultimaPublicacao = new Date(Date.now() - 3 * 864e5).toISOString();
+    }
+    await this.espera(300);
+    return JSON.parse(JSON.stringify(this.dados));
+  },
+  async salvar(nome, item) {
+    await this.espera();
+    const lista = this.dados[nome], k = this.chaves[nome];
+    if (nome === "videos") item.youtube_id = idYoutube(item.youtube_id || "");
+    if (!item[k] && k === "id") {
+      let base = slug(item.titulo || item.nome), id = base, n = 2;
+      while (lista.some((r) => r.id === id)) id = `${base}-${n++}`;
+      item.id = id;
+    }
+    if (!item[k]) throw new Error("Preencha os campos obrigatórios.");
+    const i = lista.findIndex((r) => String(r[k]) === String(item[k]));
+    const novo = Object.assign({}, i >= 0 ? lista[i] : {}, item);
+    if (!novo.publicado) novo.publicado = "sim";
+    if (!novo.ordem && nome !== "midia") novo.ordem = lista.reduce((m, r) => Math.max(m, Number(r.ordem) || 0), 0) + 1;
+    if (i >= 0) lista[i] = novo; else lista.push(novo);
+    this.dados.pendentes++;
+    return novo;
+  },
+  async alternarPublicado(nome, chave) {
+    await this.espera(250);
+    const r = this.dados[nome].find((x) => String(x[this.chaves[nome]]) === String(chave));
+    r.publicado = String(r.publicado).toLowerCase() === "não" ? "sim" : "não";
+    this.dados.pendentes++;
+    return r.publicado;
+  },
+  async enviarImagem(nome, nomeArquivo, base64, tipo) {
+    await this.espera(700);
+    return { id: "demo-" + Date.now(), arquivo: slug(nomeArquivo.replace(/\.[^.]+$/, "")) + ".png", imagem: `data:${tipo};base64,${base64}` };
+  },
+  async dadosYoutube(link) {
+    await this.espera(300);
+    const id = idYoutube(link);
+    if (!id) throw new Error("Este link não parece ser de um vídeo do YouTube.");
+    return { youtube_id: id, titulo: "" };
+  },
+  admins: [
+    { email: "dono.do.site@exemplo.com", nome: "Dono do site", dono: true, voce: true },
+    { email: "desenvolvedor@exemplo.com", nome: "Desenvolvedor do site", dono: false, voce: false },
+  ],
+  async listarAdmins() { await this.espera(300); return JSON.parse(JSON.stringify(this.admins)); },
+  async adicionarAdmin(email) {
+    await this.espera(600);
+    email = String(email).trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Este e-mail não parece válido.");
+    if (!this.admins.some((a) => a.email === email)) this.admins.push({ email, nome: "", dono: false, voce: false });
+    return this.listarAdmins();
+  },
+  async removerAdmin(email) {
+    await this.espera(500);
+    const a = this.admins.find((x) => x.email === email);
+    if (a.dono) throw new Error("O dono da planilha não pode ser removido.");
+    if (a.voce) throw new Error("Você não pode remover a si mesmo. Peça a outro administrador.");
+    this.admins = this.admins.filter((x) => x.email !== email);
+    return this.listarAdmins();
+  },
+  async publicar() {
+    await this.espera(1400);
+    this.dados.pendentes = 0;
+    this.dados.ultimaPublicacao = new Date().toISOString();
+    return { ultimaPublicacao: this.dados.ultimaPublicacao };
+  },
+};
+
+/* ============================================================ Utilidades */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const slug = (s) => String(s || "item").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "item";
+const publicado = (r) => String(r.publicado || "sim").toLowerCase() !== "não";
+function idYoutube(t) {
+  const s = String(t).trim();
+  const m = s.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/);
+  return m ? m[1] : "";
+}
+function quando(iso) {
+  if (!iso) return "nunca";
+  const d = new Date(iso), min = Math.round((Date.now() - d) / 6e4);
+  if (min < 1) return "agora há pouco";
+  if (min < 60) return `há ${min} min`;
+  if (min < 1440) return `há ${Math.round(min / 60)} h`;
+  return d.toLocaleDateString("pt-BR", { day: "numeric", month: "long" });
+}
+let tAviso;
+function avisar(msg, erro = false) {
+  const a = $("#aviso");
+  a.textContent = msg; a.classList.toggle("aviso--erro", erro); a.classList.add("visivel");
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove("visivel"), erro ? 7000 : 4500);
+}
+
+/* ============================================================ Seções */
+const SECOES = {
+  livros: {
+    nome: "Livros", novo: "Adicionar livro", singular: "livro", chave: "id", estilo: "grade",
+    ajuda: "Cada livro ganha uma página no site com a capa, o resumo e o botão Comprar.",
+    titulo: (r) => r.titulo, sub: (r) => `Livro ${r.ordem || ""}`,
+    campos: [
+      { col: "titulo", rotulo: "Título do livro", tipo: "texto", obrig: true },
+      { col: "imagem", rotulo: "Capa", tipo: "imagem", obrig: true, ajuda: "Foto ou arquivo da capa. PNG ou JPG, de preferência quadrada." },
+      { col: "resumo", rotulo: "Resumo", tipo: "area", obrig: true, ajuda: "Aparece na página do livro. De 2 a 5 frases." },
+      { col: "link_compra", rotulo: "Link para comprar", tipo: "url", ajuda: "Endereço da página do livro na loja. Se deixar em branco, vai para a loja da coleção." },
+      { col: "personagens", rotulo: "Personagens que aparecem", tipo: "personagens" },
+      { duas: [{ col: "faixa_etaria", rotulo: "Faixa de idade", tipo: "texto", ajuda: "Ex.: 3 a 6 anos" },
+               { col: "temas", rotulo: "Temas", tipo: "texto", ajuda: "Separe com vírgula" }] },
+    ],
+  },
+  videos: {
+    nome: "Vídeos", novo: "Adicionar vídeo", singular: "vídeo", chave: "youtube_id", estilo: "grade",
+    ajuda: "Cole o link do YouTube. O site mostra o vídeo tocando na própria página.",
+    titulo: (r) => r.titulo, sub: (r) => (r.categoria === "clipe" ? "Clipe" : "História"),
+    campos: [
+      { col: "youtube_id", rotulo: "Link do YouTube", tipo: "youtube", obrig: true, ajuda: "Copie o endereço do vídeo no YouTube e cole aqui." },
+      { col: "titulo", rotulo: "Título", tipo: "texto", obrig: true },
+      { col: "categoria", rotulo: "Tipo", tipo: "escolha", opcoes: [["historia", "História"], ["clipe", "Clipe musical"]] },
+    ],
+  },
+  midia: {
+    nome: "Na mídia", novo: "Adicionar matéria", singular: "matéria", chave: "url", estilo: "linhas",
+    ajuda: "Matérias, entrevistas e programas de TV sobre a coleção ou a autora.",
+    titulo: (r) => r.titulo, sub: (r) => [r.veiculo, r.ano].filter(Boolean).join(" · "),
+    campos: [
+      { col: "url", rotulo: "Link da matéria", tipo: "url", obrig: true },
+      { col: "titulo", rotulo: "Título", tipo: "texto", obrig: true },
+      { duas: [{ col: "veiculo", rotulo: "Veículo", tipo: "texto", obrig: true, ajuda: "Ex.: TV Globo, Correio Braziliense" },
+               { col: "ano", rotulo: "Ano", tipo: "numero" }] },
+      { col: "tipo", rotulo: "Tipo", tipo: "escolha", opcoes: [["materia", "Matéria"], ["video", "Vídeo ou TV"]] },
+      { col: "destaque", rotulo: "Destaque", tipo: "escolha", opcoes: [["sim", "Mostrar em destaque"], ["", "Normal"]] },
+    ],
+  },
+  personagens: {
+    nome: "Personagens", novo: "Adicionar personagem", singular: "personagem", chave: "id", estilo: "grade",
+    ajuda: "A turma da Sara. Use a ilustração com fundo transparente (PNG).",
+    titulo: (r) => r.nome, sub: () => "Personagem",
+    campos: [
+      { col: "nome", rotulo: "Nome", tipo: "texto", obrig: true },
+      { col: "imagem", rotulo: "Ilustração", tipo: "imagem", obrig: true, ajuda: "PNG com fundo transparente fica melhor no site." },
+      { col: "historia", rotulo: "Sobre o personagem", tipo: "area", obrig: true },
+    ],
+  },
+};
+const ORDEM = ["livros", "videos", "midia", "personagens"];
+const ABA_IMAGEM = { livros: { id: "capa_id", arq: "arquivo_capa" }, personagens: { id: "imagem_id", arq: "arquivo_imagem" } };
+
+let dados = null, atual = "livros", editando = null, imagemNova = null, busca = "", admins = null;
+
+/* ============================================================ Desenho */
+function desenharTopo() {
+  $("#abas").innerHTML = ORDEM.map((k) =>
+    `<button class="aba" role="tab" aria-selected="${k === atual}" data-aba="${k}">${SECOES[k].nome} <span>${dados[k].length}</span></button>`).join("")
+    + `<button class="aba" role="tab" aria-selected="${atual === "admins"}" data-aba="admins">Administradores</button>`;
+  const p = dados.pendentes;
+  $("#estado").innerHTML = p
+    ? `<b>${p} ${p === 1 ? "mudança" : "mudanças"} para publicar</b>Última publicação: ${quando(dados.ultimaPublicacao)}`
+    : `<b>Site em dia</b>Última publicação: ${quando(dados.ultimaPublicacao)}`;
+  if (dados.quem) $("#estado").insertAdjacentHTML("beforeend", `<span class="quem" style="display:block">Entrou como ${esc(dados.quem)}</span>`);
+  const b = $("#btn-publicar");
+  b.disabled = !p; b.classList.toggle("botao--pendente", !!p); b.dataset.pendentes = p;
+}
+
+function desenharLista() {
+  if (atual === "admins") return desenharAdmins();
+  const s = SECOES[atual];
+  const termo = busca.trim() ? slug(busca).replace(/-/g, " ") : "";
+  const lista = dados[atual]
+    .map((r) => ({ r, ok: !termo || slug(`${s.titulo(r)} ${s.sub(r)}`).replace(/-/g, " ").includes(termo) }))
+    .filter((x) => x.ok).map((x) => x.r)
+    .sort((a, b) => (Number(a.ordem) || 9999) - (Number(b.ordem) || 9999));
+
+  const cartao = (r) => {
+    const chave = esc(r[s.chave]), vis = publicado(r);
+    let img = "";
+    if (atual === "videos") img = `<div class="item__img item__img--video" style="background-image:url('https://i.ytimg.com/vi/${esc(r.youtube_id)}/mqdefault.jpg')"><span class="item__selo">${vis ? "No site" : "Escondido"}</span></div>`;
+    else img = `<div class="item__img ${atual === "personagens" ? "item__img--pers" : ""}" style="${r.imagem ? `background-image:url('${esc(r.imagem)}')` : ""}"><span class="item__selo">${vis ? "No site" : "Escondido"}</span></div>`;
+    return `<li class="item ${vis ? "" : "item--escondido"}">${img}
+      <div class="item__corpo"><div><p class="item__titulo">${esc(s.titulo(r))}</p><p class="item__sub">${esc(s.sub(r))}</p></div>
+      <div class="item__acoes"><button class="botao botao--pequeno botao--escuro" data-editar="${chave}">Editar</button>
+      <button class="botao botao--pequeno" data-alternar="${chave}">${vis ? "Esconder" : "Mostrar"}</button></div></div></li>`;
+  };
+  const linha = (r) => {
+    const chave = esc(r[s.chave]), vis = publicado(r);
+    return `<li class="linha ${vis ? "" : "item--escondido"}"><div><p class="linha__titulo">${esc(s.titulo(r))}</p><p class="item__sub">${esc(s.sub(r))}${vis ? "" : " · escondido"}</p></div>
+      <div class="item__acoes"><button class="botao botao--pequeno botao--escuro" data-editar="${chave}">Editar</button>
+      <button class="botao botao--pequeno" data-alternar="${chave}">${vis ? "Esconder" : "Mostrar"}</button></div></li>`;
+  };
+
+  $("#conteudo").innerHTML = `
+    <div class="barra">
+      <h2>${s.nome}</h2>
+      <input class="busca" type="search" placeholder="Procurar" aria-label="Procurar em ${s.nome}" value="${esc(busca)}" id="busca">
+      <button class="botao botao--cheio" data-novo>${s.novo}</button>
+    </div>
+    <p class="ajuda">${s.ajuda}</p>
+    ${lista.length ? `<ul class="lista ${s.estilo === "linhas" ? "lista--linhas" : ""}">${lista.map(s.estilo === "linhas" ? linha : cartao).join("")}</ul>`
+      : `<p class="vazio">${busca ? "Nada encontrado." : `Nenhum ${s.singular} ainda.`}</p>`}`;
+  const campo = $("#busca");
+  campo.addEventListener("input", () => { busca = campo.value; const pos = campo.selectionStart; desenharLista(); const n = $("#busca"); n.focus(); n.setSelectionRange(pos, pos); });
+}
+
+/* ============================================================ Administradores */
+async function desenharAdmins() {
+  const desenhar = () => {
+    $("#conteudo").innerHTML = `
+      <div class="barra"><h2>Administradores</h2></div>
+      <p class="ajuda">Quem está nesta lista pode abrir o painel, mudar o conteúdo e publicar o site.
+        Use um e-mail de conta Google (Gmail). A pessoa recebe um aviso do Google e, na primeira vez que abrir o painel,
+        o Google pede para ela autorizar o acesso.</p>
+      <form class="novo-admin" id="form-admin" novalidate>
+        <input type="email" id="email-admin" placeholder="email@gmail.com" aria-label="E-mail do novo administrador" autocomplete="off">
+        <button class="botao botao--cheio" type="submit">Adicionar administrador</button>
+      </form>
+      ${admins ? `<ul class="admins">${admins.map((a) => `
+        <li class="admin">
+          <span class="admin__inicial" aria-hidden="true">${esc((a.nome || a.email)[0].toUpperCase())}</span>
+          <div class="admin__dados">
+            <p class="admin__email">${esc(a.email)}${a.dono ? '<span class="admin__selo">Dono</span>' : ""}${a.voce ? '<span class="admin__selo">Você</span>' : ""}</p>
+            ${a.nome ? `<p class="item__sub">${esc(a.nome)}</p>` : ""}
+          </div>
+          ${a.dono || a.voce ? "" : `<button class="botao botao--pequeno" data-remover="${esc(a.email)}">Remover</button>`}
+        </li>`).join("")}</ul>` : '<p class="carregando">Carregando</p>'}`;
+    $("#form-admin").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const campo = $("#email-admin"), b = ev.submitter || $("#form-admin button");
+      if (!campo.value.trim()) return campo.focus();
+      b.disabled = true; b.textContent = "Adicionando...";
+      try {
+        admins = await api("adicionarAdmin", campo.value);
+        avisar(`${campo.value.trim()} agora é administrador.`);
+        desenhar();
+      } catch (e) { avisar(e.message, true); b.disabled = false; b.textContent = "Adicionar administrador"; }
+    });
+  };
+  desenhar();
+  if (!admins) {
+    try { admins = await api("listarAdmins"); desenhar(); }
+    catch (e) { avisar(e.message, true); }
+  }
+}
+
+async function removerAdmin(email, btn) {
+  if (!confirm(`Tirar o acesso de ${email} ao painel?`)) return;
+  btn.disabled = true;
+  try { admins = await api("removerAdmin", email); avisar(`${email} não é mais administrador.`); desenharAdmins(); }
+  catch (e) { avisar(e.message, true); btn.disabled = false; }
+}
+
+/* ============================================================ Editor */
+function campoHtml(c, r) {
+  const v = r[c.col] ?? "";
+  const id = `f-${c.col}`;
+  const ob = c.obrig ? ' <span class="obrig" aria-hidden="true">*</span>' : "";
+  const ajuda = c.ajuda ? `<small id="${id}-ajuda">${c.ajuda}</small>` : "";
+  const desc = c.ajuda ? ` aria-describedby="${id}-ajuda"` : "";
+  const req = c.obrig ? " required" : "";
+  switch (c.tipo) {
+    case "area":
+      return `<div class="campo" data-campo="${c.col}"><label for="${id}">${c.rotulo}${ob}</label><textarea id="${id}" name="${c.col}"${desc}${req}>${esc(v)}</textarea>${ajuda}</div>`;
+    case "url": case "numero": case "texto":
+      return `<div class="campo" data-campo="${c.col}"><label for="${id}">${c.rotulo}${ob}</label><input id="${id}" name="${c.col}" type="${c.tipo === "url" ? "url" : c.tipo === "numero" ? "number" : "text"}" value="${esc(v)}"${desc}${req}>${ajuda}</div>`;
+    case "youtube":
+      return `<div class="campo" data-campo="${c.col}"><label for="${id}">${c.rotulo}${ob}</label><input id="${id}" name="${c.col}" type="url" inputmode="url" placeholder="https://youtu.be/..." value="${v ? "https://youtu.be/" + esc(v) : ""}"${desc}${req}>${ajuda}
+        <div class="previa-video ${v ? "" : "oculto"}" id="previa-video" style="${v ? `background-image:url('https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg')` : ""}"><span>Prévia do vídeo</span></div></div>`;
+    case "escolha":
+      return `<fieldset class="campo"><legend>${c.rotulo}</legend><div class="opcoes">${c.opcoes.map(([val, rot], i) =>
+        `<label class="opcao"><input type="radio" name="${c.col}" value="${esc(val)}" ${String(v) === val || (!v && i === 0) ? "checked" : ""}><span>${rot}</span></label>`).join("")}</div></fieldset>`;
+    case "personagens": {
+      const marcados = String(v).split(",").map((x) => x.trim()).filter(Boolean);
+      return `<fieldset class="campo"><legend>${c.rotulo}</legend><div class="opcoes">${dados.personagens.map((p) =>
+        `<label class="opcao"><input type="checkbox" name="personagens" value="${esc(p.id)}" ${marcados.includes(p.id) ? "checked" : ""}><span>${esc(p.nome)}</span></label>`).join("")}</div></fieldset>`;
+    }
+    case "imagem":
+      return `<div class="campo" data-campo="imagem"><span class="campo__rotulo"><b>${c.rotulo}</b>${ob}</span>
+        <div class="soltar" id="soltar">
+          ${r.imagem ? `<img src="${esc(r.imagem)}" alt="Imagem atual">` : `<p class="soltar__texto">Arraste a imagem aqui ou clique para escolher<small>${c.ajuda || ""}</small></p>`}
+          <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="${c.rotulo}" id="arquivo">
+        </div>${r.imagem ? '<small>Clique na imagem para trocar.</small>' : ""}</div>`;
+  }
+  return "";
+}
+
+function abrirEditor(chave) {
+  const s = SECOES[atual];
+  const r = chave ? dados[atual].find((x) => String(x[s.chave]) === String(chave)) : {};
+  editando = { secao: atual, chave: chave || null, original: r };
+  imagemNova = null;
+  $("#gaveta-titulo").textContent = chave ? `Editar ${s.singular}` : s.novo;
+  $("#form").innerHTML = s.campos.map((c) => c.duas ? `<div class="duas">${c.duas.map((d) => campoHtml(d, r)).join("")}</div>` : campoHtml(c, r)).join("");
+
+  const soltar = $("#soltar");
+  if (soltar) {
+    const arquivo = $("#arquivo");
+    arquivo.addEventListener("change", () => arquivo.files[0] && escolherImagem(arquivo.files[0]));
+    ["dragenter", "dragover"].forEach((e) => soltar.addEventListener(e, (ev) => { ev.preventDefault(); soltar.classList.add("sobre"); }));
+    ["dragleave", "drop"].forEach((e) => soltar.addEventListener(e, () => soltar.classList.remove("sobre")));
+    soltar.addEventListener("drop", (ev) => { ev.preventDefault(); const f = ev.dataTransfer.files[0]; if (f) escolherImagem(f); });
+  }
+  const yt = $("#f-youtube_id");
+  if (yt) yt.addEventListener("change", () => buscarVideo(yt.value));
+
+  $("#fundo").classList.remove("oculto"); $("#gaveta").classList.remove("oculto");
+  requestAnimationFrame(() => { $("#fundo").classList.add("aberto"); $("#gaveta").classList.add("aberta"); });
+  setTimeout(() => $("#form").querySelector("input:not([type=file]):not([type=radio]):not([type=checkbox]), textarea")?.focus(), 350);
+}
+
+function fecharEditor() {
+  $("#fundo").classList.remove("aberto"); $("#gaveta").classList.remove("aberta");
+  setTimeout(() => { $("#fundo").classList.add("oculto"); $("#gaveta").classList.add("oculto"); }, 400);
+  editando = null;
+}
+
+function escolherImagem(f) {
+  if (!/^image\/(png|jpe?g|webp)$/.test(f.type)) return avisar("Escolha uma imagem PNG, JPG ou WEBP.", true);
+  if (f.size > 15 * 1024 * 1024) return avisar("A imagem passa de 15 MB. Diminua antes de enviar.", true);
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    imagemNova = { arquivo: f.name, tipo: f.type, base64: String(leitor.result).split(",")[1] };
+    const soltar = $("#soltar");
+    soltar.querySelector("img, .soltar__texto")?.remove();
+    soltar.insertAdjacentHTML("afterbegin", `<img src="${leitor.result}" alt="Nova imagem escolhida">`);
+    $('[data-campo="imagem"]').classList.remove("campo--erro");
+    $('[data-campo="imagem"] .campo__erro')?.remove();
+  };
+  leitor.readAsDataURL(f);
+}
+
+async function buscarVideo(link) {
+  const id = idYoutube(link), previa = $("#previa-video");
+  if (!id) { previa.classList.add("oculto"); return avisar("Este link não parece ser de um vídeo do YouTube.", true); }
+  previa.style.backgroundImage = `url('https://i.ytimg.com/vi/${id}/hqdefault.jpg')`;
+  previa.classList.remove("oculto");
+  try {
+    const d = await api("dadosYoutube", link);
+    const t = $("#f-titulo");
+    if (d.titulo && t && !t.value) t.value = d.titulo;
+  } catch (e) { /* o título pode ser escrito à mão */ }
+}
+
+function validar(s, valores) {
+  let ok = true;
+  $("#form").querySelectorAll(".campo__erro").forEach((e) => e.remove());
+  $("#form").querySelectorAll(".campo--erro").forEach((e) => e.classList.remove("campo--erro"));
+  const todos = s.campos.flatMap((c) => c.duas || [c]);
+  for (const c of todos) {
+    if (!c.obrig) continue;
+    let vazio = c.tipo === "imagem" ? !imagemNova && !editando.original.imagem : !String(valores[c.col] || "").trim();
+    let msg = "Campo obrigatório.";
+    if (!vazio && c.tipo === "youtube" && !idYoutube(valores[c.col])) { vazio = true; msg = "Cole um link de vídeo do YouTube."; }
+    if (vazio) {
+      ok = false;
+      const el = $(`[data-campo="${c.col}"]`);
+      el.classList.add("campo--erro");
+      el.insertAdjacentHTML("beforeend", `<p class="campo__erro">${msg}</p>`);
+    }
+  }
+  if (!ok) $("#form .campo--erro input, #form .campo--erro textarea")?.focus();
+  return ok;
+}
+
+async function salvar(ev) {
+  ev.preventDefault();
+  const s = SECOES[editando.secao];
+  const fd = new FormData($("#form"));
+  const valores = {};
+  for (const [k, v] of fd.entries()) {
+    if (k === "personagens") valores.personagens = valores.personagens ? `${valores.personagens}, ${v}` : v;
+    else if (!(v instanceof File)) valores[k] = String(v).trim();
+  }
+  if (editando.secao === "livros" && !fd.has("personagens")) valores.personagens = "";
+  if (!validar(s, valores)) return avisar("Falta preencher alguns campos.", true);
+
+  const btn = $("#salvar");
+  btn.disabled = true; btn.textContent = imagemNova ? "Enviando imagem..." : "Salvando...";
+  try {
+    const item = { ...valores };
+    if (editando.secao === "videos") item.youtube_id = idYoutube(valores.youtube_id);
+    if (editando.secao === "livros" && !item.link_compra) item.link_compra = dados.lojaPadrao;
+    if (editando.chave) item[s.chave] = editando.original[s.chave];
+    if (imagemNova) {
+      const img = await api("enviarImagem", editando.secao, imagemNova.arquivo, imagemNova.base64, imagemNova.tipo);
+      const m = ABA_IMAGEM[editando.secao];
+      item[m.id] = img.id; item[m.arq] = img.arquivo;
+      item.imagem = img.imagem;
+    }
+    const enviar = { ...item }; delete enviar.imagem;
+    const salvo = await api("salvar", editando.secao, enviar);
+    salvo.imagem = item.imagem || editando.original.imagem || "";
+    const lista = dados[editando.secao], k = s.chave;
+    const i = lista.findIndex((r) => String(r[k]) === String(salvo[k]));
+    if (i >= 0) lista[i] = salvo; else lista.push(salvo);
+    dados.pendentes++;
+    fecharEditor(); desenharTopo(); desenharLista();
+    avisar(`Salvo. Clique em "Publicar site" para colocar no ar.`);
+  } catch (e) {
+    avisar(e.message || "Não foi possível salvar. Tente de novo.", true);
+  } finally {
+    btn.disabled = false; btn.textContent = "Salvar";
+  }
+}
+
+async function alternar(chave, btn) {
+  btn.disabled = true;
+  try {
+    const valor = await api("alternarPublicado", atual, chave);
+    const r = dados[atual].find((x) => String(x[SECOES[atual].chave]) === String(chave));
+    r.publicado = valor; dados.pendentes++;
+    desenharTopo(); desenharLista();
+    avisar(valor === "não" ? "Escondido. Vai sair do site na próxima publicação." : "Vai voltar para o site na próxima publicação.");
+  } catch (e) { avisar(e.message, true); btn.disabled = false; }
+}
+
+async function publicarSite() {
+  const b = $("#btn-publicar");
+  if (!confirm("Publicar agora? O site fica atualizado em cerca de 2 minutos.")) return;
+  b.disabled = true; b.textContent = "Publicando...";
+  try {
+    const r = await api("publicar");
+    dados.ultimaPublicacao = r.ultimaPublicacao; dados.pendentes = 0;
+    avisar(noGoogle ? "Pronto! Em cerca de 2 minutos as mudanças aparecem no site." : "Demonstração: no painel de verdade, o site se atualizaria agora.");
+  } catch (e) { avisar(e.message, true); }
+  b.textContent = "Publicar site"; desenharTopo();
+}
+
+/* ============================================================ Eventos */
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("button");
+  if (!t) return;
+  if (t.dataset.aba) { atual = t.dataset.aba; busca = ""; desenharTopo(); desenharLista(); }
+  else if ("novo" in t.dataset) abrirEditor(null);
+  else if (t.dataset.editar !== undefined) abrirEditor(t.dataset.editar);
+  else if (t.dataset.alternar !== undefined) alternar(t.dataset.alternar, t);
+  else if (t.dataset.remover !== undefined) removerAdmin(t.dataset.remover, t);
+});
+$("#form").addEventListener("submit", salvar);
+$("#fechar").addEventListener("click", fecharEditor);
+$("#cancelar").addEventListener("click", fecharEditor);
+$("#fundo").addEventListener("click", fecharEditor);
+$("#btn-publicar").addEventListener("click", publicarSite);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && editando) fecharEditor(); });
+addEventListener("beforeunload", (e) => { if (dados && dados.pendentes) { e.preventDefault(); e.returnValue = ""; } });
+
+(async function iniciar() {
+  if (!noGoogle) $("#demo").classList.remove("oculto");
+  try {
+    dados = await api("listar");
+    desenharTopo(); desenharLista();
+  } catch (e) {
+    const msg = String(e.message || e);
+    $(".publicar").classList.add("oculto"); $("#abas").classList.add("oculto");
+    $("#conteudo").innerHTML = msg.includes("SEM_ACESSO")
+      ? `<div class="bloqueio"><h2>Sem acesso ao painel</h2>
+          <p>${esc(msg.replace(/^.*SEM_ACESSO:\s*/, ""))}</p>
+          <p>Peça para um administrador incluir o seu e-mail na aba <b>Administradores</b> do painel.
+          Se você usa mais de uma conta Google, confira se entrou com a conta certa.</p></div>`
+      : `<p class="vazio">Não foi possível abrir o painel: ${esc(msg)}</p>`;
+  }
+})();
+</script>
+</body>
+</html>

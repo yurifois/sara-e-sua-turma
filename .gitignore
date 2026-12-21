@@ -1,0 +1,20 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Gerados pelo sync (vêm de conteudo/ ou da planilha)
+site/src/data/
+site/src/assets/drive/
+site/public/painel-demo/
+
+# Páginas copiadas do Wix (só referência local)
+raw/
+
+# Configuração local
+.claude/
+.env
+.env.*
+Thumbs.db
+desktop.ini

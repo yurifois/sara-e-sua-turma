@@ -1,0 +1,607 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import sara from "../assets/drive/marca/home-sara.png";
+import { livros, personagens, midia, videos, textos, LOJA, pad } from "../lib/conteudo";
+
+const p = (id: string) => personagens.find((x) => x.id === id);
+
+// Hero: personagens que espiam em volta da Sara (prof = profundidade do parallax)
+const espioes = [
+  { per: p("floquinho"), cls: "e1", prof: 1.3 },
+  { per: p("lia"), cls: "e2", prof: 0.9 },
+  { per: p("adilson"), cls: "e3", prof: 1.6 },
+  { per: p("belinha"), cls: "e4", prof: 1.1 },
+].filter((e) => e.per?.imagem);
+
+// Pontos de interrogação flutuantes: x%, y%, tamanho, profundidade, cor, giro, atraso
+const perguntas = [
+  [6, 70, 90, 0.6, "v", -14, 0], [44, 12, 70, 1.4, "b", 12, 1.2], [92, 18, 120, 0.8, "v", 18, 2.1],
+  [56, 78, 54, 1.8, "r", -8, 0.6], [80, 64, 66, 1.2, "b", -20, 1.8], [30, 30, 40, 2, "r", 10, 2.6],
+  [70, 40, 34, 2.2, "v", 22, 0.3], [18, 12, 48, 1.6, "b", -6, 3],
+] as const;
+
+const temas = ["diversidade", "inclusão", "amizade", "respeito", "adoção", "meio ambiente", "autoestima", "família", "curiosidade", "cultura brasileira"];
+
+const numeros = [
+  { n: livros.length, rotulo: "livros publicados" },
+  { n: personagens.length, rotulo: "personagens" },
+  { n: videos.length, rotulo: "vídeos e clipes" },
+  { n: midia.length, rotulo: "matérias e entrevistas" },
+];
+
+const trilho = livros.slice(0, 12);
+
+const turma = personagens.filter((x) => !/Adult/.test(x.nome) && x.imagem)
+  .sort((a, b) => Number(b.id === "sara") - Number(a.id === "sara")).slice(0, 14).map((x) => ({
+  ...x,
+  nomeCurto: x.nome.replace(/ Criança$/, ""),
+  fala: (x.historia.replace(/\s+/g, " ").split(/(?<=[.!?])\s/)[0] || "").slice(0, 150),
+}));
+
+const citacao = "Escrevi os primeiros livros para conversar com meus filhos. Eles deram tão certo que ganharam o mundo.";
+const fatos = ["Professora desde os 16 anos", "Mestrado pela PUC-Rio", "Doutorado e pós-doutorado pela UFRJ", "Consultora da UNESCO, da OCDE e do INEP"];
+const bio = textos["a-autora"].split(/\n+/).map((t) => t.trim()).filter((t) => t.length > 60);
+
+const veiculos: [RegExp, string][] = [
+  [/globoplay/, "TV Globo"], [/youtube.*gon74sTrCmg/, "Record"], [/sbt\.com/, "SBT"],
+  [/vejabrasilia/, "Veja Brasília"], [/correiobraziliense.*diversao/, "Correio Braziliense"],
+  [/metropoles.*literatura/, "Metrópoles"], [/ebc\.com/, "EBC"], [/oglobo/, "O Globo"],
+];
+const destaques = veiculos
+  .map(([re, nome]) => ({ nome, m: midia.find((x) => re.test(x.url)) }))
+  .filter((d) => d.m)
+  .map((d) => ({
+    veiculo: d.nome, titulo: d.m!.titulo.replace(/^[^:]{2,30}:\s*/, ""), url: d.m!.url,
+    acao: /youtu|globoplay|videos/.test(d.m!.url) ? "Assistir" : "Ler",
+  }));
+
+const clipe = videos.find((v) => v.youtubeId === "s1uBEzlIp3o") ?? videos[0];
+const outrosVideos = videos.filter((v) => v.youtubeId !== clipe.youtubeId && v.categoria === "clipe").slice(0, 4);
+const titulo = ["Toda", "criança", "merece", "se", "ver", "na", "história."];
+---
+<Base titulo="Sara e Sua Turma | Livros infantis de Gisele Gama"
+  descricao={`Coleção de ${livros.length} livros infantis sobre diversidade, inclusão e respeito, com a Sara e sua turma.`}>
+
+  <!-- HERO -->
+  <section class="hero" data-fundo="sol">
+    <div class="hero__ceu" aria-hidden="true">
+      {perguntas.map(([x, y, t, prof, cor, giro, atraso]) => (
+        <span class="pq-par" data-prof={prof} style={`left:${x}%;top:${y}%`}>
+          <span class={`pq pq--${cor}`} style={`font-size:${t}px;--giro:${giro}deg;animation-delay:-${atraso}s`}>?</span>
+        </span>
+      ))}
+    </div>
+
+    <div class="wrap hero__grade">
+      <div class="hero__texto">
+        <p class="rotulo hero__rotulo">Coleção infantil de Gisele Gama</p>
+        <h1 aria-label={titulo.join(" ")}>
+          {titulo.map((w, i) => (
+            <span class="palavra" aria-hidden="true"><span style={`--i:${i}`} class={w === "criança" || w === "história." ? "grifo" : ""}>{w}</span></span>
+          ))}
+        </h1>
+        <p class="hero__sub">
+          {livros.length} histórias sobre diversidade, inclusão, amizade e respeito, vividas pela Sara,
+          a menina que gostava de saber.
+        </p>
+        <div class="hero__acoes">
+          <a class="botao botao--cheio botao--brilho" href="#colecao">Conhecer os livros</a>
+          <a class="botao" href={LOJA} target="_blank" rel="noopener">Comprar na loja</a>
+        </div>
+      </div>
+
+      <div class="hero__arte">
+        {espioes.map((e) => (
+          <span class={`espiao ${e.cls}`} data-prof={e.prof}>
+            <Image src={e.per!.imagem!} alt="" width={160} densities={[1, 2]} loading="eager" />
+          </span>
+        ))}
+        <span class="hero__sara" data-prof="0.5">
+          <Image src={sara} alt="Sara, com o cabelo em forma de pontos de interrogação, e o letreiro Sara e Sua Turma"
+            widths={[520, 800, 927]} sizes="(max-width: 980px) 94vw, 52vw" loading="eager" fetchpriority="high" />
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAIXA DE TEMAS -->
+  <div class="faixa" aria-label="Temas da coleção">
+    <div class="faixa__trilha">
+      {[0, 1].map((k) => (
+        <ul aria-hidden={k === 1 ? "true" : undefined}>
+          {temas.map((t) => <li>{t}</li>)}
+        </ul>
+      ))}
+    </div>
+  </div>
+
+  <!-- NÚMEROS -->
+  <section class="numeros wrap" data-fundo="papel" aria-label="A coleção em números">
+    <ul>
+      {numeros.map((x, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <span class="numeros__n" data-contar={x.n}>{x.n}</span>
+          <span class="numeros__r">{x.rotulo}</span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- TRILHO DE LIVROS (fixa e anda para o lado) -->
+  <section id="colecao" class="trilho" data-fundo="papel" aria-labelledby="t-livros">
+    <div class="trilho__fixo">
+      <header class="wrap trilho__cab">
+        <h2 id="t-livros" data-reveal>{livros.length} histórias.<br /><span class="grifo">Uma turma inteira.</span></h2>
+        <div class="trilho__lado" data-reveal style="--i:1">
+          <p>Cada livro trata de um assunto da vida real das crianças, com humor e carinho. Clique numa capa para ler o resumo.</p>
+          <a class="botao" href="/livros">Ver os {livros.length} livros</a>
+        </div>
+      </header>
+      <div class="trilho__janela">
+        <ul class="trilho__pista">
+          {trilho.map((l, i) => (
+            <li class="capa" style={`--inc:${[-3, 2, -1.5, 3, -2.5, 1.5][i % 6]}deg`}>
+              <a href={`/livros/${l.id}`} class="capa__link">
+                <span class="capa__num">{pad(l.numero)}</span>
+                <span class="capa__img">
+                  {l.capa && <Image src={l.capa} alt={`Capa do livro ${l.titulo}`} widths={[300, 460]} sizes="(max-width: 760px) 70vw, 340px" />}
+                </span>
+                <span class="capa__titulo">{l.titulo}</span>
+              </a>
+            </li>
+          ))}
+          <li class="capa capa--fim">
+            <a href="/livros" class="capa__link">
+              <span class="capa__mais">+{livros.length - trilho.length}</span>
+              <span class="capa__titulo">Ver todos os {livros.length} livros</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <div class="wrap"><div class="trilho__barra" aria-hidden="true"><span></span></div></div>
+    </div>
+  </section>
+
+  <!-- TURMA -->
+  <section id="personagens" class="turma" data-fundo="papel" aria-labelledby="t-turma">
+    <header class="wrap turma__cab">
+      <h2 id="t-turma" data-reveal>Conheça <span class="grifo">a turma</span></h2>
+      <p data-reveal style="--i:1">Passe o mouse ou toque em um personagem.</p>
+    </header>
+    <ul class="wrap turma__palco">
+      {turma.map((x, i) => (
+        <li class:list={["pers", { "pers--sara": x.id === "sara" }]} style={`--i:${i};--alt:${x.id === "sara" ? 0 : [0, 18, 6, 24, 10, 2, 20][i % 7]}px`}>
+          <button class="pers__botao" aria-describedby={`fala-${x.id}`}>
+            <span class="pers__fala" id={`fala-${x.id}`} role="tooltip">{x.fala}</span>
+            <Image src={x.imagem!} alt="" width={180} densities={[1, 2]} />
+            <span class="pers__nome">{x.nomeCurto}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- AUTORA -->
+  <section id="autora" class="autora" data-fundo="tinta" aria-labelledby="t-autora">
+    <div class="wrap">
+      <p class="rotulo autora__rotulo" id="t-autora">A autora, Gisele Gama</p>
+      <blockquote class="autora__citacao">
+        <p>{citacao.split(" ").map((w) => <span class="w">{w} </span>)}</p>
+      </blockquote>
+      <div class="autora__grade">
+        <ul class="autora__fatos">
+          {fatos.map((f, i) => <li data-reveal style={`--i:${i}`}>{f}</li>)}
+        </ul>
+        <div class="autora__bio" data-reveal style="--i:2">
+          {bio.slice(0, 2).map((t) => <p>{t}</p>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÍDIA -->
+  <section id="midia" class="midia" data-fundo="tinta" aria-labelledby="t-midia">
+    <div class="midia__letreiro" aria-hidden="true">
+      <div>{[0, 1].map(() => destaques.map((d) => <span>{d.veiculo}</span>))}</div>
+    </div>
+    <div class="wrap">
+      <header class="midia__cab">
+        <h2 id="t-midia" data-reveal>Na mídia</h2>
+        <p data-reveal style="--i:1">{midia.length} matérias e entrevistas sobre a coleção e a autora.</p>
+      </header>
+      <ol class="midia__lista">
+        {destaques.map((d, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <a href={d.url} target="_blank" rel="noopener">
+              <span class="midia__veiculo">{d.veiculo}</span>
+              <span class="midia__titulo">{d.titulo}</span>
+              <span class="midia__acao">{d.acao}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- VÍDEOS -->
+  <section id="videos" class="videos" data-fundo="sol" aria-labelledby="t-videos">
+    <div class="wrap">
+      <header class="videos__cab">
+        <h2 id="t-videos" data-reveal>Vídeos <span class="grifo">e clipes</span></h2>
+        <a class="botao" href="https://www.youtube.com/channel/UCEdizMxL0baOiA_3wck6nNA" target="_blank" rel="noopener" data-reveal style="--i:1">Canal no YouTube</a>
+      </header>
+      <div class="videos__grade">
+        <div class="videos__principal" data-reveal>
+          <button class="video" data-id={clipe.youtubeId} aria-label={`Assistir: ${clipe.titulo}`}>
+            <img src={`https://i.ytimg.com/vi/${clipe.youtubeId}/hqdefault.jpg`} alt="" loading="lazy" />
+            <span class="video__play"><span class="video__tri"></span>Assistir</span>
+          </button>
+          <p class="videos__titulo">{clipe.titulo}</p>
+        </div>
+        <ul class="videos__lista">
+          {outrosVideos.map((v, i) => (
+            <li data-reveal style={`--i:${i + 1}`}>
+              <button class="video video--mini" data-id={v.youtubeId} aria-label={`Assistir: ${v.titulo}`}>
+                <img src={`https://i.ytimg.com/vi/${v.youtubeId}/mqdefault.jpg`} alt="" loading="lazy" />
+                <span class="video__tri"></span>
+              </button>
+              <span>{v.titulo}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAMADA FINAL -->
+  <section class="chamada" data-fundo="vermelho" aria-labelledby="t-chamada">
+    <div class="wrap chamada__grade">
+      <h2 id="t-chamada" data-reveal>Leve a Sara e sua turma para casa.</h2>
+      <div data-reveal style="--i:1">
+        <a class="botao botao--claro botao--brilho" href={LOJA} target="_blank" rel="noopener">Comprar na loja</a>
+      </div>
+      {p("floquinho")?.imagem && (
+        <span class="chamada__gato" aria-hidden="true"><Image src={p("floquinho")!.imagem!} alt="" width={220} densities={[1, 2]} /></span>
+      )}
+    </div>
+  </section>
+</Base>
+
+<script>
+  const calmo = document.documentElement.classList.contains("calmo");
+  const temMouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // 1. Parallax do hero: mouse + rolagem
+  const hero = document.querySelector<HTMLElement>(".hero")!;
+  const camadas = [...hero.querySelectorAll<HTMLElement>("[data-prof]")];
+  let mx = 0, my = 0, alvoX = 0, alvoY = 0;
+  if (!calmo) {
+    if (temMouse) hero.addEventListener("pointermove", (e) => {
+      alvoX = e.clientX / innerWidth - 0.5; alvoY = e.clientY / innerHeight - 0.5;
+    });
+    const anima = () => {
+      mx += (alvoX - mx) * 0.08; my += (alvoY - my) * 0.08;
+      const s = Math.min(scrollY, innerHeight);
+      for (const c of camadas) {
+        const p = Number(c.dataset.prof);
+        c.style.transform = `translate3d(${mx * p * -46}px, ${my * p * -38 - s * p * 0.18}px, 0)`;
+      }
+      requestAnimationFrame(anima);
+    };
+    requestAnimationFrame(anima);
+  }
+  requestAnimationFrame(() => hero.classList.add("pronto"));
+
+  // 2. Números que sobem
+  const contar = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target as HTMLElement, fim = Number(el.dataset.contar), t0 = performance.now();
+    contar.unobserve(el);
+    if (calmo) return;
+    const passo = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1400), ease = 1 - Math.pow(1 - k, 4);
+      el.textContent = String(Math.round(fim * ease));
+      if (k < 1) requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  }), { threshold: 0.6 });
+  document.querySelectorAll("[data-contar]").forEach((el) => contar.observe(el));
+
+  // 3. Trilho de livros: a seção fixa e a pista anda para o lado
+  const trilho = document.querySelector<HTMLElement>(".trilho")!;
+  const pista = trilho.querySelector<HTMLElement>(".trilho__pista")!;
+  const barra = trilho.querySelector<HTMLElement>(".trilho__barra span")!;
+  const fixar = () => !calmo && innerWidth > 760 && innerHeight >= 560;
+  const medir = () => {
+    trilho.classList.toggle("solto", !fixar());
+    if (!fixar()) { trilho.style.height = ""; pista.style.transform = ""; return; }
+    const extra = pista.scrollWidth - innerWidth + 80;
+    trilho.style.height = `${innerHeight + Math.max(0, extra)}px`;
+    trilho.dataset.extra = String(Math.max(0, extra));
+  };
+  const rolarTrilho = () => {
+    if (!fixar()) return;
+    const r = trilho.getBoundingClientRect(), extra = Number(trilho.dataset.extra || 0);
+    const k = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    pista.style.transform = `translate3d(${-k * extra}px,0,0)`;
+    barra.style.transform = `scaleX(${k})`;
+  };
+  medir(); rolarTrilho();
+  addEventListener("resize", () => { medir(); rolarTrilho(); });
+  addEventListener("load", () => { medir(); rolarTrilho(); });
+  addEventListener("scroll", rolarTrilho, { passive: true });
+
+  // 4. Capas inclinam em 3D seguindo o mouse
+  if (temMouse && !calmo) document.querySelectorAll<HTMLElement>(".capa__link").forEach((c) => {
+    c.addEventListener("pointermove", (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 18}deg`);
+      c.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -14}deg`);
+    });
+    c.addEventListener("pointerleave", () => { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); });
+  });
+
+  // 5. Turma entra pulando; toque mostra a fala
+  const palco = document.querySelector(".turma__palco")!;
+  new IntersectionObserver((es, o) => es.forEach((e) => {
+    if (e.isIntersecting) { palco.classList.add("visto"); o.disconnect(); }
+  }), { threshold: 0.25 }).observe(palco);
+  document.querySelectorAll<HTMLButtonElement>(".pers__botao").forEach((b) =>
+    b.addEventListener("click", () => {
+      const ja = b.classList.contains("falando");
+      document.querySelectorAll(".falando").forEach((x) => x.classList.remove("falando"));
+      if (!ja) b.classList.add("falando");
+    }));
+
+  // 6. Citação da autora acende palavra por palavra com a rolagem
+  const cit = document.querySelector<HTMLElement>(".autora__citacao")!;
+  const palavras = [...cit.querySelectorAll<HTMLElement>(".w")];
+  const acender = () => {
+    const r = cit.getBoundingClientRect();
+    const k = calmo ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.6)));
+    const n = Math.round(k * palavras.length);
+    palavras.forEach((w, i) => w.classList.toggle("acesa", i < n));
+  };
+  addEventListener("scroll", acender, { passive: true }); acender();
+
+  // 7. YouTube só carrega no clique
+  document.querySelectorAll<HTMLButtonElement>(".video").forEach((b) =>
+    b.addEventListener("click", () => {
+      const f = document.createElement("iframe");
+      f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1`;
+      f.title = b.getAttribute("aria-label") ?? "Vídeo";
+      f.allow = "autoplay; encrypted-media; picture-in-picture";
+      f.allowFullscreen = true;
+      b.replaceWith(f);
+    }));
+</script>
+
+<style>
+  .grifo { color: var(--vermelho); }
+
+  /* HERO */
+  .hero { position: relative; min-height: 100svh; padding-top: 84px; overflow: hidden; display: grid; align-items: center; }
+  .hero__ceu { position: absolute; inset: 0; pointer-events: none; }
+  .pq-par { position: absolute; will-change: transform; }
+  .pq {
+    display: block; font: 800 1em/1 var(--display); transform: rotate(var(--giro));
+    animation: flutua 6s ease-in-out infinite alternate; opacity: 0; transition: opacity 1s .6s;
+  }
+  .hero.pronto .pq { opacity: 1; }
+  .pq--v { color: var(--vermelho); }
+  .pq--b { color: #fff; }
+  .pq--r { color: var(--roxo); }
+  @keyframes flutua { from { translate: 0 -10px; } to { translate: 0 14px; } }
+
+  .hero__grade { position: relative; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 24px; width: 100%; }
+  .hero__texto { display: grid; gap: 28px; position: relative; z-index: 2; }
+  .hero__rotulo { opacity: 0; transition: opacity .8s .1s; }
+  .hero h1 { font-size: clamp(52px, 7.6vw, 128px); line-height: .9; }
+  .palavra { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .04em .1em 0; margin: -.04em .18em -.1em 0; }
+  .palavra > span { display: inline-block; transform: translateY(110%) rotate(6deg); transition: transform .9s var(--suave); transition-delay: calc(.15s + var(--i) * 70ms); }
+  .hero.pronto .palavra > span, .hero.pronto .hero__rotulo { transform: none; opacity: 1; }
+  .hero__sub { font-size: clamp(18px, 1.5vw, 22px); max-width: 36ch; opacity: 0; transform: translateY(20px); transition: all .9s var(--suave) .75s; }
+  .hero__acoes { display: flex; flex-wrap: wrap; gap: 14px; opacity: 0; transform: translateY(20px); transition: all .9s var(--suave) .9s; }
+  .hero.pronto .hero__sub, .hero.pronto .hero__acoes { opacity: 1; transform: none; }
+
+  .hero__arte { position: relative; align-self: end; }
+  .hero__sara { display: block; position: relative; z-index: 1; will-change: transform; }
+  .hero__sara :global(img) { width: 100%; filter: drop-shadow(0 30px 40px rgba(29,16,51,.25)); transform: scale(.9) translateY(40px); opacity: 0; transition: transform 1.2s var(--mola) .3s, opacity .6s .3s; }
+  .hero.pronto .hero__sara :global(img) { transform: none; opacity: 1; }
+  .espiao { position: absolute; z-index: 2; width: clamp(70px, 8vw, 130px); will-change: transform; }
+  .espiao :global(img) { width: 100%; transform: translateY(60px) scale(.6); opacity: 0; transition: transform .9s var(--mola), opacity .4s; filter: drop-shadow(0 12px 14px rgba(29,16,51,.22)); }
+  .hero.pronto .espiao :global(img) { transform: none; opacity: 1; }
+  .e1 { left: -6%; bottom: 4%; } .e1 :global(img) { transition-delay: 1s; }
+  .e2 { right: -2%; bottom: 2%; } .e2 :global(img) { transition-delay: 1.15s; }
+  .e3 { right: -4%; top: -4%; width: clamp(56px, 6vw, 96px); } .e3 :global(img) { transition-delay: 1.3s; }
+  .e4 { left: -2%; top: 18%; width: clamp(56px, 6vw, 100px); } .e4 :global(img) { transition-delay: 1.45s; }
+
+  /* FAIXA */
+  .faixa { background: var(--vermelho); color: #fff; transform: rotate(-2deg); margin: 10px -20px 0; position: relative; z-index: 3; padding: 18px 0; box-shadow: var(--sombra); overflow: hidden; }
+  .faixa__trilha { display: flex; width: max-content; animation: corre 38s linear infinite; }
+  .faixa ul { display: flex; }
+  .faixa li { font: 800 clamp(26px, 3vw, 44px)/1 var(--display); letter-spacing: -.03em; padding: 0 28px; display: flex; align-items: center; gap: 56px; white-space: nowrap; }
+  .faixa li::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--sol); }
+  @keyframes corre { to { transform: translateX(-50%); } }
+
+  /* NÚMEROS */
+  .numeros { padding-top: 120px; padding-bottom: 40px; }
+  .numeros ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .numeros li { display: grid; gap: 4px; }
+  .numeros__n { font: 800 clamp(72px, 10vw, 168px)/.85 var(--display); letter-spacing: -.06em; color: var(--vermelho); font-variant-numeric: tabular-nums; }
+  .numeros li:nth-child(2) .numeros__n { color: var(--roxo); }
+  .numeros li:nth-child(3) .numeros__n { color: var(--tinta); }
+  .numeros__r { font: 700 18px var(--display); }
+
+  /* TRILHO */
+  .trilho { position: relative; }
+  .trilho__fixo { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto 1fr auto; grid-template-columns: minmax(0, 1fr); padding: 110px 0 32px; overflow: hidden; }
+  .trilho__cab { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; width: 100%; }
+  .trilho__cab h2 { font-size: clamp(34px, min(5.6vw, 7.2svh), 92px); }
+  .trilho__lado { display: grid; gap: 20px; justify-items: start; max-width: 44ch; }
+  .trilho__janela { display: flex; align-items: center; min-height: 0; padding-top: 18px; }
+  .trilho__pista { display: flex; gap: clamp(20px, 3vw, 44px); padding: 24px var(--margem); will-change: transform; }
+  /* A capa cabe na altura que sobra: tela - topo - título - nome do livro - barra */
+  .capa { flex: 0 0 clamp(150px, min(22vw, calc(86svh - 330px)), 330px); transform: rotate(var(--inc)); }
+  .capa__num { font-size: clamp(40px, min(4.4vw, 7svh), 64px) !important; }
+  @media (max-height: 760px) { .trilho__lado p { display: none; } }
+  .capa__link {
+    display: grid; gap: 14px; text-decoration: none; position: relative;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .5s var(--suave);
+  }
+  .capa__link:hover { transition-duration: .1s; }
+  .capa__num { position: absolute; top: -26px; left: -14px; z-index: 2; font: 800 64px/1 var(--display); letter-spacing: -.05em; color: var(--vermelho); text-shadow: 3px 3px 0 var(--papel); }
+  .capa__img { border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); background: #fff; transition: box-shadow .3s; }
+  .capa__img :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .6s var(--suave); }
+  .capa__link:hover .capa__img :global(img) { transform: scale(1.06); }
+  .capa__link:hover .capa__img { box-shadow: 0 30px 50px -20px rgba(29,16,51,.55); }
+  .capa__titulo { font: 800 21px/1.1 var(--display); letter-spacing: -.02em; }
+  .capa--fim .capa__link { aspect-ratio: 1; align-content: center; justify-items: center; background: var(--tinta); color: var(--sol); border-radius: 22px; text-align: center; padding: 24px; }
+  .capa__mais { font: 800 110px/.9 var(--display); letter-spacing: -.06em; }
+  .trilho__fixo > .wrap { width: 100%; }
+  .trilho__barra { height: 6px; border-radius: 99px; background: rgba(29,16,51,.12); overflow: hidden; }
+  .trilho__barra span { display: block; height: 100%; background: var(--vermelho); transform-origin: left; transform: scaleX(0); }
+
+  /* TURMA */
+  .turma { padding-top: 140px; }
+  .turma__cab { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; }
+  .turma__cab h2 { font-size: clamp(48px, 7vw, 112px); }
+  .turma__cab p { font-weight: 600; opacity: .7; }
+  .turma__palco {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 6px 10px;
+    margin-top: 48px; padding-bottom: 28px; border-bottom: 6px solid var(--tinta);
+  }
+  .pers { margin-bottom: var(--alt); }
+  .pers__botao { all: unset; cursor: pointer; position: relative; display: grid; justify-items: center; gap: 6px; }
+  .pers__botao :global(img) {
+    height: clamp(120px, 13vw, 200px); width: auto; transform-origin: 50% 100%;
+    transform: translateY(80px) scale(.6); opacity: 0;
+    transition: transform .8s var(--mola), opacity .4s, filter .3s; transition-delay: calc(var(--i) * 60ms);
+  }
+  .visto .pers__botao :global(img) { transform: none; opacity: 1; }
+  .pers--sara .pers__botao :global(img) { height: clamp(170px, 18vw, 280px); }
+  .pers--sara .pers__nome { background: var(--vermelho); color: #fff; }
+  .pers__botao:hover :global(img), .pers__botao:focus-visible :global(img), .falando :global(img) {
+    animation: pula .6s var(--mola); filter: drop-shadow(0 14px 10px rgba(29,16,51,.25));
+  }
+  @keyframes pula { 0% { transform: none; } 40% { transform: translateY(-22px) rotate(-4deg) scale(1.04); } 100% { transform: none; } }
+  .pers__nome { font: 800 16px var(--display); background: var(--tinta); color: var(--sol); padding: 4px 12px; border-radius: 999px; }
+  .pers__fala {
+    position: absolute; bottom: calc(100% - 10px); left: 50%; width: max-content; max-width: 260px; z-index: 4;
+    background: #fff; color: var(--tinta); padding: 14px 16px; border-radius: 20px; font-size: 15px; line-height: 1.35;
+    box-shadow: var(--sombra); border: 2.5px solid var(--tinta);
+    opacity: 0; transform: translate(-50%, 10px) scale(.9); transform-origin: 50% 100%; pointer-events: none;
+    transition: opacity .2s, transform .35s var(--mola);
+  }
+  .pers__fala::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -9px; border: 9px solid transparent; border-top-color: var(--tinta); }
+  .pers__botao:hover .pers__fala, .pers__botao:focus-visible .pers__fala, .falando .pers__fala { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* AUTORA */
+  .autora { padding: 160px 0 80px; }
+  .autora__rotulo { color: var(--sol); margin-bottom: 28px; }
+  .autora__citacao p { font: 800 clamp(36px, 5.2vw, 84px)/1 var(--display); letter-spacing: -.04em; max-width: 20ch; }
+  .w { opacity: .16; transition: opacity .4s, color .4s; }
+  .w.acesa { opacity: 1; }
+  .autora__grade { display: grid; grid-template-columns: 1fr 1.3fr; gap: 56px; margin-top: 72px; }
+  .autora__fatos { display: flex; flex-wrap: wrap; gap: 10px; align-content: start; }
+  .autora__fatos li { border: 2px solid var(--sol); color: var(--sol); border-radius: 999px; padding: 8px 18px; font: 700 16px var(--display); }
+  .autora__bio { display: grid; gap: 16px; font-size: 19px; opacity: .85; }
+
+  /* MÍDIA */
+  .midia { padding: 80px 0 140px; overflow: hidden; }
+  .midia__letreiro { overflow: hidden; margin-bottom: 72px; }
+  .midia__letreiro div { display: flex; width: max-content; animation: corre 40s linear infinite reverse; }
+  .midia__letreiro span {
+    font: 800 clamp(64px, 9vw, 150px)/1 var(--display); letter-spacing: -.05em; padding: 0 40px; white-space: nowrap;
+    color: transparent; -webkit-text-stroke: 2px var(--sol);
+  }
+  .midia__cab { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+  .midia__cab h2 { font-size: clamp(48px, 6vw, 96px); }
+  .midia__cab p { opacity: .75; max-width: 34ch; }
+  .midia__lista li { border-top: 1px solid rgba(255,244,220,.2); }
+  .midia__lista li:last-child { border-bottom: 1px solid rgba(255,244,220,.2); }
+  .midia__lista a {
+    position: relative; display: grid; grid-template-columns: 220px 1fr auto; gap: 24px; align-items: center;
+    padding: 26px 16px; text-decoration: none; isolation: isolate; transition: color .3s, padding .4s var(--suave);
+  }
+  .midia__lista a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--sol); border-radius: 18px; transform: scaleY(0); transition: transform .4s var(--suave); }
+  .midia__lista a:hover { color: var(--tinta); padding-left: 28px; }
+  .midia__lista a:hover::before { transform: scaleY(1); }
+  .midia__veiculo { font: 800 22px var(--display); letter-spacing: -.02em; color: var(--sol); transition: color .3s; }
+  .midia__lista a:hover .midia__veiculo { color: var(--vermelho); }
+  .midia__titulo { font-size: 20px; }
+  .midia__acao { font: 700 15px var(--display); border: 2px solid currentColor; border-radius: 999px; padding: 6px 16px; }
+
+  /* VÍDEOS */
+  .videos { padding: 140px 0; }
+  .videos__cab { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+  .videos__cab h2 { font-size: clamp(48px, 6.4vw, 104px); }
+  .videos__grade { display: grid; grid-template-columns: 1.7fr 1fr; gap: 40px; align-items: start; }
+  .videos__principal { display: grid; gap: 16px; transform: rotate(-1.2deg); }
+  .videos__titulo { font: 800 26px var(--display); letter-spacing: -.02em; }
+  .videos__lista { display: grid; gap: 18px; }
+  .videos__lista li { display: grid; grid-template-columns: 150px 1fr; gap: 16px; align-items: center; font: 700 18px/1.2 var(--display); }
+  .video { position: relative; padding: 0; border: 0; background: var(--tinta); cursor: pointer; width: 100%; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); }
+  .video--mini { border-radius: 14px; }
+  .video img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--suave); }
+  .video:hover img { transform: scale(1.06); }
+  .video__play {
+    position: absolute; left: 24px; bottom: 24px; display: flex; align-items: center; gap: 12px;
+    background: var(--vermelho); color: #fff; font: 800 20px var(--display); padding: 14px 26px 14px 20px; border-radius: 999px;
+    box-shadow: 0 6px 0 #a71d23; transition: transform .35s var(--mola);
+  }
+  .video:hover .video__play { transform: scale(1.08) rotate(-2deg); }
+  .video__tri { width: 0; height: 0; border-left: 16px solid currentColor; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
+  .video--mini .video__tri { position: absolute; inset: 0; margin: auto; color: #fff; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  :global(.videos iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 22px; }
+
+  /* CHAMADA */
+  .chamada { padding: 140px 0; color: #fff; position: relative; overflow: hidden; }
+  .chamada__grade { display: grid; gap: 36px; justify-items: start; position: relative; }
+  .chamada h2 { font-size: clamp(52px, 8vw, 140px); max-width: 13ch; }
+  .chamada__gato { position: absolute; right: var(--margem); bottom: -150px; width: clamp(140px, 18vw, 260px); animation: espia 4s ease-in-out infinite; }
+  @keyframes espia { 0%, 100% { transform: translateY(20px) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+  :global(.botao--claro) { background: var(--papel); color: var(--tinta); border-color: var(--papel); box-shadow: 0 6px 0 #a71d23; font-size: 20px; min-height: 64px; padding: 0 36px; }
+
+  /* CELULAR */
+  @media (max-width: 980px) {
+    .hero { padding-top: 70px; min-height: 0; }
+    .hero__grade { grid-template-columns: 1fr; padding-top: 32px; }
+    .hero__arte { margin: 0 auto; width: min(100%, 560px); }
+    .autora__grade, .videos__grade { grid-template-columns: 1fr; }
+    .trilho__cab { gap: 24px; }
+    .numeros ul { grid-template-columns: repeat(2, 1fr); row-gap: 40px; }
+  }
+  @media (max-width: 760px) {
+    .hero.pronto .pq { opacity: .35; }
+    .pq-par:nth-child(n + 5) { display: none; }
+    .faixa { margin-top: -10px; }
+    .numeros { padding-top: 80px; }
+    .trilho__fixo { position: static; height: auto; padding-top: 80px; }
+    .trilho__cab { grid-template-columns: 1fr; }
+    .trilho__pista { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 32px; scrollbar-width: none; }
+    .trilho__janela { display: block; overflow: hidden; }
+    .capa { flex-basis: 70vw; scroll-snap-align: center; }
+    .trilho__barra { display: none; }
+    .turma { padding-top: 80px; }
+    .pers__botao :global(img) { height: 110px; }
+    .pers--sara .pers__botao :global(img) { height: 150px; }
+    .pers { margin-bottom: calc(var(--alt) / 2); }
+    .pers__fala { max-width: 200px; font-size: 14px; }
+    .midia__lista a { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 20px 4px; }
+    .midia__titulo { grid-column: 1; font-size: 17px; }
+    .midia__acao { grid-row: 1 / span 2; grid-column: 2; }
+    .autora, .videos, .chamada { padding-top: 96px; padding-bottom: 96px; }
+    .chamada__gato { bottom: -60px; }
+  }
+  @media (max-width: 760px) {
+    .trilho__pista { transform: none !important; }
+  }
+  .trilho.solto .trilho__fixo { position: static; height: auto; padding-top: 110px; }
+  .trilho.solto .trilho__pista { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 32px; scrollbar-width: thin; transform: none !important; }
+  .trilho.solto .trilho__janela { display: block; overflow: hidden; }
+  .trilho.solto .capa { flex-basis: clamp(200px, 26vw, 300px); scroll-snap-align: start; }
+  .trilho.solto .trilho__barra { display: none; }
+</style>

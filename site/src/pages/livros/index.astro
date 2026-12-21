@@ -1,0 +1,25 @@
+---
+import Base from "../../layouts/Base.astro";
+import GradeLivros from "../../components/GradeLivros.astro";
+import { livros, LOJA } from "../../lib/conteudo";
+---
+<Base titulo="Livros | Sara e Sua Turma" descricao={`Os ${livros.length} livros da coleção Sara e Sua Turma, de Gisele Gama.`} fundo="papel">
+  <div class="wrap">
+    <header class="cab">
+      <h1 data-reveal>{livros.length} <span>livros</span></h1>
+      <div class="cab__lado" data-reveal style="--i:1">
+        <p>As histórias da Sara e sua turma. Clique em um livro para ler o resumo. Para vendas fora do Brasil, use o <a href="#contato">contato</a>.</p>
+        <a class="botao botao--cheio botao--brilho" href={LOJA} target="_blank" rel="noopener">Comprar na loja</a>
+      </div>
+    </header>
+    <GradeLivros livros={livros} total={livros.length} />
+  </div>
+</Base>
+
+<style>
+  .cab { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; padding: 150px 0 56px; }
+  h1 { font-size: clamp(80px, 13vw, 210px); line-height: .8; }
+  h1 span { color: var(--vermelho); }
+  .cab__lado { display: grid; gap: 20px; justify-items: start; font-size: 19px; max-width: 46ch; }
+  @media (max-width: 860px) { .cab { grid-template-columns: 1fr; padding-top: 110px; } }
+</style>

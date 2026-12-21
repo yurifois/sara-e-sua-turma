@@ -1,0 +1,40 @@
+---
+import { Image } from "astro:assets";
+import { pad, type Livro } from "../lib/conteudo";
+
+interface Props { livros: Livro[]; total: number; vitrine?: boolean }
+const { livros, vitrine = false } = Astro.props;
+---
+<ul class:list={["livros", { "livros--vitrine": vitrine }]}>
+  {livros.map((l, i) => (
+    <li class="livro" data-reveal style={`--i:${i % 4};--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`}>
+      <a href={`/livros/${l.id}`}>
+        <span class="livro__num">{pad(l.numero)}</span>
+        <span class="livro__capa">
+          {l.capa && <Image src={l.capa} alt={`Capa do livro ${l.titulo}`} widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 300px" />}
+        </span>
+        <span class="livro__titulo">{l.titulo}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .livros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px 36px; padding-top: 30px; }
+  .livro a { display: grid; gap: 14px; text-decoration: none; position: relative; transform: rotate(var(--inc)); transition: transform .45s var(--mola); }
+  .livro a:hover { transform: rotate(0deg) translateY(-8px) scale(1.03); }
+  .livro__num { position: absolute; top: -26px; left: -12px; z-index: 2; font: 800 60px/1 var(--display); letter-spacing: -.05em; color: var(--vermelho); text-shadow: 3px 3px 0 var(--papel); }
+  .livro__capa { border-radius: 20px; overflow: hidden; box-shadow: var(--sombra); background: #fff; }
+  .livro__capa img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .livro__titulo { font: 800 20px/1.1 var(--display); letter-spacing: -.02em; }
+  @media (max-width: 1100px) {
+    .livros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .livros--vitrine .livro:nth-child(n + 7) { display: none; }
+  }
+  @media (max-width: 640px) {
+    .livros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; }
+    .livros--vitrine .livro:nth-child(n + 7) { display: block; }
+    .livro__num { font-size: 44px; top: -18px; }
+    .livro__titulo { font-size: 16px; }
+  }
+</style>

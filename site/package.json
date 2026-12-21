@@ -1,0 +1,17 @@
+{
+  "name": "sara-e-sua-turma",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-conteudo.mjs",
+    "dev": "node scripts/sync-conteudo.mjs --demo && astro dev",
+    "build": "npm run sync && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6"
+  }
+}
