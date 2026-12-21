@@ -1,7 +1,7 @@
 ---
 // A TV da Sara: toca a lista de todos os vídeos do canal em ordem aleatória, como um canal 24h.
 // Usa o player oficial do YouTube (sem chave de API). Vídeo novo no canal entra sozinho.
-// Começa sem som (regra dos navegadores) e só carrega o player quando a TV aparece na tela.
+// Liga com um toque (com som), porque o YouTube só conta a visualização quando a pessoa aperta o play.
 import { CANAL_PLAYLIST } from "../lib/conteudo";
 import type { VideoCanal } from "../lib/canal";
 
@@ -112,11 +112,8 @@ const capa = lista[0];
       if (!comSom) { player.unMute(); comSom = true; som.classList.add("oculto"); }
     }));
 
-    // Liga sozinha, sem som, quando aparece na tela (menos movimento: espera o clique)
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); iniciar(false); } }, { threshold: 0.5 });
-      io.observe(tv.querySelector(".tv__tela")!);
-    }
+    // Não liga sozinha: o YouTube só conta a visualização (e a receita) quando a pessoa aperta o play.
+    // Vídeo que toca sozinho, sem som, não conta.
   });
 </script>
 

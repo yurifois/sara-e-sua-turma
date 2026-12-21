@@ -1,0 +1,62 @@
+---
+// A Sara olhando para cima, com os olhos acompanhando o mouse (ou o cartão em foco).
+// A imagem tem o branco dos olhos vazio (scripts/sara_olhos.py); as pupilas são desenhadas aqui.
+// Sem mouse e sem movimento, ela fica olhando para cima, como no desenho original.
+import { Image } from "astro:assets";
+import sara from "../assets/drive/marca/sara-olhando.png";
+
+interface Props { class?: string; largura?: number }
+const { class: classe, largura = 480 } = Astro.props;
+---
+<div class:list={["sara-olhos", classe]} data-sara-olhos>
+  <Image src={sara} alt="Sara, pensativa, olhando para cima" width={largura} densities={[1, 1.5]} loading="eager" />
+  <span class="olho olho--e" aria-hidden="true"><span class="pupila"></span></span>
+  <span class="olho olho--d" aria-hidden="true"><span class="pupila"></span></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-sara-olhos]").forEach((sara) => {
+    const olhos = [...sara.querySelectorAll<HTMLElement>(".olho")];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // Olha para um ponto da tela: cada pupila anda até a borda do olho, na direção do ponto
+    const olharPara = (x: number, y: number) => olhos.forEach((o) => {
+      const r = o.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const ang = Math.atan2(y - cy, x - cx);
+      const dist = Math.min(1, Math.hypot(x - cx, y - cy) / 160);
+      const maxX = r.width * 0.22, maxY = r.height * 0.24;
+      o.style.setProperty("--px", `${Math.cos(ang) * maxX * dist}px`);
+      o.style.setProperty("--py", `${Math.sin(ang) * maxY * dist}px`);
+    });
+    const descansar = () => olhos.forEach((o) => { o.style.removeProperty("--px"); o.style.removeProperty("--py"); });
+
+    addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") olharPara(e.clientX, e.clientY); }, { passive: true });
+    document.addEventListener("pointerleave", descansar);
+    // Teclado e toque: olha para o cartão em foco ou tocado
+    document.querySelectorAll<HTMLElement>("[data-olhar]").forEach((alvo) => {
+      const olharAlvo = () => { const r = alvo.getBoundingClientRect(); olharPara(r.left + r.width / 2, r.top + r.height / 2); };
+      alvo.addEventListener("focusin", olharAlvo);
+      alvo.addEventListener("touchstart", olharAlvo, { passive: true });
+    });
+  });
+</script>
+
+<style>
+  .sara-olhos { position: relative; display: inline-block; }
+  .sara-olhos img { display: block; width: 100%; height: auto; }
+  /* Posições medidas por scripts/sara_olhos.py, em % da imagem recortada */
+  .olho { position: absolute; border-radius: 50%; overflow: hidden; }
+  .olho--e { left: 28.42%; top: 44.41%; width: 12.45%; height: 9.83%; transform: rotate(-8deg); }
+  .olho--d { left: 46.27%; top: 50.85%; width: 11.2%; height: 9.83%; }
+  /* Sombra da pálpebra em cima, como no desenho */
+  .olho::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 5px 4px -3px rgba(60, 25, 10, .45); pointer-events: none; }
+  .pupila {
+    position: absolute; left: 50%; top: 50%; width: 60%; height: 64%; border-radius: 50%;
+    /* Parada: olhando para cima, como no desenho original */
+    transform: translate(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, -34%)));
+    background: radial-gradient(circle at 50% 50%, #140703 0 46%, #3b1808 47% 78%, #6b3416 80% 100%);
+    transition: transform .18s ease-out;
+  }
+  .pupila::after { content: ""; position: absolute; left: 22%; top: 18%; width: 30%; height: 24%; border-radius: 50%; background: #fff; transform: rotate(-20deg); }
+</style>

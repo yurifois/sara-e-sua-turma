@@ -1,12 +1,12 @@
 ---
-// Área do aluno: a criança escolhe entre livros, TV e a turma. A Sara é a guia.
+// Área do aluno: a criança escolhe entre TV, turma e jogos. A Sara é a guia e acompanha o mouse com os olhos.
+// Os livros (que levam à loja) ficam fora da área infantil: quem compra é o adulto.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import { livros, personagens, imagem } from "../lib/conteudo";
+import SaraOlhos from "../components/SaraOlhos.astro";
+import { personagens, imagem } from "../lib/conteudo";
 import { videosDoCanal } from "../lib/canal";
 
-const sara = imagem("personagens", "sara.png")!;
-const capas = livros.filter((l) => l.capa).slice(0, 3);
 const amigos = ["paulinho", "lia", "joao"].map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
 const floquinho = imagem("personagens", "floquinho.png");
 const [ultimo] = await videosDoCanal();
@@ -14,15 +14,15 @@ const [ultimo] = await videosDoCanal();
 <Base titulo="Área do aluno | Sara e Sua Turma" descricao="Livros, desenhos e a turma da Sara para as crianças.">
   <section class="alunos">
     <div class="wrap alunos__cab">
-      <div class="alunos__guia">
-        <Image src={sara} alt="Sara" width={300} densities={[1, 2]} class="alunos__sara" loading="eager" />
+      <SaraOlhos class="alunos__sara" largura={360} />
+      <div class="alunos__fala">
         <p class="balao alunos__balao">Que bom que você veio! Escolha uma aventura.</p>
+        <h1>Área do aluno</h1>
       </div>
-      <h1>Área do aluno</h1>
     </div>
 
     <ul class="wrap portas">
-      <li class="porta porta--tv" data-reveal>
+      <li class="porta porta--tv" data-reveal data-olhar>
         <a href="/tv">
           <span class="porta__arte porta__arte--tv">
             {ultimo && <img src={`https://i.ytimg.com/vi/${ultimo.id}/hqdefault.jpg`} alt="" loading="lazy" />}
@@ -32,16 +32,7 @@ const [ultimo] = await videosDoCanal();
           <span class="porta__texto">Desenhos e clipes da turma, sem parar</span>
         </a>
       </li>
-      <li class="porta porta--livros" data-reveal style="--i:1">
-        <a href="/livros">
-          <span class="porta__arte porta__arte--livros">
-            {capas.map((l) => <Image src={l.capa!} alt="" width={200} />)}
-          </span>
-          <span class="porta__nome">Livros</span>
-          <span class="porta__texto">Mais de 50 histórias da Sara</span>
-        </a>
-      </li>
-      <li class="porta porta--turma" data-reveal style="--i:2">
+      <li class="porta porta--turma" data-reveal data-olhar style="--i:1">
         <a href="/turma">
           <span class="porta__arte porta__arte--turma">
             {amigos.map((p) => <Image src={p!.imagem!} alt="" width={160} />)}
@@ -50,7 +41,7 @@ const [ultimo] = await videosDoCanal();
           <span class="porta__texto">Os amigos e a família da Sara</span>
         </a>
       </li>
-      <li class="porta porta--jogos" data-reveal style="--i:3">
+      <li class="porta porta--jogos" data-reveal data-olhar style="--i:2">
         <div>
           <span class="porta__arte porta__arte--jogos">
             {floquinho && <Image src={floquinho} alt="" width={200} />}
@@ -66,14 +57,14 @@ const [ultimo] = await videosDoCanal();
 
 <style>
   .alunos { background: var(--amarelo); padding: clamp(24px, 4vw, 50px) 0 clamp(50px, 6vw, 80px); border-bottom: var(--borda); }
-  .alunos__cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: clamp(20px, 3vw, 40px); }
-  .alunos__guia { display: flex; align-items: center; gap: 8px; }
-  .alunos__sara { height: clamp(170px, 22vw, 270px); width: auto; }
+  .alunos__cab { display: flex; align-items: flex-end; gap: clamp(10px, 2vw, 30px); margin-bottom: -6px; }
+  .alunos__sara { width: clamp(190px, 22vw, 300px); flex-shrink: 0; position: relative; z-index: 1; }
+  .alunos__fala { display: grid; gap: 18px; justify-items: start; padding-bottom: 40px; }
   .alunos__balao { transform: rotate(-3deg); }
   .alunos__balao::after { bottom: auto; top: 50%; left: -16px; transform: translateY(-50%) rotate(135deg); }
-  .alunos h1 { font-size: clamp(44px, 6vw, 90px); color: var(--roxo); text-shadow: 0 5px 0 var(--noite); text-align: right; }
+  .alunos h1 { font-size: clamp(44px, 6vw, 90px); color: var(--roxo); text-shadow: 0 5px 0 var(--noite); }
 
-  .portas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .portas { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); }
   .porta > a, .porta > div {
     display: grid; gap: 8px; height: 100%; padding: 16px 16px 22px; text-decoration: none; color: var(--noite);
     border: var(--borda); border-radius: 30px; box-shadow: 0 9px 0 var(--noite); transition: transform .3s var(--mola), box-shadow .3s var(--mola);
@@ -81,7 +72,6 @@ const [ultimo] = await videosDoCanal();
   .porta > a:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 14px 0 var(--noite); }
   .porta > a:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--noite); }
   .porta--tv > a { background: var(--rosa); color: #fff; }
-  .porta--livros > a { background: var(--laranja); }
   .porta--turma > a { background: var(--azul); }
   .porta--jogos > div { background: var(--verde); opacity: .85; }
   .porta__arte { position: relative; display: flex; justify-content: center; align-items: flex-end; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,.35); border: 3px solid var(--noite); margin-bottom: 6px; }
@@ -89,13 +79,6 @@ const [ultimo] = await videosDoCanal();
   .porta__arte--tv img { width: 100%; height: 100%; object-fit: cover; }
   .porta__play { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: var(--amarelo); border: 3px solid var(--noite); }
   .porta__play::after { content: ""; position: absolute; inset: 0; margin: auto; transform: translateX(3px); width: 0; height: 0; border-style: solid; border-width: 12px 0 12px 20px; border-color: transparent transparent transparent var(--noite); }
-  .porta__arte--livros { align-items: center; gap: 0; }
-  .porta__arte--livros img { width: 42%; border: 3px solid var(--noite); border-radius: 10px; margin: 0 -6%; transition: transform .4s var(--mola); }
-  .porta__arte--livros img:nth-child(1) { transform: rotate(-10deg); }
-  .porta__arte--livros img:nth-child(2) { position: relative; z-index: 1; transform: translateY(-6px); }
-  .porta__arte--livros img:nth-child(3) { transform: rotate(10deg); }
-  .porta > a:hover .porta__arte--livros img:nth-child(1) { transform: rotate(-18deg) translateX(-10px); }
-  .porta > a:hover .porta__arte--livros img:nth-child(3) { transform: rotate(18deg) translateX(10px); }
   .porta__arte--turma img { height: 86%; width: auto; margin: 0 -4px; transition: transform .4s var(--mola); }
   .porta > a:hover .porta__arte--turma img { transform: translateY(-8px); }
   .porta__arte--jogos img { height: 80%; width: auto; }
@@ -104,11 +87,12 @@ const [ultimo] = await videosDoCanal();
   .porta__nome { font: 800 clamp(24px, 2.2vw, 34px)/1 var(--display); }
   .porta__texto { font-weight: 700; font-size: 17px; }
 
-  @media (max-width: 1000px) { .portas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 1000px) { .portas { grid-template-columns: repeat(2, minmax(0, 1fr)); } .porta--jogos { grid-column: 1 / -1; } }
   @media (max-width: 640px) {
-    .alunos__cab { flex-direction: column-reverse; align-items: flex-start; }
-    .alunos h1 { text-align: left; }
-    .alunos__sara { height: 150px; }
+    .alunos__sara { width: 150px; }
+    .alunos__fala { padding-bottom: 20px; gap: 10px; }
+    .alunos h1 { font-size: 36px; }
+    .porta--jogos { grid-column: auto; }
     .alunos__balao { font-size: 17px; }
     .portas { grid-template-columns: 1fr; }
   }
