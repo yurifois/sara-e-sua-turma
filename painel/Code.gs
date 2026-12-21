@@ -33,6 +33,8 @@ const ABAS = {
     colunas: ['titulo', 'youtube_id', 'categoria', 'ordem', 'publicado'],
   },
 };
+const NOME_PASTA = 'Sara e Sua Turma: imagens do site';
+const IMAGENS_INICIAIS = 'https://raw.githubusercontent.com/yurifois/sara-e-sua-turma/main/conteudo/drive/';
 const LINHA_AJUDA = 2;     // a linha 2 de cada aba é explicação para quem edita à mão
 const PRIMEIRA_LINHA = 3;  // dados começam na linha 3
 const props = PropertiesService.getScriptProperties();
@@ -55,6 +57,11 @@ function doGet() {
  * (o site precisa ler para se montar) e liga as imagens já existentes à planilha.
  */
 function configurar() {
+  // Script ligado à planilha (Extensões > Apps Script): descobre a planilha sozinho
+  if (!props.getProperty('PLANILHA_ID')) {
+    const ativa = SpreadsheetApp.getActiveSpreadsheet();
+    if (ativa) props.setProperty('PLANILHA_ID', ativa.getId());
+  }
   const planilha = abrirPlanilha_();
   Object.keys(ABAS).forEach((nome) => {
     let aba = planilha.getSheetByName(nome);
@@ -73,16 +80,43 @@ function configurar() {
 
   let raiz = props.getProperty('PASTA_ID') && DriveApp.getFolderById(props.getProperty('PASTA_ID'));
   if (!raiz) {
-    raiz = DriveApp.createFolder('Sara e Sua Turma: imagens do site');
+    const achadas = DriveApp.getFoldersByName(NOME_PASTA);
+    raiz = achadas.hasNext() ? achadas.next() : DriveApp.createFolder(NOME_PASTA);
     props.setProperty('PASTA_ID', raiz.getId());
   }
   ['capas', 'personagens'].forEach((n) => subpasta_(n));
+  const trazidas = importarImagensIniciais_();
 
   raiz.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   DriveApp.getFileById(planilha.getId()).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
 
   const ligadas = vincularImagens();
-  Logger.log('Pronto. Pasta de imagens: %s | imagens ligadas: %s', raiz.getUrl(), ligadas);
+  Logger.log('Pronto. Pasta de imagens: %s | imagens trazidas: %s | ligadas: %s', raiz.getUrl(), trazidas, ligadas);
+}
+
+/**
+ * Instalação: traz para as pastas as imagens do site antigo que estão no repositório
+ * (conteudo/drive). Só baixa o que ainda não está na pasta, então pode rodar de novo.
+ */
+function importarImagensIniciais_() {
+  let n = 0;
+  ['livros', 'personagens'].forEach((nome) => {
+    const def = ABAS[nome];
+    const pasta = subpasta_(def.pasta);
+    const existentes = {};
+    const it = pasta.getFiles();
+    while (it.hasNext()) existentes[it.next().getName()] = true;
+    lerAba_(abrirPlanilha_().getSheetByName(nome)).forEach((r) => {
+      const arq = r[def.colArquivo];
+      if (!arq || existentes[arq]) return;
+      const resp = UrlFetchApp.fetch(IMAGENS_INICIAIS + def.pasta + '/' + encodeURIComponent(arq), { muteHttpExceptions: true });
+      if (resp.getResponseCode() !== 200) return;
+      pasta.createFile(resp.getBlob().setName(arq));
+      existentes[arq] = true;
+      n++;
+    });
+  });
+  return n;
 }
 
 /**
