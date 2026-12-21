@@ -1,0 +1,38 @@
+---
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import TV from "../components/TV.astro";
+import { videosDoCanal } from "../lib/canal";
+import { imagem, CANAL_ID } from "../lib/conteudo";
+
+const lista = await videosDoCanal();
+const sara = imagem("personagens", "sara.png");
+---
+<Base titulo="TV da Sara | Sara e Sua Turma" descricao="Os desenhos e clipes do canal Sara e Sua Turma passando sem parar, como uma TV.">
+  <section class="pagina-tv">
+    <div class="wrap pagina-tv__cab">
+      <div>
+        <p class="rotulo">Canal Sara e Sua Turma</p>
+        <h1>TV da Sara</h1>
+        <p class="pagina-tv__texto">Os desenhos e clipes da turma passam sem parar. Quer ver um em especial? Escolha na lista.</p>
+      </div>
+      {sara && <Image src={sara} alt="Sara" width={260} class="pagina-tv__sara" />}
+    </div>
+    <div class="wrap pagina-tv__tv">
+      <TV lista={lista} maxLista={lista.length} />
+      <p class="pagina-tv__canal"><a class="botao" href={`https://www.youtube.com/channel/${CANAL_ID}?sub_confirmation=1`} target="_blank" rel="noopener">Inscrever-se no canal</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .pagina-tv { background: var(--roxo); color: #fff; padding: 40px 0 80px; margin-bottom: -40px; }
+  .pagina-tv :global(.tv__escolha) { color: #fff; }
+  .pagina-tv__cab { display: flex; align-items: flex-end; gap: 24px; }
+  .pagina-tv__cab h1 { font-size: clamp(56px, 9vw, 130px); color: var(--amarelo); text-shadow: 0 6px 0 var(--noite); }
+  .pagina-tv__texto { font-size: clamp(18px, 1.6vw, 22px); max-width: 36ch; margin-top: 12px; }
+  .pagina-tv__sara { margin-left: auto; width: clamp(120px, 18vw, 240px); margin-bottom: -40px; position: relative; z-index: 2; filter: drop-shadow(0 10px 0 rgba(27,18,80,.35)); }
+  .pagina-tv__tv { max-width: 1100px; margin-top: 20px; }
+  .pagina-tv__canal { margin-top: 36px; text-align: center; }
+  @media (max-width: 640px) { .pagina-tv__sara { display: none; } }
+</style>

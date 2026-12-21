@@ -1,20 +1,19 @@
 ---
-import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/grandstander";
 import "@fontsource-variable/figtree";
 import { Image } from "astro:assets";
 import logo from "../assets/drive/marca/logo-lettering.png";
-import { LOJA, REDES } from "../lib/conteudo";
+import { REDES, CONTATO } from "../lib/conteudo";
 
 interface Props { titulo: string; descricao: string; fundo?: string }
-const { titulo, descricao, fundo = "sol" } = Astro.props;
+const { titulo, descricao, fundo = "creme" } = Astro.props;
 const atual = Astro.url.pathname;
 const menu = [
-  { nome: "Livros", href: "/livros" },
-  { nome: "Personagens", href: "/#personagens" },
-  { nome: "A Autora", href: "/#autora" },
-  { nome: "Na Mídia", href: "/#midia" },
-  { nome: "Vídeos", href: "/#videos" },
-  { nome: "Contato", href: "#contato" },
+  { nome: "Livros", href: "/livros", cor: "amarelo" },
+  { nome: "TV da Sara", href: "/tv", cor: "rosa" },
+  { nome: "A Turma", href: "/#turma", cor: "azul" },
+  { nome: "Professores", href: "/#professores", cor: "verde" },
+  { nome: "A Autora", href: "/#confianca", cor: "laranja" },
 ];
 ---
 <!doctype html>
@@ -26,7 +25,7 @@ const menu = [
     <meta name="description" content={descricao} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
-    <meta name="theme-color" content="#FFC93C" />
+    <meta name="theme-color" content="#7429F5" />
     <link rel="icon" href="/favicon.png" />
   </head>
   <body data-fundo={fundo}>
@@ -34,42 +33,42 @@ const menu = [
     <header class="topo">
       <div class="wrap topo__linha">
         <a href="/" class="topo__marca" aria-label="Sara e Sua Turma, início">
-          <Image src={logo} alt="Sara e Sua Turma" width={140} densities={[1, 2]} loading="eager" />
+          <Image src={logo} alt="Sara e Sua Turma" width={150} densities={[1, 2]} loading="eager" />
         </a>
         <nav id="menu" class="topo__nav" aria-label="Principal">
           <ul>
             {menu.map((m) => (
-              <li><a href={m.href} aria-current={atual.startsWith(m.href) && m.href.length > 2 ? "page" : undefined}>{m.nome}</a></li>
+              <li><a href={m.href} data-cor={m.cor} aria-current={atual.startsWith(m.href) && m.href.length > 2 && !m.href.includes("#") ? "page" : undefined}>{m.nome}</a></li>
             ))}
           </ul>
         </nav>
-        <a class="botao botao--cheio botao--brilho topo__comprar" href={LOJA} target="_blank" rel="noopener">Comprar</a>
+        <a class="botao botao--amarelo topo__tv" href="/tv"><span class="topo__luz" aria-hidden="true"></span>Ao vivo</a>
         <button class="topo__abrir" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>
     </header>
 
     <main id="conteudo"><slot /></main>
 
-    <footer id="contato" class="rodape" data-fundo="tinta">
+    <footer id="contato" class="rodape">
+      <svg class="rodape__onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90 480 0 720 40 S 1200 90 1440 30 V80 H0Z" /></svg>
       <div class="wrap rodape__grade">
-        <div class="rodape__chamada" data-reveal>
-          <p class="rotulo">Contato</p>
-          <p class="rodape__frase">Escolas, eventos, contação de histórias e vendas para outros países.</p>
-          <p class="pendente">E-mail de contato a definir</p>
+        <div class="rodape__chamada">
+          <p class="rotulo">Fale com a gente</p>
+          <p class="rodape__frase">Escolas, redes de ensino, eventos e contação de histórias.</p>
+          <a class="rodape__email" href={`mailto:${CONTATO}`}>{CONTATO}</a>
         </div>
-        <div data-reveal style="--i:1">
-          <p class="rotulo">Redes</p>
+        <div>
+          <p class="rotulo">Siga a turma</p>
           <ul>{REDES.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nome}</a></li>)}</ul>
         </div>
-        <div data-reveal style="--i:2">
-          <p class="rotulo">Loja</p>
-          <ul><li><a href={LOJA} target="_blank" rel="noopener">Comprar os livros</a></li></ul>
+        <div>
+          <p class="rotulo">Navegue</p>
+          <ul>{menu.map((m) => <li><a href={m.href}>{m.nome}</a></li>)}</ul>
         </div>
       </div>
-      <p class="rodape__gigante" aria-hidden="true">Sara e Sua Turma</p>
       <div class="wrap rodape__base">
-        <span>© {new Date().getFullYear()} Gisele Gama</span>
-        <span>Ilustrações da coleção Sara e Sua Turma</span>
+        <span>© {new Date().getFullYear()} Gisele Gama. Todos os direitos reservados.</span>
+        <span>Projetos realizados pelo IBAD, Instituto Brasileiro de Alto Desempenho</span>
       </div>
     </footer>
 
@@ -77,7 +76,6 @@ const menu = [
       const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.documentElement.classList.toggle("calmo", calmo);
 
-      // Menu do celular
       const b = document.querySelector<HTMLButtonElement>(".topo__abrir");
       b?.addEventListener("click", () => {
         const aberto = b.getAttribute("aria-expanded") === "true";
@@ -87,98 +85,88 @@ const menu = [
       document.querySelectorAll(".topo__nav a").forEach((a) =>
         a.addEventListener("click", () => { document.body.classList.remove("menu-aberto"); b?.setAttribute("aria-expanded", "false"); }));
 
-      // Topo ganha fundo ao rolar
       const topo = document.querySelector(".topo")!;
       const marcaTopo = () => topo.classList.toggle("rolou", scrollY > 30);
       addEventListener("scroll", marcaTopo, { passive: true }); marcaTopo();
 
-      // Revelar ao rolar (stagger pelo --i de cada elemento)
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); }
-      }), { rootMargin: "0px 0px -12% 0px" });
+      }), { rootMargin: "0px 0px -10% 0px" });
       document.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
-
-      // Fundo da página muda conforme a seção no meio da tela
-      const secoes = document.querySelectorAll<HTMLElement>("[data-fundo]:not(body)");
-      const io2 = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) document.body.dataset.fundo = (e.target as HTMLElement).dataset.fundo;
-      }), { rootMargin: "-50% 0px -50% 0px" });
-      secoes.forEach((s) => io2.observe(s));
-
-      // Botões magnéticos
-      if (!calmo && matchMedia("(hover: hover)").matches) {
-        document.querySelectorAll<HTMLElement>(".botao").forEach((el) => {
-          el.addEventListener("pointermove", (ev) => {
-            const r = el.getBoundingClientRect();
-            el.style.transform = `translate(${(ev.clientX - r.left - r.width / 2) * 0.18}px, ${(ev.clientY - r.top - r.height / 2) * 0.28}px)`;
-          });
-          el.addEventListener("pointerleave", () => (el.style.transform = ""));
-        });
-      }
     </script>
   </body>
 </html>
 
 <style is:global>
   :root {
-    --sol: #ffc93c;
-    --papel: #fff4dc;
-    --tinta: #1d1033;
-    --vermelho: #e8333a;
-    --roxo: #8e3fd0;
-    --cinza: #6b5f7a;
-    --display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+    /* Paleta do esboço do dono */
+    --noite: #1b1250;
+    --amarelo: #ffde0a;
+    --roxo: #7429f5;
+    --rosa: #ff4b9e;
+    --azul: #19b5fe;
+    --verde: #2fdb72;
+    --laranja: #ff8a1f;
+    --vermelho: #e3202c;
+    --creme: #fff8dc;
+    /* Nomes antigos, usados pelas páginas de livros */
+    --sol: var(--amarelo);
+    --tinta: var(--noite);
+    --papel: var(--creme);
+    --cinza: #5d5480;
+    --display: "Grandstander Variable", "Grandstander", system-ui, sans-serif;
     --texto: "Figtree Variable", "Figtree", system-ui, sans-serif;
-    --sombra: 0 18px 40px -18px rgba(29, 16, 51, .45);
+    --sombra: 0 18px 40px -18px rgba(27, 18, 80, .5);
+    --borda: 4px solid var(--noite);
+    --pulo: 0 7px 0 var(--noite);
     --mola: cubic-bezier(.34, 1.56, .64, 1);
     --suave: cubic-bezier(.2, .8, .2, 1);
-    --largura: 1400px;
-    --margem: clamp(20px, 4.5vw, 64px);
+    --largura: 1320px;
+    --margem: clamp(18px, 4.5vw, 60px);
   }
   *, *::before, *::after { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-  body {
-    margin: 0; color: var(--tinta); font: 400 18px/1.55 var(--texto);
-    -webkit-font-smoothing: antialiased; transition: background-color .7s var(--suave);
-    overflow-x: clip;
-  }
-  body[data-fundo="sol"] { background: var(--sol); }
-  body[data-fundo="papel"] { background: var(--papel); }
-  body[data-fundo="tinta"] { background: var(--tinta); }
-  body[data-fundo="vermelho"] { background: var(--vermelho); }
-  [data-fundo="tinta"] { color: var(--papel); }
+  body { margin: 0; color: var(--noite); font: 500 18px/1.55 var(--texto); -webkit-font-smoothing: antialiased; overflow-x: clip; background: var(--creme); }
+  body[data-fundo="sol"], body[data-fundo="amarelo"] { background: var(--amarelo); }
   img { max-width: 100%; height: auto; display: block; }
   a { color: inherit; }
   h1, h2, h3, p, blockquote { margin: 0; }
   ul, ol { list-style: none; margin: 0; padding: 0; }
-  :focus-visible { outline: 3px solid var(--roxo); outline-offset: 3px; border-radius: 6px; }
-  h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.04em; line-height: .92; }
+  :focus-visible { outline: 4px solid var(--roxo); outline-offset: 3px; border-radius: 8px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; letter-spacing: -.02em; line-height: .98; }
 
   .wrap { max-width: var(--largura); margin: 0 auto; padding: 0 var(--margem); }
   .pular { position: absolute; left: -999px; }
-  .pular:focus { left: 16px; top: 16px; z-index: 20; background: var(--papel); padding: 8px 12px; }
-  .rotulo { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
-  .pendente { opacity: .65; font-style: italic; }
+  .pular:focus { left: 16px; top: 16px; z-index: 30; background: var(--creme); padding: 8px 12px; }
+  .rotulo { font: 800 15px var(--display); letter-spacing: .06em; text-transform: uppercase; }
+  .pendente { opacity: .7; font-style: italic; }
 
-  /* Botões */
+  /* Balão de fala dos guias */
+  .balao {
+    position: relative; background: #fff; color: var(--noite); border: var(--borda); border-radius: 28px;
+    padding: 16px 22px; font: 700 clamp(18px, 1.8vw, 24px)/1.2 var(--display); box-shadow: var(--pulo); max-width: 22ch;
+  }
+  .balao::after {
+    content: ""; position: absolute; width: 26px; height: 26px; background: #fff; border: var(--borda);
+    border-top: 0; border-left: 0; bottom: -15px; left: 34px; transform: rotate(45deg); border-radius: 0 0 6px 0;
+  }
+
+  /* Botões: grossos, com "pulo" de brinquedo */
   .botao {
-    position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
-    min-height: 54px; padding: 0 28px; border-radius: 999px; border: 2.5px solid currentColor;
-    font: 700 17px var(--display); text-decoration: none; letter-spacing: -.01em;
-    transition: transform .35s var(--mola), background .2s, color .2s;
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 56px; padding: 0 28px; border-radius: 999px; border: var(--borda); background: #fff; color: var(--noite);
+    font: 800 18px var(--display); text-decoration: none; box-shadow: var(--pulo); cursor: pointer;
+    transition: transform .25s var(--mola), box-shadow .25s var(--mola);
   }
-  .botao:hover { background: var(--tinta); color: var(--papel); border-color: var(--tinta); }
-  .botao--cheio { background: var(--vermelho); border-color: var(--vermelho); color: #fff; box-shadow: 0 6px 0 #a71d23; }
-  .botao--cheio:hover { background: var(--tinta); border-color: var(--tinta); box-shadow: 0 6px 0 #000; }
-  .botao--brilho::after {
-    content: ""; position: absolute; inset: 0; left: -60%; width: 40%;
-    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
-    transform: skewX(-20deg); animation: brilho 3.6s var(--suave) infinite;
-  }
-  @keyframes brilho { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+  .botao:hover { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 10px 0 var(--noite); }
+  .botao:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--noite); }
+  .botao--amarelo { background: var(--amarelo); }
+  .botao--rosa { background: var(--rosa); color: #fff; }
+  .botao--roxo { background: var(--roxo); color: #fff; }
+  .botao--cheio { background: var(--rosa); color: #fff; }
+  .botao--brilho {}
 
-  /* Revelar */
-  [data-reveal] { opacity: 0; transform: translateY(40px); transition: opacity .8s var(--suave), transform .9s var(--suave); transition-delay: calc(var(--i, 0) * 70ms); }
+  [data-reveal] { opacity: 0; transform: translateY(36px) scale(.98); transition: opacity .7s var(--suave), transform .8s var(--mola); transition-delay: calc(var(--i, 0) * 80ms); }
   [data-reveal].visto { opacity: 1; transform: none; }
   .calmo [data-reveal] { opacity: 1; transform: none; transition: none; }
   @media (prefers-reduced-motion: reduce) {
@@ -186,60 +174,62 @@ const menu = [
   }
 
   /* Topo */
-  .topo { position: fixed; inset: 0 0 auto 0; z-index: 10; transition: background .3s, box-shadow .3s, backdrop-filter .3s; }
-  .topo.rolou { background: rgba(255, 244, 220, .82); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 1px 0 rgba(29,16,51,.12); }
-  .topo__linha { display: flex; align-items: center; gap: 28px; min-height: 84px; }
-  .topo__marca img { width: 140px; transition: transform .4s var(--mola); }
-  .topo__marca:hover img { transform: rotate(-4deg) scale(1.06); }
+  .topo { position: sticky; top: 0; z-index: 10; background: var(--creme); transition: box-shadow .3s; }
+  .topo.rolou { box-shadow: 0 4px 0 var(--noite); }
+  .topo__linha { display: flex; align-items: center; gap: 22px; min-height: 86px; }
+  .topo__marca img { width: 150px; transition: transform .4s var(--mola); }
+  .topo__marca:hover img { transform: rotate(-5deg) scale(1.06); }
   .topo__nav { margin-left: auto; }
-  .topo__nav ul { display: flex; gap: 6px; }
+  .topo__nav ul { display: flex; gap: 4px; }
   .topo__nav ul a {
-    display: block; padding: 8px 14px; border-radius: 999px; text-decoration: none;
-    font: 700 16px var(--display); color: var(--tinta); transition: background .2s, transform .3s var(--mola);
+    display: block; padding: 9px 16px; border-radius: 999px; text-decoration: none; border: 3px solid transparent;
+    font: 800 17px var(--display); color: var(--noite); transition: background .2s, transform .3s var(--mola), border-color .2s;
   }
-  .topo__nav ul a:hover { background: var(--tinta); color: var(--sol); transform: rotate(-3deg); }
-  .topo__nav ul a[aria-current] { background: var(--tinta); color: var(--sol); }
-  .topo__comprar { min-height: 46px; padding: 0 22px; font-size: 16px; }
+  .topo__nav ul a:hover, .topo__nav ul a[aria-current] { border-color: var(--noite); transform: rotate(-3deg); }
+  .topo__nav a[data-cor="amarelo"]:hover, .topo__nav a[data-cor="amarelo"][aria-current] { background: var(--amarelo); }
+  .topo__nav a[data-cor="rosa"]:hover, .topo__nav a[data-cor="rosa"][aria-current] { background: var(--rosa); color: #fff; }
+  .topo__nav a[data-cor="azul"]:hover { background: var(--azul); }
+  .topo__nav a[data-cor="verde"]:hover { background: var(--verde); }
+  .topo__nav a[data-cor="laranja"]:hover { background: var(--laranja); }
+  .topo__tv { min-height: 48px; padding: 0 20px; font-size: 17px; box-shadow: 0 5px 0 var(--noite); }
+  .topo__luz { width: 12px; height: 12px; border-radius: 50%; background: var(--vermelho); box-shadow: 0 0 0 3px var(--noite); animation: pisca 1.4s infinite; }
+  @keyframes pisca { 50% { opacity: .25; } }
   .topo__abrir { display: none; }
 
-  @media (max-width: 980px) {
-    .topo__linha { min-height: 70px; gap: 12px; }
+  @media (max-width: 1020px) {
+    .topo__linha { min-height: 70px; gap: 10px; }
     .topo__marca img { width: 112px; }
-    .topo__comprar { margin-left: auto; min-height: 42px; padding: 0 16px; box-shadow: 0 4px 0 #a71d23; flex-shrink: 0; white-space: nowrap; font-size: 15px; }
-    .topo__abrir { flex-shrink: 0; }
+    .topo__tv { margin-left: auto; min-height: 44px; padding: 0 14px; font-size: 15px; flex-shrink: 0; }
     .topo__abrir {
-      display: block; font: 700 16px var(--display); background: var(--tinta); color: var(--sol);
-      border: 0; border-radius: 999px; min-height: 42px; padding: 0 18px;
+      display: block; flex-shrink: 0; font: 800 16px var(--display); background: var(--noite); color: var(--amarelo);
+      border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px;
     }
     .topo__nav {
-      position: fixed; inset: 70px 0 auto 0; background: var(--tinta); padding: 16px var(--margem) 32px;
-      clip-path: inset(0 0 100% 0); transition: clip-path .5s var(--suave); margin: 0;
+      position: fixed; inset: 70px 0 auto 0; background: var(--roxo); padding: 16px var(--margem) 30px; border-bottom: var(--borda);
+      clip-path: inset(0 0 100% 0); transition: clip-path .45s var(--suave); margin: 0;
     }
     .menu-aberto .topo__nav { clip-path: inset(0 0 0 0); }
-    .topo__nav ul { flex-direction: column; gap: 4px; }
-    .topo__nav ul a { color: var(--papel); font-size: 30px; padding: 10px 0; border-radius: 0; }
-    .topo__nav ul a:hover, .topo__nav ul a[aria-current] { background: none; color: var(--sol); transform: none; }
+    .topo__nav ul { flex-direction: column; gap: 6px; }
+    .topo__nav ul a { color: #fff; font-size: 30px; padding: 6px 0; border: 0; }
+    .topo__nav ul a:hover, .topo__nav ul a[aria-current] { background: none !important; color: var(--amarelo) !important; transform: none; }
   }
-
-  @media (max-width: 420px) {
-    .topo__marca img { width: 92px; }
-    .topo__comprar, .topo__abrir { padding: 0 13px; }
+  @media (max-width: 400px) {
+    .topo__marca img { width: 94px; }
+    .topo__tv, .topo__abrir { padding: 0 12px; }
   }
 
   /* Rodapé */
-  .rodape { background: var(--tinta); padding-top: 96px; overflow: hidden; }
+  .rodape { position: relative; background: var(--noite); color: var(--creme); padding-top: 90px; margin-top: 40px; }
+  .rodape__onda { position: absolute; top: -1px; left: 0; width: 100%; height: 60px; fill: var(--creme); }
   .rodape__grade { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; }
   .rodape__grade > div { display: grid; gap: 14px; align-content: start; }
-  .rodape .rotulo { color: var(--sol); }
-  .rodape__frase { font: 800 clamp(26px, 3vw, 42px)/1.05 var(--display); letter-spacing: -.03em; max-width: 18ch; }
-  .rodape ul { display: grid; gap: 8px; font-size: 19px; }
-  .rodape ul a { text-decoration: none; background: linear-gradient(var(--sol), var(--sol)) 0 100% / 0 3px no-repeat; transition: background-size .35s var(--suave); }
-  .rodape ul a:hover { background-size: 100% 3px; }
-  .rodape__gigante {
-    font: 800 clamp(64px, 14.5vw, 230px)/.8 var(--display); letter-spacing: -.06em; white-space: nowrap;
-    color: var(--sol); margin: 80px 0 0 -0.04em; padding-left: var(--margem);
-  }
-  .rodape__base { display: flex; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 28px; font-size: 14px; opacity: .7; }
+  .rodape .rotulo { color: var(--amarelo); }
+  .rodape__frase { font: 800 clamp(26px, 3vw, 40px)/1.05 var(--display); max-width: 18ch; }
+  .rodape__email { font: 800 20px var(--display); color: var(--azul); }
+  .rodape ul { display: grid; gap: 8px; font-size: 18px; }
+  .rodape ul a { text-decoration: none; }
+  .rodape ul a:hover { color: var(--amarelo); }
+  .rodape__base { display: flex; justify-content: space-between; gap: 16px; padding-top: 50px; padding-bottom: 30px; font-size: 14px; opacity: .75; }
   @media (max-width: 760px) {
     .rodape__grade { grid-template-columns: 1fr 1fr; }
     .rodape__chamada { grid-column: 1 / -1; }

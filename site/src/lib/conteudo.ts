@@ -1,3 +1,4 @@
+import lojaJson from "../data/loja-umlivro.json";
 // Lê o conteúdo (CSVs da planilha + imagens do Drive) na montagem do site.
 import type { ImageMetadata } from "astro";
 import livrosCsv from "../data/livros.csv?raw";
@@ -43,6 +44,13 @@ export function imagem(pasta: string, arquivo: string): ImageMetadata | undefine
   return imagensDrive[`../assets/drive/${pasta}/${arquivo}`]?.default;
 }
 
+// Catálogo da loja Um Livro: link direto de cada livro (casado pelo título)
+interface ProdutoLoja { nome: string; link: string; preco: number | null; imagem: string }
+const chave = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const loja = lojaJson as ProdutoLoja[];
+const porTitulo = new Map(loja.map((p) => [chave(p.nome), p]));
+export const produtoDaLoja = (titulo: string) => porTitulo.get(chave(titulo));
+
 export interface Personagem { id: string; nome: string; base: string; historia: string; imagem?: ImageMetadata; ordem: number }
 export const personagens: Personagem[] = parseCsv(personagensCsv).filter(publicado).map((r) => ({
   id: r.id,
@@ -79,7 +87,7 @@ export const livros: Livro[] = parseCsv(livrosCsv).filter(publicado).map((r) => 
   titulo: r.titulo.replace(/^REVISAR:.*$/, "Título a confirmar"),
   revisar: r.titulo.startsWith("REVISAR"),
   resumo: r.resumo,
-  linkCompra: r.link_compra,
+  linkCompra: produtoDaLoja(r.titulo)?.link || r.link_compra,
   capa: imagem("capas", r.arquivo_capa),
   ordem: Number(r.ordem) || 999,
   personagens: citados(r.resumo, r.personagens),
@@ -104,3 +112,7 @@ export const REDES = [
   { nome: "YouTube", url: "https://www.youtube.com/channel/UCEdizMxL0baOiA_3wck6nNA" },
 ];
 export const pad = (n: number) => String(n).padStart(2, "0");
+export const CONTATO = "contato@saraeturma.com.br";
+export const CANAL_ID = "UCEdizMxL0baOiA_3wck6nNA";
+/** Lista que o YouTube mantém com todos os vídeos do canal (UC... vira UU...). */
+export const CANAL_PLAYLIST = "UU" + CANAL_ID.slice(2);

@@ -1,0 +1,177 @@
+---
+// A TV da Sara: toca a lista de todos os vídeos do canal em ordem aleatória, como um canal 24h.
+// Usa o player oficial do YouTube (sem chave de API). Vídeo novo no canal entra sozinho.
+// Começa sem som (regra dos navegadores) e só carrega o player quando a TV aparece na tela.
+import { CANAL_PLAYLIST } from "../lib/conteudo";
+import type { VideoCanal } from "../lib/canal";
+
+interface Props { lista: VideoCanal[]; maxLista?: number }
+const { lista, maxLista = 8 } = Astro.props;
+const capa = lista[0];
+---
+<div class="tv" data-tv data-playlist={CANAL_PLAYLIST}>
+  <div class="tv__antenas" aria-hidden="true"><span></span><span></span></div>
+  <div class="tv__caixa">
+    <div class="tv__tela">
+      <div class="tv__player" data-player></div>
+      <button class="tv__ligar" data-ligar type="button" style={capa ? `background-image:url(https://i.ytimg.com/vi/${capa.id}/hqdefault.jpg)` : ""}>
+        <span class="tv__play" aria-hidden="true"></span>
+        <span>Ligar a TV</span>
+      </button>
+      <button class="tv__som oculto" data-som type="button">Ligar o som</button>
+    </div>
+    <div class="tv__painel">
+      <p class="tv__agora"><span class="tv__aovivo">Agora</span> <span data-titulo>{capa?.titulo ?? "Canal Sara e Sua Turma"}</span></p>
+      <div class="tv__botoes">
+        <button class="tv__botao" data-proximo type="button" aria-label="Próximo vídeo">Próximo</button>
+      </div>
+    </div>
+  </div>
+  <div class="tv__pes" aria-hidden="true"><span></span><span></span></div>
+
+  {maxLista > 0 && (
+    <div class="tv__lista">
+      <p class="tv__escolha">Escolha um vídeo e ele passa na TV</p>
+      <ul>
+        {lista.slice(0, maxLista).map((v) => (
+          <li>
+            <button type="button" data-video={v.id} data-nome={v.titulo}>
+              <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" loading="lazy" width="320" height="180" />
+              <span>{v.titulo}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</div>
+
+<script>
+  declare global { interface Window { YT: any; onYouTubeIframeAPIReady?: () => void } }
+
+  let apiPronta: Promise<void> | undefined;
+  function carregarApi() {
+    apiPronta ??= new Promise((ok) => {
+      if (window.YT?.Player) return ok();
+      window.onYouTubeIframeAPIReady = () => ok();
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(s);
+    });
+    return apiPronta;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-tv]").forEach((tv) => {
+    const lista = tv.dataset.playlist!;
+    const alvo = tv.querySelector<HTMLElement>("[data-player]")!;
+    const ligar = tv.querySelector<HTMLButtonElement>("[data-ligar]")!;
+    const som = tv.querySelector<HTMLButtonElement>("[data-som]")!;
+    const titulo = tv.querySelector<HTMLElement>("[data-titulo]")!;
+    let player: any, escolhido = false, comSom = false;
+
+    const tocarCanal = () => {
+      player.loadPlaylist({ list: lista, listType: "playlist" });
+      setTimeout(() => { player.setShuffle(true); player.setLoop(true); player.playVideoAt(0); }, 600);
+    };
+
+    async function iniciar(desmutar: boolean) {
+      if (player) return;
+      ligar.classList.add("oculto");
+      await carregarApi();
+      player = new window.YT.Player(alvo, {
+        host: "https://www.youtube-nocookie.com",
+        playerVars: { listType: "playlist", list: lista, autoplay: 1, mute: 1, playsinline: 1, rel: 0, modestbranding: 1 },
+        events: {
+          onReady: () => {
+            player.setShuffle(true); player.setLoop(true); player.playVideoAt(0);
+            if (desmutar) { player.unMute(); comSom = true; } else som.classList.remove("oculto");
+          },
+          onStateChange: (e: any) => {
+            if (e.data === 1) { const d = player.getVideoData?.(); if (d?.title) titulo.textContent = d.title.replace(/\s*#\S+/g, ""); }
+            // Terminou um vídeo escolhido pela criança: volta para o canal
+            if (e.data === 0 && escolhido) { escolhido = false; tocarCanal(); }
+          },
+        },
+      });
+    }
+
+    ligar.addEventListener("click", () => iniciar(true));
+    som.addEventListener("click", () => { player?.unMute(); comSom = true; som.classList.add("oculto"); });
+    tv.querySelector("[data-proximo]")?.addEventListener("click", () => {
+      if (!player) return iniciar(true);
+      if (escolhido) { escolhido = false; tocarCanal(); } else player.nextVideo();
+    });
+    tv.querySelectorAll<HTMLButtonElement>("[data-video]").forEach((b) => b.addEventListener("click", async () => {
+      tv.querySelectorAll("[data-video]").forEach((x) => x.removeAttribute("aria-current"));
+      b.setAttribute("aria-current", "true");
+      titulo.textContent = b.dataset.nome!;
+      tv.querySelector(".tv__caixa")!.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (!player) { await iniciar(true); setTimeout(() => { escolhido = true; player.loadVideoById(b.dataset.video); }, 900); return; }
+      escolhido = true;
+      player.loadVideoById(b.dataset.video);
+      if (!comSom) { player.unMute(); comSom = true; som.classList.add("oculto"); }
+    }));
+
+    // Liga sozinha, sem som, quando aparece na tela (menos movimento: espera o clique)
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const io = new IntersectionObserver((es) => { if (es[0].isIntersecting) { io.disconnect(); iniciar(false); } }, { threshold: 0.5 });
+      io.observe(tv.querySelector(".tv__tela")!);
+    }
+  });
+</script>
+
+<style>
+  .tv { --madeira: var(--noite); position: relative; }
+  .oculto { display: none !important; }
+  .tv__antenas { position: relative; height: 70px; width: 200px; margin: 0 auto -6px; }
+  .tv__antenas span { position: absolute; bottom: 0; left: 50%; width: 8px; height: 90px; background: var(--noite); border-radius: 8px; transform-origin: bottom center; }
+  .tv__antenas span:first-child { transform: translateX(-50%) rotate(-32deg); }
+  .tv__antenas span:last-child { transform: translateX(-50%) rotate(32deg); }
+  .tv__antenas span::after { content: ""; position: absolute; top: -12px; left: -6px; width: 20px; height: 20px; border-radius: 50%; background: var(--rosa); border: 4px solid var(--noite); }
+  .tv__caixa {
+    position: relative; background: var(--noite); border-radius: 44px; padding: clamp(14px, 2vw, 26px);
+    box-shadow: 0 14px 0 #0e0833, 0 40px 60px -30px rgba(0,0,0,.6);
+  }
+  .tv__tela { position: relative; aspect-ratio: 16 / 9; border-radius: 26px; overflow: hidden; background: #000; border: 5px solid #0e0833; }
+  .tv__tela :global(iframe), .tv__player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .tv__ligar {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; border: 0; cursor: pointer;
+    background: #000 center / cover; color: #fff; font: 800 clamp(20px, 2.4vw, 30px) var(--display);
+  }
+  .tv__ligar::before { content: ""; position: absolute; inset: 0; background: rgba(27, 18, 80, .45); }
+  .tv__ligar > * { position: relative; }
+  .tv__play { width: 92px; height: 92px; border-radius: 50%; background: var(--rosa); border: 5px solid #fff; display: grid; place-items: center; transition: transform .3s var(--mola); }
+  .tv__play::after { content: ""; border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #fff; margin-left: 6px; }
+  .tv__ligar:hover .tv__play { transform: scale(1.12) rotate(-6deg); }
+  .tv__som {
+    position: absolute; right: 14px; bottom: 14px; z-index: 2; border: 4px solid var(--noite); border-radius: 999px; background: var(--amarelo);
+    font: 800 18px var(--display); padding: 10px 20px; cursor: pointer; box-shadow: 0 5px 0 var(--noite); animation: chama 1.6s var(--mola) infinite;
+  }
+  @keyframes chama { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-5deg) scale(1.06); } 90% { transform: rotate(4deg) scale(1.06); } }
+  .tv__painel { display: flex; align-items: center; gap: 16px; padding: 16px 8px 4px; color: #fff; }
+  .tv__agora { margin-right: auto; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tv__aovivo { display: inline-block; background: var(--vermelho); color: #fff; font: 800 13px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 3px 10px; border-radius: 99px; margin-right: 6px; }
+  .tv__botao { border: 3px solid #fff; background: transparent; color: #fff; border-radius: 999px; padding: 8px 18px; font: 800 16px var(--display); cursor: pointer; }
+  .tv__botao:hover { background: #fff; color: var(--noite); }
+  .tv__pes { display: flex; justify-content: space-between; width: 60%; margin: 0 auto; }
+  .tv__pes span { width: 46px; height: 26px; background: #0e0833; border-radius: 0 0 14px 14px; }
+
+  .tv__lista { margin-top: 34px; }
+  .tv__escolha { font: 800 20px var(--display); margin-bottom: 14px; }
+  .tv__lista ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .tv__lista button {
+    width: 100%; text-align: left; border: 4px solid var(--noite); background: #fff; border-radius: 20px; overflow: hidden; padding: 0; cursor: pointer;
+    font: 700 15px/1.25 var(--texto); color: var(--noite); box-shadow: 0 5px 0 var(--noite); transition: transform .25s var(--mola);
+  }
+  .tv__lista button:hover { transform: translateY(-4px) rotate(-1.5deg); }
+  .tv__lista button[aria-current] { background: var(--amarelo); }
+  .tv__lista img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 4px solid var(--noite); }
+  .tv__lista span { display: block; padding: 10px 12px 12px; }
+  @media (max-width: 640px) {
+    .tv__caixa { border-radius: 28px; }
+    .tv__tela { border-radius: 16px; }
+    .tv__antenas { transform: scale(.7); margin-bottom: -16px; }
+    .tv__lista ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .tv__som { font-size: 15px; padding: 8px 14px; }
+  }
+</style>

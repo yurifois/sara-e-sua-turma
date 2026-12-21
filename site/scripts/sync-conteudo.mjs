@@ -90,6 +90,9 @@ if (PLANILHA) {
   console.log("conteúdo sincronizado de", local);
 }
 
+// Catálogo da loja (links diretos de cada livro)
+cpSync(join(local, "loja-umlivro.json"), join(dados, "loja-umlivro.json"));
+
 // Painel em modo demonstração (só com --demo; nunca vai para o site publicado)
 rmSync(demo, { recursive: true, force: true });
 if (process.argv.includes("--demo") && existsSync(join(projeto, "painel", "Painel.html"))) {
