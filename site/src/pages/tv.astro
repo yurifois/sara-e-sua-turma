@@ -10,29 +10,35 @@ const sara = imagem("personagens", "sara.png");
 ---
 <Base titulo="TV da Sara | Sara e Sua Turma" descricao="Os desenhos e clipes do canal Sara e Sua Turma passando sem parar, como uma TV.">
   <section class="pagina-tv">
-    <div class="wrap pagina-tv__cab">
-      <div>
+    <div class="wrap pagina-tv__grade">
+      <div class="pagina-tv__lado">
         <p class="rotulo">Canal Sara e Sua Turma</p>
         <h1>TV da Sara</h1>
         <p class="pagina-tv__texto">Os desenhos e clipes da turma passam sem parar. Quer ver um em especial? Toque nele na lista e ele passa aqui na TV, sem sair do site.</p>
+        {sara && <Image src={sara} alt="Sara" width={260} densities={[1, 1.5]} class="pagina-tv__sara" />}
+        <a class="botao botao--amarelo" href={`https://www.youtube.com/channel/${CANAL_ID}?sub_confirmation=1`} target="_blank" rel="noopener">Inscrever-se no canal</a>
       </div>
-      {sara && <Image src={sara} alt="Sara" width={260} class="pagina-tv__sara" />}
-    </div>
-    <div class="wrap pagina-tv__tv">
-      <TV lista={lista} maxLista={lista.length} />
-      <p class="pagina-tv__canal"><a class="botao" href={`https://www.youtube.com/channel/${CANAL_ID}?sub_confirmation=1`} target="_blank" rel="noopener">Inscrever-se no canal</a></p>
+      <div class="pagina-tv__tv">
+        <TV lista={lista} maxLista={lista.length} />
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .pagina-tv { background: var(--roxo); color: #fff; padding: 40px 0 80px; margin-bottom: -40px; }
+  .pagina-tv { background: var(--roxo); color: #fff; padding: 24px 0 80px; margin-bottom: -40px; }
   .pagina-tv :global(.tv__escolha) { color: #fff; }
-  .pagina-tv__cab { display: flex; align-items: flex-end; gap: 24px; }
-  .pagina-tv__cab h1 { font-size: clamp(56px, 9vw, 130px); color: var(--amarelo); text-shadow: 0 6px 0 var(--noite); }
-  .pagina-tv__texto { font-size: clamp(18px, 1.6vw, 22px); max-width: 36ch; margin-top: 12px; }
-  .pagina-tv__sara { margin-left: auto; width: clamp(120px, 18vw, 240px); margin-bottom: -40px; position: relative; z-index: 2; filter: drop-shadow(0 10px 0 rgba(27,18,80,.35)); }
-  .pagina-tv__tv { max-width: 1100px; margin-top: 20px; }
-  .pagina-tv__canal { margin-top: 36px; text-align: center; }
-  @media (max-width: 640px) { .pagina-tv__sara { display: none; } }
+  .pagina-tv__grade { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: clamp(20px, 3vw, 44px); align-items: start; }
+  .pagina-tv__lado { position: sticky; top: calc(var(--topo) + 20px); display: grid; gap: 14px; justify-items: start; padding-top: 30px; }
+  .pagina-tv__lado h1 { font-size: clamp(48px, 5.4vw, 86px); color: var(--amarelo); text-shadow: 0 6px 0 var(--noite); }
+  .pagina-tv__texto { font-size: 18px; font-weight: 600; }
+  .pagina-tv__sara { width: min(200px, 70%, 24svh); filter: drop-shadow(0 10px 0 rgba(27,18,80,.35)); }
+  /* Topo do site + antenas + moldura + painel + pés + respiro */
+  .pagina-tv__tv { --tv-folga: calc(var(--topo) + 300px); min-width: 0; }
+  @media (max-width: 900px) {
+    .pagina-tv__grade { grid-template-columns: 1fr; }
+    .pagina-tv__lado { position: static; padding-top: 0; }
+    .pagina-tv__sara { display: none; }
+    .pagina-tv__tv { --tv-folga: calc(var(--topo) + 220px); }
+  }
 </style>
