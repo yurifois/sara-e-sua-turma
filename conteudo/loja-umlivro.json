@@ -1,611 +1,1046 @@
 [
  {
+  "id": "a-aula-de-meditacao",
   "nome": "A aula de meditação",
   "link": "https://loja.umlivro.com.br/a-aula-de-meditacao-7449038/p",
+  "descricao": "A diretora vai até a sala de aula de Sara para anunciar que a partir do dia seguinte a turma terá uma nova atividade: aulas de meditação, com a professora Tânia. Todos os desafios de Sara e sua turma para praticar meditação estão nesta divertida historinha.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/2071322/9786501758985.jpg?v=638985138714800000"
+  "disponivel": true,
+  "capa": "a-aula-de-meditacao.jpg",
+  "lancamento": "2025-11-03T00:00:00Z"
  },
  {
+  "id": "um-bem-precioso",
   "nome": "Um bem precioso",
   "link": "https://loja.umlivro.com.br/um-bem-precioso-7367323/p",
+  "descricao": "Nesta aventura, Sara e seus primos João e Jojô vão visitar seus avós no fim de semana, mas se deparam com uma situação inusitada: um racionamento de água. Os diálos e desdobramentos desta história levam ao debate sobre a importância da água para nossas vidas.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/2063128/9788561992491.jpg?v=638894871970070000"
+  "disponivel": true,
+  "capa": "um-bem-precioso.jpg",
+  "lancamento": "2021-03-03T00:00:00Z"
  },
  {
+  "id": "a-feijoada",
   "nome": "A feijoada",
   "link": "https://loja.umlivro.com.br/a-feijoada-7343146/p",
+  "descricao": "Em mais uma aventura de Sara e sua turma, Tia Dhi est? organizando a tradicional feijoada com samba do condom?nio, com a ajuda de Rafael e Sara. A conversa entre Sara e tia Dhi enquanto preparam a feijoada ? o tema desta hist?ria, que aborda a tem?tica afro-brasileira.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/2057169/9786501527161.jpg?v=638860361233470000"
+  "disponivel": true,
+  "capa": "a-feijoada.jpg",
+  "lancamento": "2024-11-25T00:00:00Z"
  },
  {
+  "id": "respeite-me",
   "nome": "Respeite-me!",
   "link": "https://loja.umlivro.com.br/respeite-me--7173799/p",
+  "descricao": "Sara e seus amigos estão brincando no condomínio onde moram quando ouvem uma discussão vinda de dentro de um carro. Um rapaz está sendo agressivo com uma moça que é sua namorada. O que acontece depois é o enredo de mais uma historinha educativa da coleção Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/2041398/9786501103464.jpg?v=638696347473300000"
+  "disponivel": true,
+  "capa": "respeite-me.jpg",
+  "lancamento": "2024-11-25T00:00:00Z"
  },
  {
+  "id": "dia-do-indio",
   "nome": "Dia do Índio?",
   "link": "https://loja.umlivro.com.br/dia-do-indio--7000311/p",
+  "descricao": "Jojô chega na casa de Sara, levado por seus avós para uma visita, com o rosto pintado e cocar de penas na cabeça. A discussão sobre sua vestimenta e o motivo da suposta comemoração é o assunto de mais essa aventura da coleção Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806722/9786501030500.jpg?v=638977801124800000"
+  "disponivel": true,
+  "capa": "dia-do-indio.jpg",
+  "lancamento": "2024-05-18T00:00:00Z"
  },
  {
+  "id": "a-mesada-de-sara",
   "nome": "A mesada de Sara",
   "link": "https://loja.umlivro.com.br/a-mesada-de-sara-6993995/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Neste livro, ela se vê diante do desafio de ter de gerenciar sua mesada para que possa lanchar todos os dias na escola. De maneira divertida, a autora apresenta uma questão bastante importante de ser tratada com as crianças: a gestão financeira.",
+  "idioma": "Português",
+  "paginas": "36",
   "preco": 43.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806024/9788561992972.jpg?v=638513109133000000"
+  "disponivel": true,
+  "capa": "a-mesada-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-vai-a-uma-sinfonia-azul",
   "nome": "Sara vai a uma sinfonia azul",
   "link": "https://loja.umlivro.com.br/sara-vai-a-uma-sinfonia-azul-6993994/p",
+  "descricao": "Neste livro, Sara é convidada para uma sinfonia muito especial: a apresentação de sua prima Belinha, que tem Síndrome de Aspenger. A apresentação da personagem e de suas características principais intentam provocar a empatia do leitor sobre as diferenças.",
+  "idioma": "Português",
+  "paginas": "36",
   "preco": 43.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806023/9788561992934.jpg?v=638513109084970000"
+  "disponivel": true,
+  "capa": "sara-vai-a-uma-sinfonia-azul.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "quebrando-o-silencio",
   "nome": "Quebrando o silêncio",
   "link": "https://loja.umlivro.com.br/quebrando-o-silencio-6993993/p",
+  "descricao": "O livro apresenta um novo personagem à turma de Sara, na escola, Baú, um simpático menininho com deficiência auditiva. A convivência desse personagem com a turma ajudará todos a diminuírem diferenças.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806022/9788561992873.jpg?v=638513109027600000"
+  "disponivel": true,
+  "capa": "quebrando-o-silencio.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-almoco-da-turma-de-sara",
   "nome": "O almoço da turma de Sara",
   "link": "https://loja.umlivro.com.br/o-almoco-da-turma-de-sara-6993992/p",
+  "descricao": "Depois de divertidas aulas sobre alimentação, a turma de Sara resolve fazer um almoço na casa da menina para mostrar o que aprendeu. Esta é mais uma divertida história da turma em que se apresentam conceitos para uma alimentação saudável.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806021/9788561992835.jpg?v=638513108957600000"
+  "disponivel": true,
+  "capa": "o-almoco-da-turma-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "emilia-a-professora-de-abraco",
   "nome": "Emília, a professora de abraço",
   "link": "https://loja.umlivro.com.br/emilia--a-professora-de-abraco-6993991/p",
+  "descricao": "Neste livro, Sara e sua mãe recebem a visita de uma pessoa muito especial, diretamente do Japão: Emília, a professora de abraço. Ela ensina estudantes do Japão uma característica da cultura brasileira, incomum naquele país, o abraço. O tema suscita a importância do afeto nas relações professor x aluno.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806020/9788561992828.jpg?v=638977800989330000"
+  "disponivel": true,
+  "capa": "emilia-a-professora-de-abraco.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-representante-da-turma",
   "nome": "A representante da turma",
   "link": "https://loja.umlivro.com.br/a-representante-da-turma-6993990/p",
+  "descricao": "Quando a professora de Sara propõe a escolha de um representante para a turma de Sara, as crianças têm a oportunidade de perceber a importância de uma boa escolha para sua representação. Uma divertida história, que possibilitará a discussão sobre o tema.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806019/9788561992811.jpg?v=638513108852330000"
+  "disponivel": true,
+  "capa": "a-representante-da-turma.jpg",
+  "lancamento": "2022-08-04T00:00:00Z"
  },
  {
+  "id": "a-doenca-de-sara",
   "nome": "A doença de Sara",
   "link": "https://loja.umlivro.com.br/a-doenca-de-sara-6993989/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Neste livro, Sara descobre que está com dengue. A partir dos sintomas, aprende muita coisa sobre a doença: como evitar sua transmissão, como saber se está doente e como se cuidar. Discute também zika e a chikungunya.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806018/9788561992804.jpg?v=638513108812300000"
+  "disponivel": true,
+  "capa": "a-doenca-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-gran-jugada",
   "nome": "La gran jugada",
   "link": "https://loja.umlivro.com.br/la-gran-jugada-6993988/p",
+  "descricao": "Este es un libro sobre la interacción entre los sujetos. Gabriel está muy emocionado con el videojuego. No quiere dejar de jugar, pero ese pasatiempo empieza a trastocar su vida, sin que él se dé cuenta. Lo que pasa es el desarrollo de esta historia. Él es uno de los hermanos de Sara, e es un niño muy especial, tal como ella. Sara es es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806017/9788561992774.jpg?v=638513108772400000"
+  "disponivel": true,
+  "capa": "la-gran-jugada.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-familia-de-sara",
   "nome": "La familia de Sara",
   "link": "https://loja.umlivro.com.br/la-familia-de-sara-6993987/p",
+  "descricao": "Sara tiene una familia feliz que la ama. Tiene cuatro primos, tío y tías, abuelo, abuela, madrina, madre y dos hermanos. Además de estos, que son parte de esta historia, muchos otros familiares y amigos aman a Sara y son igualmente amados por ella. Este es un libro que aborda el papel de la escuela en la aceptación de nuevos modelos de familia. Los niños pueden expresarse sobre sus relaciones familiares.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806016/9788561992767.jpg?v=638513108727070000"
+  "disponivel": true,
+  "capa": "la-familia-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "hay-un-fantasma-en-casa",
   "nome": "¡Hay un fantasma en casa!",
   "link": "https://loja.umlivro.com.br/¡hay-un-fantasma-en-casa--6993986/p",
+  "descricao": "En otra pequeña historia divertida, Sara intenta capturar un fantasma no deseado en su casa. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. !Hay un fantasma en casa! es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, , Sara va a Japón, Los nerds, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "26",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806015/9788561992750.jpg?v=638977800853300000"
+  "disponivel": true,
+  "capa": "hay-un-fantasma-en-casa.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "el-saci-en-huerto",
   "nome": "El saci en huerto",
   "link": "https://loja.umlivro.com.br/el-saci-en-huerto-6993985/p",
+  "descricao": "Este libro analiza la gestión de conflictos. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. Un gran lío es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, , Sara va a Japón, Los nerds, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806014/9788561992743.jpg?v=638513108645370000"
+  "disponivel": true,
+  "capa": "el-saci-en-huerto.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "el-intruso",
   "nome": "El intruso",
   "link": "https://loja.umlivro.com.br/el-intruso-6993984/p",
+  "descricao": "El libro El intruso es una invitación a reflexionar sobre el sentimiento de los celos. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. El intruso es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, Los nerds y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "44",
   "preco": 50.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806013/9788561992729.jpg?v=638513108594170000"
+  "disponivel": true,
+  "capa": "el-intruso.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "el-gatito-de-sara",
   "nome": "El gatito de Sara",
   "link": "https://loja.umlivro.com.br/el-gatito-de-sara-6993983/p",
+  "descricao": "Este libro analiza las responsabilidades de cuidar a un animal, el gatito de Sara, Floquinho. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. El gatito de Sara es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, , Sara va a Japón, Los nerds, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806012/9788561992712.jpg?v=638513108557270000"
+  "disponivel": true,
+  "capa": "el-gatito-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "un-gran-lio",
   "nome": "Un gran lío",
   "link": "https://loja.umlivro.com.br/un-gran-lio-6993982/p",
+  "descricao": "Este libro analiza la gestión de conflictos. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. Un gran lío es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, , Sara va a Japón, Los nerds, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806011/9788561992699.jpg?v=638513108520870000"
+  "disponivel": true,
+  "capa": "un-gran-lio.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-va-a-la-playa",
   "nome": "Sara va a la playa",
   "link": "https://loja.umlivro.com.br/sara-va-a-la-playa-6993981/p",
+  "descricao": "Este libro trata sobre la importancia de preservar la naturaleza a partir de un divertido viaje de Sara y su familia a la playa. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. Sara va a la playa es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, La nueva escuela de Sara y El intruso.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806010/9788561992682.jpg?v=638513108484770000"
+  "disponivel": true,
+  "capa": "sara-va-a-la-playa.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-nueva-escuela-de-sara",
   "nome": "La nueva escuela de Sara",
   "link": "https://loja.umlivro.com.br/la-nueva-escuela-de-sara-6993980/p",
+  "descricao": "Este libro analiza la relación del niño con la escuela y los nuevos desafíos de la educación a partir de las vivencias del personaje Sara. Ella es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. La nueva escuela de Sara es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, Los nerds y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "40",
   "preco": 46.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806009/9788561992637.jpg?v=638513108427900000"
+  "disponivel": true,
+  "capa": "la-nueva-escuela-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-pequeno-campeao",
   "nome": "O pequeno campeão",
   "link": "https://loja.umlivro.com.br/o-pequeno-campeao-6993979/p",
+  "descricao": "Nesta história, Rafael, o irmão mais velho de Sara, é apresentado. Ele nasce com uma grave doença, que vai desaparecendo aos poucos. O livro apresenta conceitos de autoconfiança e de força interior das crianças que precisam superar problemas de saúde.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806008/9788561992545.jpg?v=638513108365800000"
+  "disponivel": true,
+  "capa": "o-pequeno-campeao.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-grande-confusao",
   "nome": "A grande confusão",
   "link": "https://loja.umlivro.com.br/a-grande-confusao-6993978/p",
+  "descricao": "Sara tem de lidar com uma nova questão: suas duas melhores amigas brigam e exigem que ela se posicione em relação à questão. A situação que aí se apresenta é uma possibilidade de discussão sobre gerenciamento de conflitos.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806007/9788561992415.jpg?v=638513108324500000"
+  "disponivel": true,
+  "capa": "a-grande-confusao.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-vai-a-praia",
   "nome": "Sara vai à praia",
   "link": "https://loja.umlivro.com.br/sara-vai-a-praia-6993977/p",
+  "descricao": "Sara está animadíssima para viajar com sua família para a praia. Ela mora em Brasília. Então, para ir até a praia mais próxima, precisa viajar bastante. Mas quando chega ao mar, leva um susto com o que encontra!",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806006/9788561992279.jpg?v=638513108282270000"
+  "disponivel": true,
+  "capa": "sara-vai-a-praia.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "tem-um-fantasma-aqui-em-casa",
   "nome": "Tem um fantasma aqui em casa!",
   "link": "https://loja.umlivro.com.br/tem-um-fantasma-aqui-em-casa--6993976/p",
+  "descricao": "A mãe de Sara abre a geladeira e não encontra o iogurte que lá deixou. À mesa, Sara e seus irmãos e primos dizem que não pegaram, o que faz a mãe de Sara dizer que deve ter sido um fantasminha chamado Gaspar. Nessa divertida história, Sara vai tentar emboscar o tal fantasminha.",
+  "idioma": "Português",
+  "paginas": "26",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806005/9788561992255.jpg?v=638977800575830000"
+  "disponivel": true,
+  "capa": "tem-um-fantasma-aqui-em-casa.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-saci-na-horta",
   "nome": "O saci na horta",
   "link": "https://loja.umlivro.com.br/o-saci-na-horta-6993975/p",
+  "descricao": "Gabriel está bastante animado com a aventura que teve na escola. Ele e seus colegas caçaram sacis! A conversa que tem com sua mãe sobre a imaginação e a criatividade são o que se desenrola neste livro.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806004/9788561992231.jpg?v=638513108190200000"
+  "disponivel": true,
+  "capa": "o-saci-na-horta.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-caruru-de-cosme-e-damiao",
   "nome": "O caruru de Cosme e Damião",
   "link": "https://loja.umlivro.com.br/o-caruru-de-cosme-e-damiao-6993972/p",
+  "descricao": "Nesta história, Sara e sua vizinha, a cantora Dhi Ribeiro, para ela Tia Dhi, conversam sobre a tradição de preparar e servir caruru no dia da comemoração de Cosme e Damião. Um livro sobre a importância da cultura africana no Brasil. Recomendado para trabalhar em sala de aula a cultura afrobrasileira, prevista na lei 10.639.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806001/9788554690137.jpg?v=638513107924230000"
+  "disponivel": true,
+  "capa": "o-caruru-de-cosme-e-damiao.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-rainha-azeviche",
   "nome": "A rainha azeviche",
   "link": "https://loja.umlivro.com.br/a-rainha-azeviche-6993971/p",
+  "descricao": "Este livro apresenta um belo projeto capitaneado, em Salvador, pela professora Cláudia Mattos, também rainha do Grupo Muzenza e bailarina de intérpretes conhecidos da MPB. Nessa aventura, Sara conhece o projeto Rei e Rainha Azeviche, realizado por Tia Cláudia em sua escola. Um livro sobre a importância da cultura africana no Brasil.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1806000/9788554690014.jpg?v=638513107826470000"
+  "disponivel": true,
+  "capa": "a-rainha-azeviche.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "e-de-menino-ou-de-menina",
   "nome": "E de menino ou de menina?",
   "link": "https://loja.umlivro.com.br/e-de-menino-ou-de-menina--6993967/p",
+  "descricao": "Sara está em casa conversando com seus primos e revela seu desejo de ter uma festa com o tema de um Super Herói. A conversa que se desenrola é uma excelente oportunidade de debater as posições sociais e o gênero humano. é um debate importante, apresentado de forma leve, com linguagem simples e direta.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805996/9786500263336.jpg?v=638525133099570000"
+  "disponivel": true,
+  "capa": "e-de-menino-ou-de-menina.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "parado-ai",
   "nome": "Parado aí!",
   "link": "https://loja.umlivro.com.br/parado-ai--6993966/p",
+  "descricao": "O livro Parado aí aborda uma temática importante: a educação de trânsito. O primo de Sara, Jojo, aprende, na escola, uma série de normas de trânsito, e resolve aplicá-las em casa.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805995/9786500137170.jpg?v=638525133069300000"
+  "disponivel": true,
+  "capa": "parado-ai.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "grandma-zoe",
   "nome": "Grandma Zoé",
   "link": "https://loja.umlivro.com.br/grandma-zoe-6993912/p",
+  "descricao": "This book discusses the death of a loved one in the family and the childs feelings.",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805975/9786501002187.jpg?v=638512195034070000"
+  "disponivel": true,
+  "capa": "grandma-zoe.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-aniversario-de-sara",
   "nome": "O aniversário de Sara",
   "link": "https://loja.umlivro.com.br/o-aniversario-de-sara-6993957/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. No dia de seu aniversário, Sara não quer ir para a escola, já que seus amigos pretendem jogar ovo e farinha nela, e suas tranças são doem para serem feitas. É um livro sobre a naturalização de práticas que devem ser abolidas nas escolas.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805970/9788561992453.jpg?v=638512091253270000"
+  "disponivel": true,
+  "capa": "o-aniversario-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-nova-vizinha",
   "nome": "A nova vizinha",
   "link": "https://loja.umlivro.com.br/a-nova-vizinha-6993956/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Este é o livro que apresenta Lia, a mais nova integrante da turma, que tem síndrome de down. Lia se muda para a casa bem ao lado da de Sara. A convivência das duas provocará empatia dos leitores por ela, que é uma vizinha doce e bastante especial.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805969/9788561992989.jpg?v=638512091217370000"
+  "disponivel": true,
+  "capa": "a-nova-vizinha.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "vo-zoe",
   "nome": "Vó Zoé",
   "link": "https://loja.umlivro.com.br/vo-zoe-6993955/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Ela ama sua avó Zoé, uma mulher doce e generosa, que derrama amor por onde passa. Mas alguma coisa parece errada com ela, e Sara acaba descobrindo o que é. É uma sensível historinha sobre a perda de um ente querido.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805968/9788561992354.jpg?v=638512091187430000"
+  "disponivel": true,
+  "capa": "vo-zoe.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-trabalho-em-grupo",
   "nome": "O trabalho em grupo",
   "link": "https://loja.umlivro.com.br/o-trabalho-em-grupo-6993954/p",
+  "descricao": "De maneira divertida, o livro O trabalho em grupo aborda uma questão bastante importante: o papel de cada um para que uma tarefa coletiva seja executada com maestria.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805967/9788554690113.jpg?v=638512091151600000"
+  "disponivel": true,
+  "capa": "o-trabalho-em-grupo.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "que-droga",
   "nome": "Que droga!",
   "link": "https://loja.umlivro.com.br/que-droga--6993953/p",
+  "descricao": "Neste livro, Sara conversa com seu amigo Adilson sobre os perigos das drogas e as possíveis consequências de escolhas ruins por influência de pessoas que achamos que são nossos amigos.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805966/9786500279535.jpg?v=638525132916100000"
+  "disponivel": true,
+  "capa": "que-droga.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-pegadinha",
   "nome": "A pegadinha",
   "link": "https://loja.umlivro.com.br/a-pegadinha-6993952/p",
+  "descricao": "Neste livro, a autora debate a forma como algumas crianças se relacionam com outras, provocando humilhação e dor. O tema provoca o diálogo sobre as relações humanas e sobre o real conceito de amizade.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805965/9788561992446.jpg?v=638512091070670000"
+  "disponivel": true,
+  "capa": "a-pegadinha.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-convite",
   "nome": "O convite",
   "link": "https://loja.umlivro.com.br/o-convite-6993951/p",
+  "descricao": "Sara recebe um convite para ir à casa da amiguinha Lia, que faz aniversário. A escolha do presente será tema de muito aprendizado para essa criança muito especial.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805964/9788554690069.jpg?v=638512091030930000"
+  "disponivel": true,
+  "capa": "o-convite.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "inveja-eu",
   "nome": "Inveja, eu?",
   "link": "https://loja.umlivro.com.br/inveja--eu--6993950/p",
+  "descricao": "Neste livro, uma nova amiga de Sara, Poliana, enfrenta a inveja de outras amiguinhas de Sara, porque canta e toca violão, provocando admiração. O entendimento dessa situação e o diálogo sobre tudo o que ocorre por conta dos comentários maldosos possibilita aos leitores uma reflexão sobre o assunt",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805963/9786500264982.jpg?v=638525132814900000"
+  "disponivel": true,
+  "capa": "inveja-eu.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-gatinho-de-sara",
   "nome": "O gatinho de Sara",
   "link": "https://loja.umlivro.com.br/o-gatinho-de-sara-6993949/p",
+  "descricao": "Neste livro, a amiga da mãe de Sara e vizinha do condomínio, tia Dora, avisa à menina que sua gatinha, Malu, vai dar cria, e pergunta à Sara se ela quer ficar com um dos filhotes. Venha ver o que acontece em mais esta aventura de Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805962/9788561992408.jpg?v=638512090970370000"
+  "disponivel": true,
+  "capa": "o-gatinho-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-grande-jogada",
   "nome": "A grande jogada",
   "link": "https://loja.umlivro.com.br/a-grande-jogada-6993948/p",
+  "descricao": "Este é um livro sobre a interação entre os sujeitos. Gabriel fica realmente empolgado com o videogame. Não quer parar de jogar, mas aquele passatempo começa a atrapalhar sua vida, sem ele sequer perceber. O que acontece é o desenrolar desta história.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805961/9788561992286.jpg?v=638512090936500000"
+  "disponivel": true,
+  "capa": "a-grande-jogada.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-vai-ao-japao",
   "nome": "Sara vai ao Japão",
   "link": "https://loja.umlivro.com.br/sara-vai-ao-japao-6993947/p",
+  "descricao": "De forma divertida, este livro discute a importância da língua de um país.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805960/9788561992293.jpg?v=638512090905300000"
+  "disponivel": true,
+  "capa": "sara-vai-ao-japao.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sou-de-brasilia",
   "nome": "Sou de Brasília",
   "link": "https://loja.umlivro.com.br/sou-de-brasilia-6993946/p",
+  "descricao": "Neste livro, Sara e seus colegas de turma fazem uma excursão muito divertida na Capital Federal e aprendem com sua professora muitas coisas sobre o Distrito Federal.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805959/9786500088014.jpg?v=638512090873900000"
+  "disponivel": true,
+  "capa": "sou-de-brasilia.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-vai-ao-dentista",
   "nome": "Sara vai ao dentista",
   "link": "https://loja.umlivro.com.br/sara-vai-ao-dentista-6993945/p",
+  "descricao": "Nesse livro, Sara está com um dentinho mole. Por causa disso, faz uma visita à sua dentista. O diálogo sobre os cuidados com a dentição e a fase em que os dentes caem para que outros nasçam, comum a situações vividas pelos leitores, tenciona provocar o debate sobre a higiene bucal.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805958/9788561992798.jpg?v=638512090843170000"
+  "disponivel": true,
+  "capa": "sara-vai-ao-dentista.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "os-patins-de-sara",
   "nome": "Os patins de Sara",
   "link": "https://loja.umlivro.com.br/os-patins-de-sara-6993944/p",
+  "descricao": "Neste livro, Sara aprende uma importante lição: para alcançar o sucesso, é preciso ter persistência e autoconfiança. Ela ganha patins novos. Depois de levar alguns tombos e provocar risadas de seus amigos, guarda os patins, envergonhada. Somente quando seu primo passa por situação semelhante, percebe que é a atitude dele que transpõe as dificuldades do difícil aprendizado.",
+  "idioma": "Português",
+  "paginas": "36",
   "preco": 43.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805957/9788561992576.jpg?v=638512090803500000"
+  "disponivel": true,
+  "capa": "os-patins-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-nova-licao",
   "nome": "A nova lição",
   "link": "https://loja.umlivro.com.br/a-nova-licao-6993943/p",
+  "descricao": "Este é um livro sobre responsabilidade. Sara esquece que tem prova e não estudou para ela. A forma como lida com a situação possibilita um debate sobre o tema.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805956/9788561992262.jpg?v=638512090765030000"
+  "disponivel": true,
+  "capa": "a-nova-licao.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "os-nerds",
   "nome": "Os nerds",
   "link": "https://loja.umlivro.com.br/os-nerds-6993942/p",
+  "descricao": "Este livro trata da responsabilidade das crianças com os seus estudos e tarefas.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805955/9788561992378.jpg?v=638512090733630000"
+  "disponivel": true,
+  "capa": "os-nerds.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-familia-de-sara",
   "nome": "A família de Sara",
   "link": "https://loja.umlivro.com.br/a-familia-de-sara-6993941/p",
+  "descricao": "Sara tem uma família feliz, que a ama. Tem quatro primos, tio e tias, avô, avó, madrinha, mãe e dois irmãos. Além desses, que fazem parte dessa história, muitos outros parentes e amigos amam Sara e são igualmente amados por ela. Este é um livro que trabalha o papel da escola na aceitação de novos modelos de família. As crianças podem se expressar sobre suas relações familiares.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805954/9788561992132.jpg?v=638512090702430000"
+  "disponivel": true,
+  "capa": "a-familia-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-refugio",
   "nome": "O refúgio",
   "link": "https://loja.umlivro.com.br/o-refugio-6993940/p",
+  "descricao": "Neste livro, Sara aprende com sua mãe o significado da palavra refúgio e discute com ela a situação dos refugiados pelo mundo.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805953/9786500272352.jpg?v=638512090667130000"
+  "disponivel": true,
+  "capa": "o-refugio.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-professora-substituta",
   "nome": "A professora substituta",
   "link": "https://loja.umlivro.com.br/a-professora-substituta-6993939/p",
+  "descricao": "Neste livro, Sara se vê diante de uma situação inusitada: a chegada de uma professora para substituir a sua, que está de licença médica. A reação da turma ao fato e o diálogo da mãe de Sara com ela sobre o assunto proporcionarão o debate sobre as relações professor x aluno.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805952/9788561992941.jpg?v=638512090633100000"
+  "disponivel": true,
+  "capa": "a-professora-substituta.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-quarto-de-sara",
   "nome": "O quarto de Sara",
   "link": "https://loja.umlivro.com.br/o-quarto-de-sara-6993938/p",
+  "descricao": "Neste livro, discute-se a importância da organização. A partir de um episódio em que Sara se muda com a família para uma casa nova, proporciona-se a discussão sobre a bagunça do quarto e seus efeitos sobre o cotidiano.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805951/9788561992484.jpg?v=638512090605130000"
+  "disponivel": true,
+  "capa": "o-quarto-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-cilada",
   "nome": "A cilada",
   "link": "https://loja.umlivro.com.br/a-cilada-6993937/p",
+  "descricao": "Este livro discute, em linguagem simples, os perigos do aliciamento de menores via web. A prima de Sara enfrenta problemas por ser negligente ao utilizar as redes sociais. Sua conversa com Sara e Rafael, irmão de Sara, são a trama dessa importante historinha.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805950/9788561992347.jpg?v=638512090571570000"
+  "disponivel": true,
+  "capa": "a-cilada.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-menina-que-gostava-de-saber",
   "nome": "A menina que gostava de saber",
   "link": "https://loja.umlivro.com.br/a-menina-que-gostava-de-saber-6993936/p",
+  "descricao": "Este é um livro que trata da curiosidade infantil. É direcionado para crianças da educação infantil e primeiras séries do ensino fundamental. É a história de uma menina muito especia, Sara, e seus desafios quando chega a hora de ir para a escolal.",
+  "idioma": "Português",
+  "paginas": "32",
   "preco": 51.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805949/9788561992057.jpg?v=638512090536930000"
+  "disponivel": true,
+  "capa": "a-menina-que-gostava-de-saber.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "hoje-e-dia-de-vacinacao",
   "nome": "Hoje é dia de vacinação",
   "link": "https://loja.umlivro.com.br/hoje-e-dia-de-vacinacao-6993935/p",
+  "descricao": "A avó de Jojô, primo de Sara, o avisa que ele tem de ir ao post tomar uma vacina, mas ele reluta. O desenrolar da historia você lê em Hoje é dia de vacinação, mais um livro da divertida coleção Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805948/9788561992965.jpg?v=638512090503700000"
+  "disponivel": true,
+  "capa": "hoje-e-dia-de-vacinacao.jpg",
+  "lancamento": "2018-09-03T00:00:00Z"
  },
  {
+  "id": "o-passeio-no-shopping",
   "nome": "O passeio no shopping",
   "link": "https://loja.umlivro.com.br/o-passeio-no-shopping-6993934/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Neste livro, Lia e Sara vão passear no shopping com a mãe de Sara. Diante de tantas novidades, Sara começa a pedir coisas para sua mãe. As consequências dessa história proporcionam um bom diálogo sobre o querer, o poder e o precisar de alguma coisa.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 47.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805947/9786500279368.jpg?v=638512090473630000"
+  "disponivel": true,
+  "capa": "o-passeio-no-shopping.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-vai-a-marica",
   "nome": "Sara vai a Maricá",
   "link": "https://loja.umlivro.com.br/sara-vai-a-marica-6993933/p",
+  "descricao": "Sara está com muitas saudades de Poliana, sua amiguinha da escola. Decide ligar para ela, que está morando em Maricá com a família. Poliana então convida Sara, que está de férias com a mãe e os irmãos no Rio de Janeiro, para ir visitá-la. Essa aventura é mais uma da coleção Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805946/9788554690007.jpg?v=638512090438500000"
+  "disponivel": true,
+  "capa": "sara-vai-a-marica.jpg",
+  "lancamento": "2024-02-17T00:00:00Z"
  },
  {
+  "id": "a-viagem-ao-espaco",
   "nome": "A viagem ao espaço",
   "link": "https://loja.umlivro.com.br/a-viagem-ao-espaco-6993932/p",
+  "descricao": "Sara vai com seu irmão ao principal parque de sua cidade para brincar. Lá encontra um brinquedo muito interessante, um foguete, no qual sua mãe também brincava quando criança. Essa aventura divertida é mais uma história da coleção Sara e sua turma.",
+  "idioma": "Português",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805973/9788561992606.jpg?v=638512093949070000"
+  "disponivel": true,
+  "capa": "a-viagem-ao-espaco.jpg",
+  "lancamento": "2024-02-17T00:00:00Z"
  },
  {
+  "id": "o-intruso",
   "nome": "O intruso",
   "link": "https://loja.umlivro.com.br/o-intruso-6993931/p",
+  "descricao": "O livro O intruso é um convite à reflexão sobre o sentimento de ciúmes. O primo de sara vai nascer. Mas ela não recebe muito bem esta notícia. Fica chateada, sentindo-se esquecida pelos familiares que só tem olhos para o bebê que está por vir.",
+  "idioma": "Português",
+  "paginas": "44",
   "preco": 64.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805945/9788561992422.jpg?v=638512090382270000"
+  "disponivel": true,
+  "capa": "o-intruso.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-decisao-de-agatha",
   "nome": "A decisão de Ágatha",
   "link": "https://loja.umlivro.com.br/a-decisao-de-agatha-6993930/p",
+  "descricao": "Neste livro, Sara recebe a notícia de que sua amiga Ágatha está passando por tratamento médico e seus cabelos estão caindo. Ao lidar com empatia com a situação, Sara possibilita o diálogo sobre situações de difícil enfrentamento e a importância do afeto e da autoestima nesses momentos.",
+  "idioma": "Português",
+  "paginas": "40",
   "preco": 46.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805944/9788561992897.jpg?v=638512090347230000"
+  "disponivel": true,
+  "capa": "a-decisao-de-agatha.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "a-nova-escola-de-sara",
   "nome": "A nova escola de Sara",
   "link": "https://loja.umlivro.com.br/a-nova-escola-de-sara-6993929/p",
+  "descricao": "Sara é uma criança como são as crianças felizes: irrequieta, tagarela, curiosa. Ela está sempre buscando novas aventuras e conhecendo pessoas interessantes. Neste livro, ela vai para uma nova escola. Depois da animação da compra de tudo o que está exigido na lista de materiais e de uniformes, tem de lidar com a rotina da sala de aula e as exigências do cotidiano escolar.",
+  "idioma": "Português",
+  "paginas": "40",
   "preco": 46.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805943/9788561992361.jpg?v=638512090315070000"
+  "disponivel": true,
+  "capa": "a-nova-escola-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "o-natal-de-sara",
   "nome": "O Natal de Sara",
   "link": "https://loja.umlivro.com.br/o-natal-de-sara-6993928/p",
+  "descricao": "Este é um livro que trata da generosidade e do amor ao próximo. Sara sai com a sua avó para fazer as compras de Natal. Depois de comprar presentes para toda a família, decide lanchar. Ali, Sara conhece Adilson, um menino pobre, que está ali para levar um dinheiro para casa lavando carros. Este livro mostra a essência do Natal e explora, de forma emocionante o que é realmente importante nas relações humanas.",
+  "idioma": "Português",
+  "paginas": "44",
   "preco": 64.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805942/9788561992439.jpg?v=638512090277130000"
+  "disponivel": true,
+  "capa": "o-natal-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-girl-who-liked-to-know",
   "nome": "The girl who liked to know",
   "link": "https://loja.umlivro.com.br/the-girl-who-liked-to-know-6993924/p",
+  "descricao": "This is a book about childrens curiosity. It is aimed at children in early childhood education and the first grades of elementary school. It is the story of a very special girl.",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805941/9788561992118.jpg?v=638512090246830000"
+  "disponivel": true,
+  "capa": "the-girl-who-liked-to-know.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-navidad-de-sara",
   "nome": "La navidad de Sara",
   "link": "https://loja.umlivro.com.br/la-navidad-de-sara-6993923/p",
+  "descricao": "Este es un libro que trata sobre la generosidad y el amor al prójimo. Discute la esencia de la Navidad y explora, de manera emocionante, lo que es realmente importante en las relaciones humanas. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes.",
+  "idioma": "Espanhol",
+  "paginas": "44",
   "preco": 50.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805940/9788561992781.jpg?v=638512090215570000"
+  "disponivel": true,
+  "capa": "la-navidad-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "el-pequeno-campeon",
   "nome": "El pequeño campeón",
   "link": "https://loja.umlivro.com.br/el-pequeño-campeon-6993922/p",
+  "descricao": "Este libro trata los conceptos de autoconfianza y fuerza interior de los niños que necesitan superar problemas de salud. Raphael es uno de los hermanos de Sara e es un niño muy especial, tal como ella. Sara es es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. El pequeño campeón es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805939/9788561992736.jpg?v=638512090183700000"
+  "disponivel": true,
+  "capa": "el-pequeno-campeon.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "abuela-zoe",
   "nome": "Abuela Zoe",
   "link": "https://loja.umlivro.com.br/abuela-zoe---6993921/p",
+  "descricao": "Este libro trata sobre las emociones de una niña, Sara, al despedirse de su abuela. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. Abuela Zoe es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805938/9788561992705.jpg?v=638512090150630000"
+  "disponivel": true,
+  "capa": "abuela-zoe.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-va-a-japon",
   "nome": "Sara va a Japón",
   "link": "https://loja.umlivro.com.br/sara-va-a-japon-6993920/p",
+  "descricao": "De manera divertida, este libro analiza la importancia del idioma de un país. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. Sara va a Japón es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805937/9788561992675.jpg?v=638512090119830000"
+  "disponivel": true,
+  "capa": "sara-va-a-japon.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "los-nerds",
   "nome": "Los nerds",
   "link": "https://loja.umlivro.com.br/los-nerds-6993919/p",
+  "descricao": "Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. En este libro, Sara aprende cómo evitar el dengue. La enfermedad de Sara es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, Los nerds y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805936/9788561992668.jpg?v=638512090087900000"
+  "disponivel": true,
+  "capa": "los-nerds.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "los-pelos-de-sara",
   "nome": "Los pelos de Sara",
   "link": "https://loja.umlivro.com.br/los-pelos-de-sara--6993918/p",
+  "descricao": "Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. El libro Los pelos de Sara aborda un tema importante: el respeto por la diversidad. Es una excelente oportunidad para que los maestros y estudiantes de los primeros grados discutan el tema en el aula.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805935/9788561992651.jpg?v=638512090055270000"
+  "disponivel": true,
+  "capa": "los-pelos-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-trampa",
   "nome": "La trampa",
   "link": "https://loja.umlivro.com.br/la-trampa-6993917/p",
+  "descricao": "Este libro analiza, en un lenguaje sencillo, los peligros ocultos en Internet. Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. La trampa es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, , Sara va a Japón, Los nerds, La nueva escuela de Sara y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805934/9788561992644.jpg?v=638512090024330000"
+  "disponivel": true,
+  "capa": "la-trampa.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-newcomer",
   "nome": "The newcomer",
   "link": "https://loja.umlivro.com.br/the-newcomer-6993916/p",
+  "descricao": "This story discusses the arrival of a new child in the family and exposes Saras feelings",
+  "idioma": "Inglês",
+  "paginas": "44",
   "preco": 50.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805933/9786501017365.jpg?v=638512089993100000"
+  "disponivel": true,
+  "capa": "the-newcomer.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "die-zuflucht",
   "nome": "Die Zuflucht",
   "link": "https://loja.umlivro.com.br/die-zuflucht-6993915/p",
+  "descricao": "Sara zeichnet, während ihre Mutter im Fernsehen Nachrichten sieht. Plötzlich fragt Sara: „Mama, was ist eine Zuflucht? Ihre Mutter denkt einen Moment nach und antwortet: Das ist wie, wenn ich dich ganz fest umarme. Saras Mutter nimmt sie auf den Schoß und sagt Manchmal fühlen wir uns verloren. Wir wissen nicht, was wir machen oder wohin wir gehen sollen. Das Ende der Geschichte verrate ich Euch nicht. Viel Spaß beim Lesen!",
+  "idioma": "Nenhum conteúdo linguístico",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805932/9786501003863.jpg?v=638512089961770000"
+  "disponivel": true,
+  "capa": "die-zuflucht.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "le-chaton-de-sara",
   "nome": "Le chaton de Sara",
   "link": "https://loja.umlivro.com.br/le-chaton-de-sara--6993914/p",
+  "descricao": "Sara est un enfant comme le sont les enfants heureux : bougeante, vivante, bavarde et curieuse. Elle est toujours à la recherche de nouvelles aventures et rencontre des gens intéressants. Dans ce livre, elle a le défi d’apprendre à prendre soin de Floquinho , son nouveau chaton. Tante Mila a une belle chatte, Malou, qui vient d’accoucher. La visite de Sara et de sa mère à tante Mila pour voir la nouvelle couvée va générer une nouvelle et grande amitié, racontée dans cette histoire.",
+  "idioma": "Francês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805931/9786501003856.jpg?v=638512089928970000"
+  "disponivel": true,
+  "capa": "le-chaton-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "le-refuge",
   "nome": "Le refuge",
   "link": "https://loja.umlivro.com.br/le-refuge-6993913/p",
+  "descricao": "Sara dessinait pendant que sa mère regardait les nouvelles au journal de la telê. Soudain, elle demanda: Maman, c´est quoi un refuge? La mère réfléchit par un instant et répondit : Cest comme un câlin. Lisez la fin de lhistoire!",
+  "idioma": "Francês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805930/9786501003849.jpg?v=638512089891900000"
+  "disponivel": true,
+  "capa": "le-refuge.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "there-is-a-ghost-in-my-house",
   "nome": "There is a ghost in my house!",
   "link": "https://loja.umlivro.com.br/there-is-a-ghost-in-my-house--6993911/p",
+  "descricao": "This is another fun story from Sara. In this book, she tries to capture a ghost named Gaspar.",
+  "idioma": "Inglês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805929/9786501002170.jpg?v=638977799047300000"
+  "disponivel": true,
+  "capa": "there-is-a-ghost-in-my-house.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-goes-to-the-beach",
   "nome": "Sara goes to the beach",
   "link": "https://loja.umlivro.com.br/sara-goes-to-the-beach-6993910/p",
+  "descricao": "In this story, Sara discovers the importance of keeping the beach clean",
+  "idioma": "Inglês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805928/9786501002149.jpg?v=638512089825230000"
+  "disponivel": true,
+  "capa": "sara-goes-to-the-beach.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-nerds",
   "nome": "The nerds",
   "link": "https://loja.umlivro.com.br/the-nerds-6993909/p",
+  "descricao": "This is a book about the importance of studying and persisting",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805927/9786501002132.jpg?v=638512089792230000"
+  "disponivel": true,
+  "capa": "the-nerds.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "sara-goes-to-japan",
   "nome": "Sara goes to Japan",
   "link": "https://loja.umlivro.com.br/sara-goes-to-japan-6993908/p",
+  "descricao": "In this book, Sara will participate in a very interesting adventure: shes going to see Japan!",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805926/9786501002057.jpg?v=638512089758200000"
+  "disponivel": true,
+  "capa": "sara-goes-to-japan.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-saci-in-the-garden",
   "nome": "The saci in the garden",
   "link": "https://loja.umlivro.com.br/the-saci-in-the-garden-6993907/p",
+  "descricao": "This book tells the story of Gabriel, a child with a lot of imagination, and one of his adventures at school.",
+  "idioma": "Inglês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805925/9786501002033.jpg?v=638512089725070000"
+  "disponivel": true,
+  "capa": "the-saci-in-the-garden.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "saras-new-school",
   "nome": "Saras new school",
   "link": "https://loja.umlivro.com.br/saras-new-school-6993906/p",
+  "descricao": "In this book, the character Sara faces the challenge of starting classes in a new school",
+  "idioma": "Inglês",
+  "paginas": "40",
   "preco": 46.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805924/9786501000862.jpg?v=638512089687700000"
+  "disponivel": true,
+  "capa": "saras-new-school.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-big-misunderstanding",
   "nome": "The big misunderstanding",
   "link": "https://loja.umlivro.com.br/the-big-misunderstanding-6993905/p",
+  "descricao": "This book discusses friendship and conflict management.",
+  "idioma": "Inglês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805923/9786501000855.jpg?v=638512089656470000"
+  "disponivel": true,
+  "capa": "the-big-misunderstanding.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "saras-katzchen",
   "nome": "Saras Kätzchen",
   "link": "https://loja.umlivro.com.br/saras-katzchen-6993904/p",
+  "descricao": "Sara ist ein glückliches Kind, ein Plappermaul, lebhaft und neugierig. Sie ist immer auf der Suche nach neuen Abenteuern und lernt immer neue interessante Leute kennen. In diesem Buch hat sie sich der Herausforderung gestellt, ihr neues Kätzchen Flöckchen aufzuziehen. ihr neues Kätzchen Flöckchen aufzuziehen.",
+  "idioma": "Nenhum conteúdo linguístico",
+  "paginas": "32",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805922/9786500779202.jpg?v=638512089609870000"
+  "disponivel": true,
+  "capa": "saras-katzchen.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-big-game",
   "nome": "The big game",
   "link": "https://loja.umlivro.com.br/the-big-game-6993903/p",
+  "descricao": "This book discusses the importance of playing with friends.",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805921/9786500642841.jpg?v=638512089576900000"
+  "disponivel": true,
+  "capa": "the-big-game.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "saras-family",
   "nome": "Saras family",
   "link": "https://loja.umlivro.com.br/saras-family-6993902/p",
+  "descricao": "This is a book that discusses family role models so that children can feel included.",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805920/9786500616965.jpg?v=638512089545770000"
+  "disponivel": true,
+  "capa": "saras-family.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "the-trap",
   "nome": "The trap",
   "link": "https://loja.umlivro.com.br/the-trap-6993901/p",
+  "descricao": "This book discusses some dangers in social media relationships.",
+  "idioma": "Inglês",
+  "paginas": "28",
   "preco": 37.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805919/9786500545227.jpg?v=638512089513200000"
+  "disponivel": true,
+  "capa": "the-trap.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "saras-kitten",
   "nome": "Saras kitten",
   "link": "https://loja.umlivro.com.br/saras-kitten-6993900/p",
+  "descricao": "In this book, the character Sara faces the challenge of adopting a small cat.",
+  "idioma": "Inglês",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805918/9786500371673.jpg?v=638512089481500000"
+  "disponivel": true,
+  "capa": "saras-kitten.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-enfermedad-de-sara",
   "nome": "La enfermedad de Sara",
   "link": "https://loja.umlivro.com.br/la-enfermedad-de-sara-6993899/p",
+  "descricao": "Sara es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes. En este libro, Sara aprende cómo evitar el dengue. La enfermedad de Sara es el noveno libro publicado, después de La niña a la que le gustaba saber, La familia de Sara, Los pelos de Sara, El Saci en el huerto, Hay un fantasma en casa, Sara va a Japón, Los nerds y Sara va a la playa.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805917/9786500296389.jpg?v=638512089450500000"
+  "disponivel": true,
+  "capa": "la-enfermedad-de-sara.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  },
  {
+  "id": "la-nina-a-la-que-gustaba-saber",
   "nome": "La niña a la que gustaba saber",
   "link": "https://loja.umlivro.com.br/la-niña-a-la-que-gustaba-saber--6993898/p",
+  "descricao": "Este es un libro que trata sobre la curiosidad de los niños. Está dirigido a niños en educación infantil y primeros grados de primaria. Es la historia de una niña muy especial: Sara. Ella es una niña tal como son los niños felices: atenta, curiosa, inquieta. Está siempre buscando nuevas aventuras y conociendo a personas interesantes.",
+  "idioma": "Espanhol",
+  "paginas": "32",
   "preco": 40.9,
-  "estoque": 99999,
-  "imagem": "https://umlivro.vteximg.com.br/arquivos/ids/1805916/9786500253344.jpg?v=638512089413300000"
+  "disponivel": true,
+  "capa": "la-nina-a-la-que-gustaba-saber.jpg",
+  "lancamento": "2021-09-27T00:00:00Z"
  }
 ]

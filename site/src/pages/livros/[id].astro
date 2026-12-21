@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import GradeLivros from "../../components/GradeLivros.astro";
-import { livros, pad, type Livro } from "../../lib/conteudo";
+import { livros, CONTATO, type Livro } from "../../lib/conteudo";
 
 export function getStaticPaths() {
   return livros.map((livro) => ({ params: { id: livro.id }, props: { livro } }));
@@ -11,125 +11,98 @@ const { livro } = Astro.props as { livro: Livro };
 const i = livros.findIndex((l) => l.id === livro.id);
 const anterior = livros[(i - 1 + livros.length) % livros.length];
 const proximo = livros[(i + 1) % livros.length];
-const outros = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => livros[(i + k) % livros.length]);
-const total = livros.length;
+const outros = [1, 2, 3, 4, 5].map((k) => livros[(i + k) % livros.length]);
 const resumoCurto = livro.resumo.length > 155 ? livro.resumo.slice(0, 152).trimEnd() + "..." : livro.resumo;
 ---
-<Base titulo={`${livro.titulo} | Sara e Sua Turma`} descricao={resumoCurto} fundo="sol">
+<Base titulo={`${livro.titulo} | Sara e Sua Turma`} descricao={resumoCurto || `${livro.titulo}, da coleção Sara e Sua Turma.`}>
   <article>
-    <section class="livro" data-fundo="sol">
+    <section class="livro">
       <div class="wrap livro__grade">
         <div class="livro__texto">
-          <nav class="trilha" aria-label="Você está em" data-reveal>
-            <a href="/livros">Livros</a><span aria-hidden="true">/</span><span>Livro {pad(livro.numero)} de {total}</span>
+          <nav class="trilha" aria-label="Você está em">
+            <a href="/livros">Livros</a><span aria-hidden="true">/</span><span>{livro.titulo}</span>
           </nav>
-          <p class="livro__num" aria-hidden="true" data-reveal style="--i:1">{pad(livro.numero)}</p>
-          <h1 data-reveal style="--i:2">{livro.titulo}</h1>
-          {livro.revisar && <p class="pendente">Título a confirmar com a autora.</p>}
-          <p class="livro__resumo" data-reveal style="--i:3">{livro.resumo}</p>
+          <h1>{livro.titulo}</h1>
+          {livro.resumo && <p class="livro__resumo">{livro.resumo}</p>}
+          {livro.paginas && <p class="livro__ficha">{livro.paginas} páginas · {livro.idioma}</p>}
 
           {livro.personagens.length > 0 && (
-            <div class="livro__turma" data-reveal style="--i:4">
-              <p class="rotulo">Personagens nesta história</p>
+            <div class="livro__turma">
+              <p class="rotulo">Quem aparece nesta história</p>
               <ul>
                 {livro.personagens.map((p) => (
                   <li>
-                    {p.imagem && <Image src={p.imagem} alt="" width={90} densities={[1, 2]} />}
-                    <span>{p.nome.replace(/ (Criança|Adulto|Adulta)$/, "")}</span>
+                    <a href={`/turma/${p.id}`}>
+                      {p.imagem && <Image src={p.imagem} alt="" width={90} densities={[1, 2]} />}
+                      <span>{p.base}</span>
+                    </a>
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
-          <div class="livro__acoes" data-reveal style="--i:5">
-            <a class="botao botao--cheio botao--brilho" href={livro.linkCompra} target="_blank" rel="noopener">Comprar este livro</a>
+          <div class="livro__acoes">
+            {livro.naLoja
+              ? <a class="botao botao--rosa livro__comprar" href={livro.linkCompra} target="_blank" rel="noopener">Comprar este livro na loja</a>
+              : <a class="botao" href={`mailto:${CONTATO}?subject=${encodeURIComponent("Livro: " + livro.titulo)}`}>Perguntar sobre este livro</a>}
             <a class="botao" href="/livros">Ver todos os livros</a>
           </div>
+          {!livro.naLoja && <p class="livro__aviso">Este livro não está à venda na loja agora.</p>}
         </div>
 
         <div class="livro__capa">
-          {livro.capa && (
-            <Image src={livro.capa} alt={`Capa do livro ${livro.titulo}`} widths={[420, 640]}
-              sizes="(max-width: 900px) 86vw, 44vw" loading="eager" fetchpriority="high" />
-          )}
+          {livro.capa
+            ? <Image src={livro.capa} alt={`Capa do livro ${livro.titulo}`} widths={[420, 640, 800]} sizes="(max-width: 900px) 86vw, 44vw" loading="eager" fetchpriority="high" />
+            : <span class="livro__sem">{livro.titulo}</span>}
         </div>
       </div>
     </section>
 
-    <section class="resto" data-fundo="papel">
+    <section class="resto">
       <nav class="wrap vizinhos" aria-label="Outros livros da coleção">
-        <a href={`/livros/${anterior.id}`} rel="prev">
-          <span class="rotulo">Anterior</span>
-          <span class="vizinhos__linha"><b>{pad(anterior.numero)}</b>{anterior.titulo}</span>
-        </a>
-        <a href={`/livros/${proximo.id}`} rel="next" class="vizinhos__prox">
-          <span class="rotulo">Próximo</span>
-          <span class="vizinhos__linha"><b>{pad(proximo.numero)}</b>{proximo.titulo}</span>
-        </a>
+        <a href={`/livros/${anterior.id}`} rel="prev"><span class="rotulo">Anterior</span><span class="vizinhos__titulo">{anterior.titulo}</span></a>
+        <a href={`/livros/${proximo.id}`} rel="next" class="vizinhos__prox"><span class="rotulo">Próximo</span><span class="vizinhos__titulo">{proximo.titulo}</span></a>
       </nav>
-
       <div class="wrap mais">
-        <h2 data-reveal>Continue <span>na coleção</span></h2>
-        <GradeLivros livros={outros} total={total} vitrine />
+        <h2>Continue na coleção</h2>
+        <GradeLivros livros={outros} />
       </div>
     </section>
   </article>
 </Base>
 
-<script>
-  // Capa inclina em 3D seguindo o mouse
-  const capa = document.querySelector<HTMLElement>(".livro__capa");
-  if (capa && matchMedia("(hover: hover) and (pointer: fine)").matches && !document.documentElement.classList.contains("calmo")) {
-    const area = document.querySelector<HTMLElement>(".livro")!;
-    area.addEventListener("pointermove", (e) => {
-      const r = capa.getBoundingClientRect();
-      capa.style.setProperty("--ry", `${((e.clientX - r.left) / r.width - 0.5) * 16}deg`);
-      capa.style.setProperty("--rx", `${((e.clientY - r.top) / r.height - 0.5) * -12}deg`);
-    });
-    area.addEventListener("pointerleave", () => { capa.style.setProperty("--ry", "0deg"); capa.style.setProperty("--rx", "0deg"); });
-  }
-  requestAnimationFrame(() => capa?.classList.add("pronta"));
-</script>
-
 <style>
-  .livro { padding: 130px 0 110px; overflow: hidden; }
-  .livro__grade { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
-  .livro__texto { display: grid; gap: 22px; align-content: start; }
-  .trilha { display: flex; gap: 10px; font: 700 15px var(--display); }
-  .trilha a { text-underline-offset: 3px; }
-  .livro__num { font: 800 clamp(120px, 15vw, 240px)/.75 var(--display); letter-spacing: -.07em; color: var(--vermelho); margin-left: -.04em; }
-  .livro h1 { font-size: clamp(44px, 5.4vw, 88px); max-width: 13ch; }
-  .livro__resumo { font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; max-width: 42ch; }
-  .livro__turma { display: grid; gap: 12px; }
-  .livro__turma ul { display: flex; flex-wrap: wrap; gap: 18px; }
-  .livro__turma li { display: grid; justify-items: center; gap: 4px; font: 800 15px var(--display); }
-  .livro__turma img { height: 110px; width: auto; transition: transform .4s var(--mola); }
-  .livro__turma li:hover img { transform: translateY(-10px) rotate(-4deg); }
-  .livro__acoes { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 6px; }
-  .livro__capa {
-    border-radius: 28px; overflow: hidden; box-shadow: 0 50px 80px -30px rgba(29,16,51,.6);
-    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(2deg) translateY(60px) scale(.92);
-    opacity: 0; transition: transform .5s var(--suave), opacity .6s;
-  }
-  .livro__capa.pronta { opacity: 1; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotate(2deg); }
+  .livro { background: var(--amarelo); border-bottom: var(--borda); padding: clamp(36px, 5vw, 70px) 0 clamp(50px, 6vw, 90px); overflow: hidden; }
+  .livro__grade { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+  .livro__texto { display: grid; gap: 20px; align-content: start; }
+  .trilha { display: flex; flex-wrap: wrap; gap: 10px; font: 700 15px var(--display); }
+  .livro h1 { font-size: clamp(40px, 5vw, 80px); max-width: 14ch; }
+  .livro__resumo { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 46ch; font-weight: 600; }
+  .livro__ficha { font: 800 15px var(--display); text-transform: uppercase; letter-spacing: .05em; }
+  .livro__turma { display: grid; gap: 10px; }
+  .livro__turma ul { display: flex; flex-wrap: wrap; gap: 14px; }
+  .livro__turma a { display: grid; justify-items: center; gap: 4px; font: 800 15px var(--display); text-decoration: none; }
+  .livro__turma img { height: 100px; width: auto; transition: transform .4s var(--mola); }
+  .livro__turma a:hover img { transform: translateY(-8px) rotate(-4deg); }
+  .livro__acoes { display: flex; flex-wrap: wrap; gap: 14px; padding-top: 4px; }
+  .livro__comprar { font-size: 20px; min-height: 62px; padding: 0 32px; }
+  .livro__aviso { font-weight: 700; }
+  .livro__capa { border: var(--borda); border-radius: 26px; overflow: hidden; box-shadow: 0 12px 0 var(--noite); transform: rotate(2deg); background: #fff; }
   .livro__capa img { width: 100%; }
+  .livro__sem { display: grid; place-items: center; aspect-ratio: 1; padding: 30px; text-align: center; font: 800 40px/1.05 var(--display); background: var(--rosa); color: #fff; }
 
-  .resto { padding-top: 40px; }
+  .resto { padding-top: 50px; }
   .vizinhos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .vizinhos a { display: grid; gap: 8px; padding: 26px 30px; text-decoration: none; background: #fff; border-radius: 24px; box-shadow: var(--sombra); transition: transform .4s var(--mola); }
-  .vizinhos a:hover { transform: translateY(-6px) rotate(-1deg); }
+  .vizinhos a { display: grid; gap: 6px; padding: 22px 26px; text-decoration: none; background: #fff; border: var(--borda); border-radius: 24px; box-shadow: var(--pulo); transition: transform .3s var(--mola); }
+  .vizinhos a:hover { transform: translateY(-5px) rotate(-1deg); }
   .vizinhos__prox { text-align: right; justify-items: end; }
-  .vizinhos__linha { display: flex; align-items: baseline; gap: 12px; font: 800 clamp(19px, 1.8vw, 26px)/1.1 var(--display); letter-spacing: -.02em; }
-  .vizinhos__linha b { color: var(--vermelho); font-size: 1.6em; }
-  .mais { margin-top: 110px; }
-  .mais h2 { font-size: clamp(40px, 5vw, 80px); margin-bottom: 24px; }
-  .mais h2 span { color: var(--vermelho); }
-
+  .vizinhos__titulo { font: 800 clamp(19px, 1.8vw, 25px)/1.1 var(--display); }
+  .mais { margin-top: 70px; padding-bottom: 40px; }
+  .mais h2 { font-size: clamp(34px, 4vw, 60px); margin-bottom: 28px; }
   @media (max-width: 900px) {
-    .livro { padding-top: 100px; }
-    .livro__grade { grid-template-columns: 1fr; gap: 40px; }
-    .livro__capa { order: -1; max-width: 520px; }
+    .livro__grade { grid-template-columns: 1fr; }
+    .livro__capa { order: -1; max-width: 420px; }
     .vizinhos { grid-template-columns: 1fr; }
     .vizinhos__prox { text-align: left; justify-items: start; }
   }

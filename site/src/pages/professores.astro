@@ -1,0 +1,163 @@
+---
+// Área do professor: página institucional, com material de aula, documentos e projetos.
+// A mãe da Sara (educadora na história) é a guia. Textos do esboço do dono.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import { livros, imagem, CONTATO } from "../lib/conteudo";
+
+const mae = imagem("personagens", "mae-de-sara-adulta.png");
+const orcamento = `mailto:${CONTATO}?subject=${encodeURIComponent("Projeto Sara e Sua Turma para a minha escola")}`;
+
+const material = [
+  { titulo: "Cartilha do professor", texto: "O guia geral para levar a coleção para a aula.", acao: "Baixar a cartilha", cor: "amarelo" },
+  { titulo: "Cadernos de atividades", texto: "Um para cada livro, pronto para imprimir.", acao: "Escolher um caderno", cor: "rosa" },
+  { titulo: "Vídeo da autora", texto: "Gisele Gama explica como usar a coleção em sala.", acao: "Assistir", cor: "azul" },
+];
+const documentos = [
+  { quem: "MEC", texto: "Nota técnica de 2016: a coleção é ferramenta inovadora para políticas de igualdade racial." },
+  { quem: "FENEP", texto: "Parecer técnico que recomenda a coleção nas bibliotecas escolares." },
+  { quem: "Sicoaching Brasil", texto: "Nota técnica de 2019: a coleção como modelo de projeto." },
+];
+const projetos = ["As Aventuras de Sara e Sua Turma", "Viajando na Leitura, Japão", "Dia das Crianças da Inclusão"];
+---
+<Base titulo="Área do professor | Sara e Sua Turma" descricao="Material de aula, documentos e projetos da coleção Sara e Sua Turma para escolas e redes de ensino.">
+  <section class="prof">
+    <div class="wrap prof__grade">
+      <div class="prof__guia">
+        {mae && <Image src={mae} alt="Mãe da Sara" width={340} densities={[1, 1.5]} class="prof__mae" loading="eager" />}
+        <p class="balao prof__balao">Olá, professor! Eu sou a mãe da Sara. Separei tudo para a sua aula.</p>
+      </div>
+      <div class="prof__texto">
+        <p class="rotulo">Área do professor</p>
+        <h1>A coleção na sala de aula</h1>
+        <p>Livros, desenhos animados e cadernos de atividades sobre amizade, família, respeito e diversidade, prontos para o dia a dia da escola.</p>
+        <ul class="numeros">
+          <li><b>5 milhões</b> de livros vendidos</li>
+          <li><b>+ de 50</b> títulos, com cadernos de atividades</li>
+          <li><b>MEC e FENEP</b> reconhecem a coleção</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2>Material de aula</h2>
+      <ul class="cartoes">
+        {material.map((m, i) => (
+          <li class={`cartao cartao--${m.cor}`} data-reveal style={`--i:${i}`}>
+            <span class="selo">Em breve</span>
+            <h3>{m.titulo}</h3>
+            <p>{m.texto}</p>
+            <span class="cartao__acao" aria-disabled="true">{m.acao}</span>
+          </li>
+        ))}
+        <li class="cartao cartao--verde" data-reveal style="--i:3">
+          <h3>Os livros e seus temas</h3>
+          <p>Resumo de cada um dos {livros.length} livros, para escolher o tema da aula.</p>
+          <a class="botao" href="/livros">Ver os livros</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco bloco--creme">
+    <div class="wrap">
+      <h2>Reconhecimentos</h2>
+      <ul class="docs">
+        {documentos.map((d, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <b>{d.quem}</b>
+            <p>{d.texto}</p>
+            <span class="docs__link">Documento em breve</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco bloco--roxo">
+    <div class="wrap projetos">
+      <div>
+        <h2>Projetos para escolas e redes</h2>
+        <p>Quer levar a Sara para sua escola, município ou estado? A equipe monta o projeto do tamanho da sua rede, com livros, desenhos animados e cadernos de atividades.</p>
+        <a class="botao botao--amarelo" href={orcamento}>Pedir orçamento</a>
+        <p class="projetos__ibad">Projetos realizados pelo IBAD, Instituto Brasileiro de Alto Desempenho.</p>
+      </div>
+      <ul class="projetos__lista">
+        {projetos.map((p) => <li>{p}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap autora-link">
+      <h2>Quem escreve a coleção</h2>
+      <p>Gisele Gama é professora, autora e consultora em educação, com mestrado na PUC-Rio e doutorado na UFRJ.</p>
+      <a class="botao botao--roxo" href="/autora">Conhecer a autora</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prof { background: var(--noite); color: #fff; border-bottom: var(--borda); padding: clamp(36px, 5vw, 70px) 0; }
+  .prof__grade { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+  .prof__guia { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; }
+  .prof__mae { width: clamp(200px, 22vw, 320px); background: var(--verde); border: var(--borda); border-radius: 50%; padding: 14px; box-shadow: 0 10px 0 #0e0833; }
+  .prof__balao { align-self: start; margin-top: 10px; transform: rotate(3deg); font-size: clamp(17px, 1.5vw, 21px); }
+  .prof__balao::after { bottom: auto; top: 30px; left: -16px; transform: rotate(135deg); }
+  .prof__texto { display: grid; gap: 16px; }
+  .prof__texto .rotulo { color: var(--verde); }
+  .prof h1 { font-size: clamp(40px, 5vw, 76px); color: var(--amarelo); }
+  .prof__texto > p { font-size: 19px; max-width: 46ch; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .numeros li { background: #fff; color: var(--noite); border-radius: 18px; padding: 10px 16px; font-weight: 700; font-size: 15px; max-width: 18ch; line-height: 1.25; }
+  .numeros b { display: block; font: 800 24px/1.1 var(--display); color: var(--roxo); }
+
+  .bloco { padding: clamp(50px, 6vw, 90px) 0; border-bottom: var(--borda); }
+  .bloco h2 { font-size: clamp(34px, 4vw, 60px); margin-bottom: 30px; }
+  .bloco--creme { background: #fff; }
+  .bloco--roxo { background: var(--roxo); color: #fff; }
+  .bloco--roxo h2 { color: var(--amarelo); }
+
+  .cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .cartao { display: grid; gap: 10px; align-content: start; padding: 24px; border: var(--borda); border-radius: 26px; box-shadow: var(--pulo); }
+  .cartao h3 { font-size: 25px; }
+  .cartao--amarelo { background: var(--amarelo); }
+  .cartao--rosa { background: #ffd1e6; }
+  .cartao--azul { background: #c9edff; }
+  .cartao--verde { background: var(--verde); }
+  .cartao .botao { justify-self: start; margin-top: 6px; }
+  .cartao__acao { justify-self: start; font: 800 16px var(--display); opacity: .55; text-decoration: underline; }
+  .selo { justify-self: start; background: var(--noite); color: #fff; font: 800 13px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 4px 12px; border-radius: 99px; }
+
+  .docs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .docs li { display: grid; gap: 10px; align-content: start; padding: 26px; border: var(--borda); border-radius: 26px; background: var(--creme); }
+  .docs b { font: 800 30px var(--display); color: var(--roxo); }
+  .docs__link { font: 800 15px var(--display); opacity: .6; }
+
+  .projetos { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+  .projetos > div { display: grid; gap: 18px; justify-items: start; }
+  .projetos > div > p { font-size: 19px; max-width: 46ch; }
+  .projetos__ibad { font-size: 15px !important; opacity: .85; }
+  .projetos__lista { display: grid; gap: 14px; }
+  .projetos__lista li { background: #fff; color: var(--noite); border: var(--borda); border-radius: 22px; padding: 18px 22px; font: 800 22px/1.15 var(--display); box-shadow: 0 7px 0 var(--noite); }
+  .projetos__lista li:nth-child(2) { transform: rotate(-1.5deg); }
+
+  .autora-link { display: grid; gap: 16px; justify-items: start; }
+  .autora-link h2 { margin-bottom: 0; }
+  .autora-link p { font-size: 19px; max-width: 50ch; }
+
+  @media (max-width: 1000px) {
+    .prof__grade, .projetos { grid-template-columns: 1fr; }
+    .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .docs { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .prof__guia { grid-template-columns: 1fr; justify-items: center; }
+    .prof__mae { width: 200px; }
+    .prof__balao { margin-top: 0; transform: rotate(-2deg); }
+    .prof__balao::after { top: -15px; left: 50%; transform: translateX(-50%) rotate(-135deg); }
+    .cartoes { grid-template-columns: 1fr; }
+  }
+</style>

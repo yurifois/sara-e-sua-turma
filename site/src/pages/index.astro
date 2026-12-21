@@ -1,325 +1,134 @@
 ---
+// Página inicial: só a porta de entrada. A Sara se apresenta e a criança (ou o professor)
+// escolhe por onde entrar. O site começa depois desses dois botões.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import TV from "../components/TV.astro";
-import { livros, personagens, midia, textos, imagem, produtoDaLoja, CONTATO } from "../lib/conteudo";
-import { videosDoCanal } from "../lib/canal";
-import saraHome from "../assets/drive/marca/home-sara.png";
+import { personagens, imagem } from "../lib/conteudo";
+import logo from "../assets/drive/marca/logo-lettering.png";
 
-const canal = await videosDoCanal();
-const mae = imagem("personagens", "mae-de-sara-adulta.png");
-const sara = imagem("personagens", "sara.png");
+const sara = imagem("personagens", "sara.png")!;
 
-// Turma em volta da Sara na abertura
-const vizinhos = ["paulinho", "lia", "adilson", "belinha", "floquinho", "vovo-cida"]
-  .map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
-
-// Livros em destaque: os que têm página própria na loja
-const destaque = livros.filter((l) => produtoDaLoja(l.titulo) && l.capa).slice(0, 6);
-
-// A turma: a Sara primeiro, depois quem tem ilustração
-const ordemTurma = ["sara", "paulinho", "lia", "joao", "belinha", "zila", "floquinho", "tia-emiko"];
-const turma = ordemTurma.map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
-
-// Veículos citados no esboço do dono, depois os nomes (não endereços) que vierem da planilha
-const veiculos = [...new Set(["Encontro com Fátima Bernardes", "Correio Braziliense", "TV Escola", "TV Justiça", "EBC", "Leiturinha",
-  ...midia.map((m) => m.veiculo).filter((v) => v && !v.includes("."))])].slice(0, 12);
-const autora = (textos["a-autora"] || "").split("\n").map((l) => l.trim()).find((l) => l.length > 80) || "";
-const coresTurma = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+// A turma fica no chão, pequena e espalhada dos dois lados da Sara
+const esquerda = ["paulinho", "lia", "joao", "vovo-cida"];
+const direita = ["belinha", "adilson", "zila", "floquinho"];
+const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
 ---
-<Base titulo="Sara e Sua Turma | Coleção infantil de Gisele Gama" descricao="Livros, desenhos e atividades da Sara e Sua Turma para crianças, famílias e professores.">
+<Base portal titulo="Sara e Sua Turma | Coleção infantil de Gisele Gama" descricao="Livros, desenhos e atividades da Sara e Sua Turma para crianças, famílias e professores.">
+  <section class="portal">
+    <div class="portal__sol" aria-hidden="true"></div>
 
-  <!-- 1. Boas-vindas -->
-  <section class="abre">
-    <div class="abre__sol" aria-hidden="true"></div>
-    <div class="wrap abre__grade">
-      <div class="abre__palco">
-        {vizinhos.map((p, i) => (
-          <Image src={p!.imagem!} alt="" width={220} class={`abre__amigo abre__amigo--${i + 1}`} loading="eager" />
-        ))}
-        <Image src={saraHome} alt="Sara, com seus cabelos cheios de pontos de interrogação, e a logo Sara e Sua Turma" width={760} class="abre__sara" loading="eager" />
-        <p class="balao abre__balao">Oi! Eu sou a Sara. Para onde a gente vai hoje?</p>
+    <div class="portal__chao" aria-hidden="true">
+      <div class="portal__lado">
+        {achar(esquerda).map((p, i) => <Image src={p!.imagem!} alt="" width={200} class="amigo" style={`--i:${i}`} loading="eager" />)}
       </div>
-      <h1 class="abre__titulo">Toda criança merece se ver na história.</h1>
-      <div class="portas">
-        <a class="porta porta--aluno" href="#tv">
+      <div class="portal__lado portal__lado--dir">
+        {achar(direita).map((p, i) => <Image src={p!.imagem!} alt="" width={200} class="amigo" style={`--i:${i + 4}`} loading="eager" />)}
+      </div>
+    </div>
+
+    <div class="portal__grade">
+      <div class="portal__fala">
+        <Image src={logo} alt="Sara e Sua Turma" width={300} densities={[1, 2]} class="portal__logo" loading="eager" />
+        <h1>Oi! Eu sou a Sara.</h1>
+        <p>Tenho oito anos, adoro fazer perguntas e sempre encontro um jeito criativo de resolver os problemas. Vem conhecer meus livros, meus desenhos e a minha turma!</p>
+      </div>
+
+      <div class="portal__sara">
+        <Image src={sara} alt="Sara, sorrindo, com o gatinho Floquinho" width={600} densities={[1, 1.5]} loading="eager" />
+      </div>
+
+      <div class="portal__escolha">
+        <p class="balao portal__balao">Para onde a gente vai hoje?</p>
+        <a class="porta porta--aluno" href="/alunos">
           <span class="porta__nome">Sou aluno</span>
-          <span class="porta__texto">Livros, desenhos e a turma toda</span>
+          <span class="porta__texto">Livros, TV da Sara e a turma toda</span>
           <span class="porta__seta" aria-hidden="true"></span>
         </a>
-        <a class="porta porta--professor" href="#professores">
+        <a class="porta porta--professor" href="/professores">
           <span class="porta__nome">Sou professor</span>
-          <span class="porta__texto">Material para levar a coleção à sala de aula</span>
+          <span class="porta__texto">Material de aula e documentos da coleção</span>
           <span class="porta__seta" aria-hidden="true"></span>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- 2. TV da Sara -->
-  <section id="tv" class="secao secao--roxo">
-    <div class="wrap">
-      <div class="cab">
-        <div>
-          <p class="rotulo">Canal Sara e Sua Turma</p>
-          <h2>Hoje tem Sara na TV</h2>
-        </div>
-        <div class="cab__guia">
-          {sara && <Image src={sara} alt="" width={160} class="cab__rosto" />}
-          <p class="balao">Senta aí que vai começar!</p>
-        </div>
-      </div>
-      <div class="tv-casa" data-reveal><TV lista={canal} maxLista={4} /></div>
-      <p class="mais"><a class="botao botao--amarelo" href="/tv">Ver todos os vídeos</a></p>
-    </div>
-  </section>
-
-  <!-- 3. A coleção -->
-  <section id="livros" class="secao secao--amarelo">
-    <div class="wrap">
-      <div class="cab">
-        <div>
-          <p class="rotulo">A coleção</p>
-          <h2>Mais de 50 livros para ler juntos</h2>
-        </div>
-        <p class="cab__texto">Amizade, família, respeito e descobertas. Clique na capa para conhecer a história.</p>
-      </div>
-      <ul class="estante">
-        {destaque.map((l, i) => (
-          <li data-reveal style={`--i:${i}`}>
-            <a href={`/livros/${l.id}`} class="estante__livro">
-              <Image src={l.capa!} alt="" width={300} class="estante__capa" />
-              <span class="estante__titulo">{l.titulo}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="mais">
-        <a class="botao botao--roxo" href="/livros">Ver todos os livros</a>
-        <a class="botao" href="https://loja.umlivro.com.br/6489?map=productClusterIds" target="_blank" rel="noopener">Ir para a loja</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 4. A turma -->
-  <section id="turma" class="secao secao--azul">
-    <div class="wrap">
-      <div class="cab">
-        <div>
-          <p class="rotulo">Os personagens</p>
-          <h2>Conheça a turma</h2>
-        </div>
-        <p class="cab__texto">São mais de 20 amigos. Toque em um para dar oi.</p>
-      </div>
-      <ul class="turma">
-        {turma.map((p, i) => (
-          <li data-reveal style={`--i:${i}`} class={`turma__item turma__item--${coresTurma[i % coresTurma.length]}`}>
-            <button type="button" class="turma__botao" aria-label={`${p!.nome}: dar oi`}>
-              <Image src={p!.imagem!} alt="" width={260} class="turma__img" />
-              <span class="turma__nome">{p!.nome}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 5. Para professores -->
-  <section id="professores" class="secao secao--noite">
-    <div class="wrap prof">
-      <div class="prof__guia" data-reveal>
-        {mae && <Image src={mae} alt="Mãe da Sara" width={380} class="prof__mae" />}
-        <p class="balao prof__balao">Olá, professor! Eu sou a mãe da Sara. Separei tudo para a sua aula.</p>
-      </div>
-      <div>
-        <p class="rotulo">Para professores</p>
-        <h2>A coleção na sala de aula</h2>
-        <ul class="prof__lista">
-          <li class="prof__card prof__card--amarelo" data-reveal style="--i:1">
-            <span class="selo">Em breve</span>
-            <h3>Cartilha do professor</h3>
-            <p>O guia geral para levar a coleção para a aula.</p>
-          </li>
-          <li class="prof__card prof__card--rosa" data-reveal style="--i:2">
-            <span class="selo">Em breve</span>
-            <h3>Cadernos de atividades</h3>
-            <p>Um para cada livro, pronto para imprimir.</p>
-          </li>
-          <li class="prof__card prof__card--azul" data-reveal style="--i:3">
-            <h3>Projetos para escolas e redes</h3>
-            <p>Livros, desenhos animados e cadernos de atividades para a sua escola, município ou estado.</p>
-            <a class="botao botao--amarelo" href={`mailto:${CONTATO}?subject=Projeto%20Sara%20e%20Sua%20Turma`}>Pedir orçamento</a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Confiança -->
-  <section id="confianca" class="secao secao--rosa">
-    <div class="wrap">
-      <ul class="numeros">
-        <li data-reveal><b>5 milhões</b><span>de livros vendidos</span></li>
-        <li data-reveal style="--i:1"><b>+ de 50</b><span>títulos, com cadernos de atividades</span></li>
-        <li data-reveal style="--i:2"><b>MEC e FENEP</b><span>reconhecem a coleção</span></li>
-      </ul>
-      {autora && (
-        <div class="autora" data-reveal>
-          <p class="rotulo">A autora</p>
-          <p class="autora__texto">{autora}</p>
-        </div>
-      )}
-    </div>
-    <div class="midia" aria-label="Sara na mídia">
-      <p class="rotulo wrap">Sara na mídia</p>
-      <div class="midia__faixa"><div class="midia__trilha">
-        {[0, 1].map((k) => <ul aria-hidden={k === 1 ? "true" : undefined}>{veiculos.map((v) => <li>{v}</li>)}</ul>)}
-      </div></div>
     </div>
   </section>
 </Base>
 
-<script>
-  // A turma dá oi: o personagem pula quando tocado
-  document.querySelectorAll<HTMLButtonElement>(".turma__botao").forEach((b) =>
-    b.addEventListener("click", () => { b.classList.remove("pula"); void b.offsetWidth; b.classList.add("pula"); }));
-</script>
-
 <style>
-  /* 1. Boas-vindas */
-  .abre { position: relative; overflow: hidden; background: var(--azul); padding: 18px 0 56px; border-bottom: var(--borda); }
-  .abre__sol {
-    position: absolute; left: 50%; top: 42%; width: 240vmax; height: 240vmax; transform: translate(-50%, -50%);
-    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.16) 0 10deg, transparent 10deg 20deg);
-    animation: gira 90s linear infinite;
+  .portal {
+    position: relative; overflow: hidden; min-height: 100svh; background: var(--azul);
+    display: grid; align-items: center; padding: clamp(16px, 3svh, 32px) var(--margem) 0;
+  }
+  .portal__sol {
+    position: absolute; left: 50%; top: 45%; width: 260vmax; height: 260vmax; transform: translate(-50%, -50%);
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.15) 0 9deg, transparent 9deg 18deg);
+    animation: gira 120s linear infinite;
   }
   @keyframes gira { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  .abre__grade { position: relative; display: grid; justify-items: center; text-align: center; }
-  .abre__palco { position: relative; width: min(700px, 100%, max(340px, calc((100svh - 420px) * 1.32))); }
-  .abre__sara { position: relative; z-index: 2; width: 100%; animation: respira 5s ease-in-out infinite; }
-  @keyframes respira { 50% { transform: translateY(-8px) rotate(-.6deg); } }
-  .abre__amigo { position: absolute; z-index: 1; width: clamp(80px, 13vw, 170px); filter: drop-shadow(0 8px 0 rgba(27,18,80,.25)); animation: flutua 6s ease-in-out infinite; }
-  .abre__amigo--1 { left: -22%; top: 8%; }
-  .abre__amigo--2 { left: -14%; top: 52%; animation-delay: -1.5s; }
-  .abre__amigo--3 { right: -20%; top: 4%; animation-delay: -3s; }
-  .abre__amigo--4 { right: -14%; top: 50%; animation-delay: -2s; }
-  .abre__amigo--5 { left: -4%; bottom: -6%; width: clamp(70px, 9vw, 120px); animation-delay: -4s; }
-  .abre__amigo--6 { right: -2%; bottom: -8%; width: clamp(70px, 9vw, 120px); animation-delay: -.8s; }
-  @keyframes flutua { 50% { transform: translateY(-14px) rotate(3deg); } }
-  .abre__balao { position: absolute; z-index: 3; left: -6%; top: 2%; transform: rotate(-4deg); }
-  .abre__titulo { margin-top: 10px; font-size: clamp(30px, 3.6vw, 52px); color: #fff; text-shadow: 0 4px 0 var(--noite); max-width: 24ch; }
 
-  .portas { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.5vw, 30px); width: min(960px, 100%); margin-top: 22px; }
-  .porta {
-    position: relative; display: grid; gap: 4px; text-align: left; text-decoration: none; padding: clamp(18px, 2vw, 26px) 90px clamp(18px, 2vw, 26px) clamp(20px, 2.4vw, 32px);
-    border: var(--borda); border-radius: 34px; box-shadow: 0 10px 0 var(--noite); transition: transform .3s var(--mola), box-shadow .3s var(--mola);
+  .portal__grade {
+    position: relative; z-index: 2; width: min(1400px, 100%); margin: 0 auto; min-height: calc(100svh - clamp(16px, 3svh, 32px));
+    display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: clamp(16px, 2.5vw, 40px);
   }
-  .porta:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 16px 0 var(--noite); }
-  .porta:active { transform: translateY(6px); box-shadow: 0 4px 0 var(--noite); }
+
+  /* Esquerda: quem é a Sara */
+  .portal__fala { display: grid; gap: clamp(10px, 2svh, 18px); align-self: center; padding-bottom: 18svh; }
+  .portal__logo { width: clamp(170px, 17vw, 270px); filter: drop-shadow(0 6px 0 rgba(27,18,80,.35)); }
+  .portal__fala h1 { font-size: clamp(38px, 4.2vw, 68px); color: #fff; text-shadow: 0 5px 0 var(--noite); }
+  .portal__fala p { font: 700 clamp(17px, 1.35vw, 21px)/1.4 var(--texto); color: var(--noite); max-width: 30ch; background: rgba(255,255,255,.85); border: 3px solid var(--noite); border-radius: 22px; padding: 14px 18px; }
+
+  /* Centro: a Sara, grande */
+  .portal__sara { align-self: end; justify-self: center; }
+  .portal__sara img {
+    height: calc(100svh - clamp(16px, 3svh, 32px) - 12px); width: auto; max-width: none;
+    filter: drop-shadow(0 12px 0 rgba(27,18,80,.25)); transform-origin: 50% 100%; animation: respira 5s ease-in-out infinite;
+  }
+  @keyframes respira { 50% { transform: translateY(-6px) rotate(-.8deg); } }
+
+  /* Direita: a escolha */
+  .portal__escolha { display: grid; gap: clamp(14px, 2.4svh, 22px); align-self: center; padding-bottom: 18svh; }
+  .portal__balao { justify-self: start; transform: rotate(-3deg); margin-bottom: 8px; }
+  .portal__balao::after { left: auto; right: auto; bottom: auto; top: 50%; left: -16px; transform: translateY(-50%) rotate(135deg); }
+  .porta {
+    position: relative; display: grid; gap: 4px; text-decoration: none; color: var(--noite);
+    padding: clamp(16px, 2.4svh, 24px) 84px clamp(16px, 2.4svh, 24px) 26px;
+    border: var(--borda); border-radius: 30px; box-shadow: 0 9px 0 var(--noite); transition: transform .3s var(--mola), box-shadow .3s var(--mola);
+  }
+  .porta:hover { transform: translateY(-5px) rotate(-1.5deg); box-shadow: 0 14px 0 var(--noite); }
+  .porta:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--noite); }
   .porta--aluno { background: var(--amarelo); }
   .porta--professor { background: var(--rosa); color: #fff; }
-  .porta--professor:hover { transform: translateY(-6px) rotate(1.5deg); }
-  .porta__nome { font: 800 clamp(30px, 3.4vw, 46px)/1 var(--display); }
-  .porta__texto { font-size: clamp(16px, 1.5vw, 20px); font-weight: 700; max-width: 24ch; }
-  .porta__seta { position: absolute; right: 22px; bottom: 22px; width: 54px; height: 54px; border-radius: 50%; background: var(--noite); }
-  .porta__seta::after { content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; border: solid #fff; border-width: 5px 5px 0 0; transform: translateX(-3px) rotate(45deg); }
+  .porta--professor:hover { transform: translateY(-5px) rotate(1.5deg); }
+  .porta__nome { font: 800 clamp(26px, 2.2vw, 36px)/1 var(--display); white-space: nowrap; }
+  .porta__texto { font-size: clamp(15px, 1.15vw, 18px); font-weight: 700; }
+  .porta__seta { position: absolute; right: 20px; top: 50%; margin-top: -25px; width: 50px; height: 50px; border-radius: 50%; background: var(--noite); }
+  .porta__seta::after { content: ""; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; border: solid #fff; border-width: 5px 5px 0 0; transform: translateX(-3px) rotate(45deg); }
 
-  /* Seções */
-  .secao { position: relative; padding: clamp(60px, 8vw, 110px) 0; border-bottom: var(--borda); }
-  .secao--roxo { background: var(--roxo); color: #fff; }
-  .secao--amarelo { background: var(--amarelo); }
-  .secao--azul { background: var(--creme); }
-  .secao--noite { background: var(--noite); color: #fff; }
-  .secao--rosa { background: var(--rosa); color: #fff; border-bottom: 0; padding-bottom: 0; }
-  .cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(28px, 4vw, 48px); }
-  .cab h2 { font-size: clamp(40px, 6vw, 84px); max-width: 14ch; margin-top: 8px; }
-  .secao--roxo h2, .secao--noite h2 { color: var(--amarelo); text-shadow: 0 5px 0 rgba(0,0,0,.25); }
-  .cab__texto { max-width: 32ch; font-size: clamp(17px, 1.5vw, 20px); font-weight: 600; }
-  .cab__guia { display: flex; align-items: flex-end; gap: 4px; }
-  .cab__guia .balao { margin-bottom: 70px; }
-  .cab__rosto { width: clamp(90px, 10vw, 150px); }
-  .mais { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: clamp(30px, 4vw, 50px); }
-  .tv-casa { max-width: 1040px; margin: 0 auto; }
-  .tv-casa :global(.tv__escolha) { color: #fff; }
+  /* O chão com a turma, pequena e espalhada */
+  .portal__chao { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 0 2vw; pointer-events: none; }
+  .portal__lado { display: flex; align-items: flex-end; gap: clamp(4px, 1.6vw, 30px); width: 36%; justify-content: space-around; }
+  .amigo { height: clamp(90px, 17svh, 170px); width: auto; filter: drop-shadow(0 6px 0 rgba(27,18,80,.25)); animation: pula 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); transform-origin: 50% 100%; }
+  @keyframes pula { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-14px) rotate(-3deg); } 90% { transform: translateY(0) rotate(2deg); } }
 
-  /* 3. Estante */
-  .estante { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(12px, 1.8vw, 24px); }
-  .estante__livro { display: grid; gap: 12px; text-decoration: none; }
-  .estante__capa { border: var(--borda); border-radius: 16px; box-shadow: 0 8px 0 var(--noite); background: #fff; transition: transform .35s var(--mola); }
-  .estante li:nth-child(odd) .estante__capa { transform: rotate(-3deg); }
-  .estante li:nth-child(even) .estante__capa { transform: rotate(2.5deg); }
-  .estante__livro:hover .estante__capa { transform: translateY(-10px) rotate(0) scale(1.04); }
-  .estante__titulo { font: 800 clamp(15px, 1.3vw, 18px)/1.15 var(--display); }
-
-  /* 4. Turma */
-  .turma { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(14px, 2vw, 26px); }
-  .turma__botao {
-    width: 100%; display: grid; justify-items: center; gap: 10px; padding: 18px 12px 16px; cursor: pointer; font: inherit; color: var(--noite);
-    border: var(--borda); border-radius: 30px; box-shadow: 0 8px 0 var(--noite); transition: transform .3s var(--mola);
+  @media (max-width: 1100px) {
+    .portal__grade { grid-template-columns: 1fr minmax(0, auto) 1fr; }
+    .portal__sara img { height: 74svh; }
+    .portal__fala p { display: none; }
   }
-  .turma__item--amarelo .turma__botao { background: var(--amarelo); }
-  .turma__item--rosa .turma__botao { background: var(--rosa); }
-  .turma__item--azul .turma__botao { background: var(--azul); }
-  .turma__item--verde .turma__botao { background: var(--verde); }
-  .turma__item--laranja .turma__botao { background: var(--laranja); }
-  .turma__item--roxo .turma__botao { background: var(--roxo); }
-  .turma__botao:hover { transform: translateY(-6px) rotate(-2deg); }
-  .turma__img { height: clamp(130px, 15vw, 210px); width: auto; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(27,18,80,.2)); }
-  .turma__nome { background: #fff; border: 3px solid var(--noite); border-radius: 999px; padding: 4px 16px; font: 800 18px var(--display); }
-  .turma__botao.pula .turma__img { animation: pula .7s var(--mola); }
-  @keyframes pula { 30% { transform: translateY(-30px) rotate(-8deg) scale(1.05); } 60% { transform: translateY(0) rotate(4deg); } }
-
-  /* 5. Professores */
-  .prof { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
-  .prof__guia { position: relative; display: grid; justify-items: center; }
-  .prof__mae { width: min(380px, 100%); background: var(--verde); border: var(--borda); border-radius: 50%; padding: 18px; box-shadow: 0 10px 0 #0e0833; }
-  .prof__balao { position: absolute; top: -10px; right: -10px; transform: rotate(3deg); }
-  .prof h2 { font-size: clamp(38px, 5vw, 70px); margin: 8px 0 28px; }
-  .prof__lista { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .prof__card { position: relative; display: grid; gap: 10px; align-content: start; padding: 24px; border: var(--borda); border-radius: 26px; color: var(--noite); box-shadow: 0 8px 0 #0e0833; }
-  .prof__card h3 { font-size: 26px; }
-  .prof__card--amarelo { background: var(--amarelo); }
-  .prof__card--rosa { background: #ffd1e6; }
-  .prof__card--azul { background: var(--azul); grid-column: 1 / -1; }
-  .prof__card .botao { justify-self: start; margin-top: 6px; }
-  .selo { justify-self: start; background: var(--noite); color: #fff; font: 800 13px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 4px 12px; border-radius: 99px; }
-
-  /* 6. Confiança */
-  .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .numeros li { background: #fff; color: var(--noite); border: var(--borda); border-radius: 30px; padding: 26px; box-shadow: 0 8px 0 var(--noite); display: grid; gap: 6px; }
-  .numeros li:nth-child(2) { transform: rotate(-1.5deg); }
-  .numeros b { font: 800 clamp(34px, 4vw, 56px)/1 var(--display); color: var(--roxo); }
-  .numeros span { font-weight: 700; font-size: 18px; }
-  .autora { margin: clamp(40px, 6vw, 70px) auto 0; max-width: 820px; text-align: center; display: grid; gap: 12px; }
-  .autora__texto { font: 700 clamp(20px, 2.1vw, 28px)/1.35 var(--display); }
-  .midia { margin-top: clamp(50px, 7vw, 80px); padding: 26px 0 30px; background: var(--noite); border-top: var(--borda); }
-  .midia .rotulo { color: var(--amarelo); margin-bottom: 14px; }
-  .midia__faixa { overflow: hidden; }
-  .midia__trilha { display: flex; width: max-content; animation: corre 40s linear infinite; }
-  .midia__trilha ul { display: flex; }
-  .midia__trilha li { font: 800 clamp(26px, 3vw, 40px) var(--display); padding: 0 30px; white-space: nowrap; display: flex; align-items: center; gap: 60px; }
-  .midia__trilha li::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--rosa); }
-  @keyframes corre { to { transform: translateX(-50%); } }
-
-  @media (max-width: 1020px) {
-    .estante { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .prof { grid-template-columns: 1fr; }
-    .prof__guia { max-width: 420px; margin: 0 auto 20px; }
-  }
-  @media (max-width: 760px) {
-    .abre { padding-top: 14px; }
-    .abre__palco { width: 80%; }
-    .abre__balao { position: relative; left: auto; top: auto; margin: 0 auto 14px; transform: rotate(-2deg); font-size: 17px; }
-    .abre__amigo--5, .abre__amigo--6 { display: none; }
-    .abre__amigo--1 { left: -18%; } .abre__amigo--3 { right: -18%; }
-    .portas { grid-template-columns: 1fr; }
-    .cab { flex-direction: column; align-items: flex-start; }
-    .cab__guia { display: none; }
-    .turma { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .prof__lista { grid-template-columns: 1fr; }
-    .prof__balao { position: relative; top: auto; right: auto; margin-top: -30px; }
-    .prof__mae { width: min(240px, 70%); }
-    .numeros { grid-template-columns: 1fr; }
-    .numeros li:nth-child(2) { transform: none; }
+  @media (max-width: 820px) {
+    .portal { align-items: start; padding-top: 14px; }
+    .portal__grade { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 0; gap: 10px; }
+    .portal__fala { padding: 0; justify-items: center; }
+    .portal__logo { width: 130px; }
+    .portal__fala h1 { font-size: 34px; }
+    .portal__sara { align-self: center; }
+    .portal__sara img { height: min(33svh, 300px); }
+    .portal__escolha { width: 100%; padding-bottom: 18px; text-align: left; gap: 12px; }
+    .portal__balao { justify-self: center; font-size: 18px; }
+    .portal__balao::after { top: auto; left: 50%; bottom: -15px; transform: translateX(-50%) rotate(45deg); }
+    .portal__chao { top: 112px; bottom: auto; height: min(33svh, 300px); align-items: flex-end; }
+    .portal__lado { width: auto; flex-direction: column; gap: 0; }
+    .portal__lado .amigo:nth-child(n+2) { display: none; }
+    .amigo { height: 92px; }
   }
 </style>

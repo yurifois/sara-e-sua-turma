@@ -44,12 +44,16 @@ export function imagem(pasta: string, arquivo: string): ImageMetadata | undefine
   return imagensDrive[`../assets/drive/${pasta}/${arquivo}`]?.default;
 }
 
-// Catálogo da loja Um Livro: link direto de cada livro (casado pelo título)
-interface ProdutoLoja { nome: string; link: string; preco: number | null; imagem: string }
+// Catálogo da loja Um Livro (scripts/buscar_loja.py): link direto, descrição e capa de cada livro
+interface ProdutoLoja {
+  id: string; nome: string; link: string; descricao: string; idioma: string; paginas: string;
+  preco: number | null; disponivel: boolean; capa: string; lancamento?: string;
+}
 const chave = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const loja = lojaJson as ProdutoLoja[];
 const porTitulo = new Map(loja.map((p) => [chave(p.nome), p]));
 export const produtoDaLoja = (titulo: string) => porTitulo.get(chave(titulo));
+export const LOJA_COLECAO = "https://loja.umlivro.com.br/6489?map=productClusterIds";
 
 export interface Personagem { id: string; nome: string; base: string; historia: string; imagem?: ImageMetadata; ordem: number }
 export const personagens: Personagem[] = parseCsv(personagensCsv).filter(publicado).map((r) => ({
@@ -62,8 +66,8 @@ export const personagens: Personagem[] = parseCsv(personagensCsv).filter(publica
 })).sort(porOrdem);
 
 export interface Livro {
-  id: string; numero: number; titulo: string; resumo: string; linkCompra: string;
-  capa?: ImageMetadata; ordem: number; personagens: Personagem[]; revisar: boolean;
+  id: string; numero: number; titulo: string; resumo: string; linkCompra: string; naLoja: boolean;
+  capa?: ImageMetadata; ordem: number; personagens: Personagem[]; revisar: boolean; paginas: string; idioma: string;
 }
 
 /** Personagens citados pelo nome no resumo (até a coluna "personagens" ser preenchida). */
@@ -81,17 +85,37 @@ function citados(texto: string, ids: string): Personagem[] {
   });
 }
 
-export const livros: Livro[] = parseCsv(livrosCsv).filter(publicado).map((r) => ({
-  id: r.id,
-  numero: 0,
-  titulo: r.titulo.replace(/^REVISAR:.*$/, "Título a confirmar"),
-  revisar: r.titulo.startsWith("REVISAR"),
-  resumo: r.resumo,
-  linkCompra: produtoDaLoja(r.titulo)?.link || r.link_compra,
-  capa: imagem("capas", r.arquivo_capa),
-  ordem: Number(r.ordem) || 999,
-  personagens: citados(r.resumo, r.personagens),
-})).sort(porOrdem).map((l, i) => ({ ...l, numero: i + 1 }));
+// Livros em português: a loja manda (link certo de cada um). A planilha completa o que a loja
+// não tem (personagens, ordem) e traz os livros que não estão à venda agora.
+const daPlanilha = parseCsv(livrosCsv).filter(publicado).filter((r) => !r.titulo.startsWith("REVISAR"));
+const planilhaPorTitulo = new Map(daPlanilha.map((r) => [chave(r.titulo), r]));
+const ehPortugues = (p: ProdutoLoja) => p.idioma.startsWith("Portugu");
+
+const daLoja: Livro[] = loja.filter(ehPortugues).map((p) => {
+  const r = planilhaPorTitulo.get(chave(p.nome));
+  const resumo = p.descricao || r?.resumo || "";
+  return {
+    id: r?.id || p.id, numero: 0, titulo: p.nome, resumo, linkCompra: p.link, naLoja: true,
+    capa: imagem("loja", p.capa) || (r ? imagem("capas", r.arquivo_capa) : undefined),
+    ordem: Number(r?.ordem) || 500, personagens: citados(resumo, r?.personagens || ""),
+    revisar: false, paginas: p.paginas, idioma: "Português",
+  };
+});
+const foraDaLoja: Livro[] = daPlanilha.filter((r) => !porTitulo.has(chave(r.titulo))).map((r) => ({
+  id: r.id, numero: 0, titulo: r.titulo, resumo: r.resumo, linkCompra: "", naLoja: false,
+  capa: imagem("capas", r.arquivo_capa), ordem: 900 + (Number(r.ordem) || 0),
+  personagens: citados(r.resumo, r.personagens), revisar: false, paginas: "", idioma: "Português",
+}));
+
+export const livros: Livro[] = [...daLoja, ...foraDaLoja]
+  .sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, "pt"))
+  .map((l, i) => ({ ...l, numero: i + 1 }));
+
+/** Traduções: só aparecem na lista, com link direto para a loja. */
+export const outrosIdiomas = loja.filter((p) => !ehPortugues(p)).map((p) => ({
+  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa),
+  idioma: p.idioma.startsWith("Nenhum") ? "Outros idiomas" : p.idioma,
+}));
 
 export interface Materia { titulo: string; veiculo: string; url: string; tipo: string }
 export const midia: Materia[] = parseCsv(midiaCsv).filter(publicado)

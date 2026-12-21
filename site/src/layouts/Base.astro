@@ -5,16 +5,19 @@ import { Image } from "astro:assets";
 import logo from "../assets/drive/marca/logo-lettering.png";
 import { REDES, CONTATO } from "../lib/conteudo";
 
-interface Props { titulo: string; descricao: string; fundo?: string }
-const { titulo, descricao, fundo = "creme" } = Astro.props;
+// portal: a página inicial é só a porta de entrada (Sara + Sou aluno / Sou professor), sem menu nem rodapé
+interface Props { titulo: string; descricao: string; fundo?: string; portal?: boolean }
+const { titulo, descricao, fundo = "creme", portal = false } = Astro.props;
 const atual = Astro.url.pathname;
+// Topo enxuto: só as páginas. "Sou aluno" e "Sou professor" ficam nas portas da página inicial.
 const menu = [
-  { nome: "Livros", href: "/livros", cor: "amarelo" },
+  { nome: "Livros", href: "/livros", cor: "laranja" },
   { nome: "TV da Sara", href: "/tv", cor: "rosa" },
-  { nome: "A Turma", href: "/#turma", cor: "azul" },
-  { nome: "Professores", href: "/#professores", cor: "verde" },
-  { nome: "A Autora", href: "/#confianca", cor: "laranja" },
+  { nome: "A Turma", href: "/turma", cor: "azul" },
+  { nome: "Professores", href: "/professores", cor: "verde" },
+  { nome: "A Autora", href: "/autora", cor: "amarelo" },
 ];
+const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -30,7 +33,7 @@ const menu = [
   </head>
   <body data-fundo={fundo}>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-    <header class="topo">
+    {!portal && <header class="topo">
       <div class="wrap topo__linha">
         <a href="/" class="topo__marca" aria-label="Sara e Sua Turma, início">
           <Image src={logo} alt="Sara e Sua Turma" width={150} densities={[1, 2]} loading="eager" />
@@ -38,18 +41,17 @@ const menu = [
         <nav id="menu" class="topo__nav" aria-label="Principal">
           <ul>
             {menu.map((m) => (
-              <li><a href={m.href} data-cor={m.cor} aria-current={atual.startsWith(m.href) && m.href.length > 2 && !m.href.includes("#") ? "page" : undefined}>{m.nome}</a></li>
+              <li><a href={m.href} data-cor={m.cor} aria-current={atual.startsWith(m.href) ? "page" : undefined}>{m.nome}</a></li>
             ))}
           </ul>
         </nav>
-        <a class="botao botao--amarelo topo__tv" href="/tv"><span class="topo__luz" aria-hidden="true"></span>Ao vivo</a>
         <button class="topo__abrir" aria-expanded="false" aria-controls="menu">Menu</button>
       </div>
-    </header>
+    </header>}
 
     <main id="conteudo"><slot /></main>
 
-    <footer id="contato" class="rodape">
+    {!portal && <footer id="contato" class="rodape">
       <svg class="rodape__onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90 480 0 720 40 S 1200 90 1440 30 V80 H0Z" /></svg>
       <div class="wrap rodape__grade">
         <div class="rodape__chamada">
@@ -63,14 +65,14 @@ const menu = [
         </div>
         <div>
           <p class="rotulo">Navegue</p>
-          <ul>{menu.map((m) => <li><a href={m.href}>{m.nome}</a></li>)}</ul>
+          <ul>{rodapeMenu.map((m) => <li><a href={m.href}>{m.nome}</a></li>)}</ul>
         </div>
       </div>
       <div class="wrap rodape__base">
         <span>© {new Date().getFullYear()} Gisele Gama. Todos os direitos reservados.</span>
         <span>Projetos realizados pelo IBAD, Instituto Brasileiro de Alto Desempenho</span>
       </div>
-    </footer>
+    </footer>}
 
     <script>
       const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,8 +87,8 @@ const menu = [
       document.querySelectorAll(".topo__nav a").forEach((a) =>
         a.addEventListener("click", () => { document.body.classList.remove("menu-aberto"); b?.setAttribute("aria-expanded", "false"); }));
 
-      const topo = document.querySelector(".topo")!;
-      const marcaTopo = () => topo.classList.toggle("rolou", scrollY > 30);
+      const topo = document.querySelector(".topo");
+      const marcaTopo = () => topo?.classList.toggle("rolou", scrollY > 30);
       addEventListener("scroll", marcaTopo, { passive: true }); marcaTopo();
 
       const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -176,32 +178,34 @@ const menu = [
   /* Topo */
   .topo { position: sticky; top: 0; z-index: 10; background: var(--creme); transition: box-shadow .3s; }
   .topo.rolou { box-shadow: 0 4px 0 var(--noite); }
-  .topo__linha { display: flex; align-items: center; gap: 22px; min-height: 86px; }
-  .topo__marca img { width: 150px; transition: transform .4s var(--mola); }
+  .topo__linha { display: flex; align-items: center; gap: 22px; min-height: 74px; }
+  :root { --topo: 74px; }
+  .topo__marca img { width: 128px; transition: transform .4s var(--mola); }
   .topo__marca:hover img { transform: rotate(-5deg) scale(1.06); }
   .topo__nav { margin-left: auto; }
-  .topo__nav ul { display: flex; gap: 4px; }
+  .topo__nav ul { display: flex; gap: 8px; }
   .topo__nav ul a {
-    display: block; padding: 9px 16px; border-radius: 999px; text-decoration: none; border: 3px solid transparent;
+    display: block; padding: 8px 13px; white-space: nowrap; border-radius: 999px; text-decoration: none; border: 3px solid transparent;
     font: 800 17px var(--display); color: var(--noite); transition: background .2s, transform .3s var(--mola), border-color .2s;
   }
   .topo__nav ul a:hover, .topo__nav ul a[aria-current] { border-color: var(--noite); transform: rotate(-3deg); }
   .topo__nav a[data-cor="amarelo"]:hover, .topo__nav a[data-cor="amarelo"][aria-current] { background: var(--amarelo); }
   .topo__nav a[data-cor="rosa"]:hover, .topo__nav a[data-cor="rosa"][aria-current] { background: var(--rosa); color: #fff; }
-  .topo__nav a[data-cor="azul"]:hover { background: var(--azul); }
-  .topo__nav a[data-cor="verde"]:hover { background: var(--verde); }
-  .topo__nav a[data-cor="laranja"]:hover { background: var(--laranja); }
+  .topo__nav a[data-cor="azul"]:hover, .topo__nav a[data-cor="azul"][aria-current] { background: var(--azul); }
+  .topo__nav a[data-cor="verde"]:hover, .topo__nav a[data-cor="verde"][aria-current] { background: var(--verde); }
+  .topo__nav a[data-cor="laranja"]:hover, .topo__nav a[data-cor="laranja"][aria-current] { background: var(--laranja); }
   .topo__tv { min-height: 48px; padding: 0 20px; font-size: 17px; box-shadow: 0 5px 0 var(--noite); }
   .topo__luz { width: 12px; height: 12px; border-radius: 50%; background: var(--vermelho); box-shadow: 0 0 0 3px var(--noite); animation: pisca 1.4s infinite; }
   @keyframes pisca { 50% { opacity: .25; } }
   .topo__abrir { display: none; }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 900px) {
+    :root { --topo: 70px; }
     .topo__linha { min-height: 70px; gap: 10px; }
     .topo__marca img { width: 112px; }
     .topo__tv { margin-left: auto; min-height: 44px; padding: 0 14px; font-size: 15px; flex-shrink: 0; }
     .topo__abrir {
-      display: block; flex-shrink: 0; font: 800 16px var(--display); background: var(--noite); color: var(--amarelo);
+      display: block; margin-left: auto; flex-shrink: 0; font: 800 16px var(--display); background: var(--noite); color: var(--amarelo);
       border: 0; border-radius: 999px; min-height: 44px; padding: 0 18px;
     }
     .topo__nav {

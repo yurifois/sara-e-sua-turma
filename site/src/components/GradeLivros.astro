@@ -1,17 +1,20 @@
 ---
 import { Image } from "astro:assets";
-import { pad, type Livro } from "../lib/conteudo";
+import type { Livro } from "../lib/conteudo";
 
-interface Props { livros: Livro[]; total: number; vitrine?: boolean }
-const { livros, vitrine = false } = Astro.props;
+interface Props { livros: Livro[]; busca?: boolean }
+const { livros, busca = false } = Astro.props;
+const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
 ---
-<ul class:list={["livros", { "livros--vitrine": vitrine }]}>
+<ul class="livros" data-livros>
   {livros.map((l, i) => (
-    <li class="livro" data-reveal style={`--i:${i % 4};--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`}>
+    <li class={`livro livro--${cores[i % cores.length]}`} data-reveal style={`--i:${i % 4};--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`}
+      data-busca={busca ? `${l.titulo} ${l.resumo}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : undefined}>
       <a href={`/livros/${l.id}`}>
-        <span class="livro__num">{pad(l.numero)}</span>
         <span class="livro__capa">
-          {l.capa && <Image src={l.capa} alt={`Capa do livro ${l.titulo}`} widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 300px" />}
+          {l.capa
+            ? <Image src={l.capa} alt="" widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 300px" />
+            : <span class="livro__sem">{l.titulo}</span>}
         </span>
         <span class="livro__titulo">{l.titulo}</span>
       </a>
@@ -20,21 +23,23 @@ const { livros, vitrine = false } = Astro.props;
 </ul>
 
 <style>
-  .livros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 56px 36px; padding-top: 30px; }
-  .livro a { display: grid; gap: 14px; text-decoration: none; position: relative; transform: rotate(var(--inc)); transition: transform .45s var(--mola); }
-  .livro a:hover { transform: rotate(0deg) translateY(-8px) scale(1.03); }
-  .livro__num { position: absolute; top: -26px; left: -12px; z-index: 2; font: 800 60px/1 var(--display); letter-spacing: -.05em; color: var(--vermelho); text-shadow: 3px 3px 0 var(--papel); }
-  .livro__capa { border-radius: 20px; overflow: hidden; box-shadow: var(--sombra); background: #fff; }
+  .livros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 28px; }
+  .livro a { display: grid; gap: 12px; text-decoration: none; transform: rotate(var(--inc)); transition: transform .4s var(--mola); }
+  .livro a:hover { transform: rotate(0deg) translateY(-8px) scale(1.04); }
+  .livro__capa { display: block; border: var(--borda); border-radius: 18px; overflow: hidden; box-shadow: var(--pulo); background: #fff; }
   .livro__capa img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-  .livro__titulo { font: 800 20px/1.1 var(--display); letter-spacing: -.02em; }
-  @media (max-width: 1100px) {
-    .livros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .livros--vitrine .livro:nth-child(n + 7) { display: none; }
-  }
+  .livro__sem { display: grid; place-items: center; aspect-ratio: 1; padding: 16px; text-align: center; font: 800 20px/1.1 var(--display); }
+  .livro--amarelo .livro__sem { background: var(--amarelo); }
+  .livro--rosa .livro__sem { background: var(--rosa); color: #fff; }
+  .livro--azul .livro__sem { background: var(--azul); }
+  .livro--verde .livro__sem { background: var(--verde); }
+  .livro--laranja .livro__sem { background: var(--laranja); }
+  .livro--roxo .livro__sem { background: var(--roxo); color: #fff; }
+  .livro__titulo { font: 800 18px/1.15 var(--display); }
+  .livro[hidden] { display: none; }
+  @media (max-width: 1100px) { .livros { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 640px) {
-    .livros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 20px; }
-    .livros--vitrine .livro:nth-child(n + 7) { display: block; }
-    .livro__num { font-size: 44px; top: -18px; }
+    .livros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 18px; }
     .livro__titulo { font-size: 16px; }
   }
 </style>

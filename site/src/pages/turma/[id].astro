@@ -1,0 +1,85 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import GradeLivros from "../../components/GradeLivros.astro";
+import { personagens, livros, type Personagem } from "../../lib/conteudo";
+
+export function getStaticPaths() {
+  return personagens.map((p) => ({ params: { id: p.id }, props: { p } }));
+}
+const { p } = Astro.props as { p: Personagem };
+const i = personagens.findIndex((x) => x.id === p.id);
+const anterior = personagens[(i - 1 + personagens.length) % personagens.length];
+const proximo = personagens[(i + 1) % personagens.length];
+// A história vem do site antigo com a assinatura "© 2020 Gisele Gama" no fim
+const historia = p.historia.replace(/©.*$/s, "").trim();
+const nosLivros = livros.filter((l) => l.personagens.some((x) => x.base === p.base)).slice(0, 10);
+const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+const cor = cores[i % cores.length];
+---
+<Base titulo={`${p.nome} | Sara e Sua Turma`} descricao={historia.slice(0, 155)}>
+  <section class={`perso perso--${cor}`}>
+    <div class="wrap perso__grade">
+      <div class="perso__foto">
+        {p.imagem && <Image src={p.imagem} alt={p.nome} width={520} densities={[1, 1.5]} loading="eager" />}
+      </div>
+      <div class="perso__texto">
+        <nav class="trilha" aria-label="Você está em"><a href="/turma">A Turma</a><span aria-hidden="true">/</span><span>{p.nome}</span></nav>
+        <h1>{p.nome}</h1>
+        <p class="perso__historia">{historia}</p>
+        <p class="perso__credito">© Gisele Gama</p>
+      </div>
+    </div>
+  </section>
+
+  {nosLivros.length > 0 && (
+    <section class="wrap livros-do">
+      <h2>Livros com {p.base}</h2>
+      <GradeLivros livros={nosLivros} />
+    </section>
+  )}
+
+  <nav class="wrap vizinhos" aria-label="Outros personagens">
+    <a href={`/turma/${anterior.id}`} rel="prev">
+      {anterior.imagem && <Image src={anterior.imagem} alt="" width={80} densities={[1, 2]} />}
+      <span><span class="rotulo">Anterior</span><b>{anterior.nome}</b></span>
+    </a>
+    <a href={`/turma/${proximo.id}`} rel="next" class="vizinhos__prox">
+      <span><span class="rotulo">Próximo</span><b>{proximo.nome}</b></span>
+      {proximo.imagem && <Image src={proximo.imagem} alt="" width={80} densities={[1, 2]} />}
+    </a>
+  </nav>
+</Base>
+
+<style>
+  .perso { border-bottom: var(--borda); padding: clamp(36px, 5vw, 70px) 0; overflow: hidden; }
+  .perso--amarelo { background: var(--amarelo); }
+  .perso--rosa { background: var(--rosa); }
+  .perso--azul { background: var(--azul); }
+  .perso--verde { background: var(--verde); }
+  .perso--laranja { background: var(--laranja); }
+  .perso--roxo { background: var(--roxo); }
+  .perso__grade { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+  .perso__foto { display: grid; place-items: center; }
+  .perso__foto img { max-height: 62svh; width: auto; filter: drop-shadow(0 12px 0 rgba(27,18,80,.25)); animation: entra .8s var(--mola) both; }
+  @keyframes entra { from { transform: translateY(40px) scale(.9); opacity: 0; } }
+  .perso__texto { display: grid; gap: 18px; background: #fff; border: var(--borda); border-radius: 32px; padding: clamp(24px, 3vw, 40px); box-shadow: 0 10px 0 var(--noite); }
+  .trilha { display: flex; gap: 10px; font: 700 15px var(--display); }
+  .perso h1 { font-size: clamp(44px, 5.5vw, 84px); }
+  .perso__historia { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.55; font-weight: 600; }
+  .perso__credito { font-size: 14px; opacity: .7; }
+  .livros-do { padding-top: 60px; }
+  .livros-do h2 { font-size: clamp(32px, 4vw, 56px); margin-bottom: 28px; }
+  .vizinhos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-top: 60px; padding-bottom: 30px; }
+  .vizinhos a { display: flex; align-items: center; gap: 16px; padding: 14px 22px; text-decoration: none; background: #fff; border: var(--borda); border-radius: 24px; box-shadow: var(--pulo); transition: transform .3s var(--mola); }
+  .vizinhos a:hover { transform: translateY(-5px) rotate(-1deg); }
+  .vizinhos img { height: 80px; width: auto; }
+  .vizinhos a > span { display: grid; gap: 2px; }
+  .vizinhos b { font: 800 22px/1.1 var(--display); }
+  .vizinhos__prox { justify-content: flex-end; text-align: right; }
+  @media (max-width: 860px) {
+    .perso__grade { grid-template-columns: 1fr; }
+    .perso__foto img { max-height: 40svh; }
+    .vizinhos { grid-template-columns: 1fr; }
+  }
+</style>

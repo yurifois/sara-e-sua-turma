@@ -1,0 +1,55 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { personagens } from "../../lib/conteudo";
+
+// A Sara primeiro; o resto na ordem da planilha
+const turma = [...personagens].sort((a, b) => (a.id === "sara" ? -1 : b.id === "sara" ? 1 : 0));
+const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+---
+<Base titulo="A Turma | Sara e Sua Turma" descricao={`Conheça os ${turma.length} personagens da Sara e Sua Turma.`}>
+  <section class="cab-turma">
+    <div class="wrap">
+      <p class="rotulo">Os personagens</p>
+      <h1>Conheça a turma</h1>
+      <p>São {turma.length} amigos e parentes da Sara. Toque em um para saber a história dele.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <ul class="turma">
+      {turma.map((p, i) => (
+        <li class={`turma__item turma__item--${cores[i % cores.length]}`} data-reveal style={`--i:${i % 4}`}>
+          <a href={`/turma/${p.id}`}>
+            {p.imagem && <Image src={p.imagem} alt="" width={260} densities={[1, 1.5]} class="turma__img" />}
+            <span class="turma__nome">{p.nome}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .cab-turma { background: var(--azul); border-bottom: var(--borda); padding: clamp(40px, 6vw, 80px) 0; }
+  .cab-turma h1 { font-size: clamp(48px, 7vw, 100px); margin: 8px 0 14px; color: #fff; text-shadow: 0 5px 0 var(--noite); }
+  .cab-turma p:last-child { font-weight: 700; font-size: 20px; max-width: 40ch; }
+  .turma { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 28px); padding: clamp(40px, 5vw, 70px) 0 40px; }
+  .turma__item a {
+    display: grid; justify-items: center; align-content: end; gap: 12px; height: 100%; padding: 22px 12px 18px; text-decoration: none; color: var(--noite);
+    border: var(--borda); border-radius: 30px; box-shadow: var(--pulo); transition: transform .3s var(--mola);
+  }
+  .turma__item a:hover { transform: translateY(-6px) rotate(-2deg); }
+  .turma__item:nth-child(even) a:hover { transform: translateY(-6px) rotate(2deg); }
+  .turma__item--amarelo a { background: var(--amarelo); }
+  .turma__item--rosa a { background: var(--rosa); }
+  .turma__item--azul a { background: var(--azul); }
+  .turma__item--verde a { background: var(--verde); }
+  .turma__item--laranja a { background: var(--laranja); }
+  .turma__item--roxo a { background: var(--roxo); }
+  .turma__img { height: clamp(140px, 16vw, 220px); width: auto; object-fit: contain; filter: drop-shadow(0 6px 0 rgba(27,18,80,.2)); transition: transform .4s var(--mola); }
+  .turma__item a:hover .turma__img { transform: translateY(-10px) rotate(-5deg) scale(1.05); }
+  .turma__nome { background: #fff; border: 3px solid var(--noite); border-radius: 999px; padding: 4px 16px; font: 800 18px/1.2 var(--display); text-align: center; }
+  @media (max-width: 1000px) { .turma { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 640px) { .turma { grid-template-columns: repeat(2, minmax(0, 1fr)); } .turma__nome { font-size: 15px; padding: 4px 10px; } }
+</style>

@@ -1,0 +1,61 @@
+---
+// A autora e como surgiu a coleção: textos do site antigo, sem o título e a assinatura repetidos
+import Base from "../layouts/Base.astro";
+import { textos, midia } from "../lib/conteudo";
+
+const paragrafos = (t: string, tirar: string[]) =>
+  (t || "").split("\n").map((l) => l.trim()).filter((l) => l && !tirar.includes(l) && !l.startsWith("©"));
+const autora = paragrafos(textos["a-autora"], ["A Autora"]);
+const colecao = paragrafos(textos["colecao"], ["Coleção", "Como Surgiu a Coleção", "Por Gisele Gama"]);
+const materias = midia.filter((m) => m.url).slice(0, 12);
+---
+<Base titulo="A Autora | Sara e Sua Turma" descricao="Gisele Gama, professora e autora da coleção Sara e Sua Turma.">
+  <section class="cab-autora">
+    <div class="wrap">
+      <p class="rotulo">A autora</p>
+      <h1>Gisele Gama</h1>
+      <p class="cab-autora__frase">{autora[0]}</p>
+    </div>
+  </section>
+
+  <div class="wrap texto">
+    {autora.slice(1).map((p) => <p>{p}</p>)}
+  </div>
+
+  {colecao.length > 0 && (
+    <section class="colecao">
+      <div class="wrap texto">
+        <p class="rotulo">Por Gisele Gama</p>
+        <h2>Como surgiu a coleção</h2>
+        {colecao.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+  )}
+
+  {materias.length > 0 && (
+    <section class="wrap midia">
+      <h2>Sara na mídia</h2>
+      <ul>
+        {materias.map((m) => (
+          <li><a href={m.url} target="_blank" rel="noopener"><span class="rotulo">{m.veiculo}</span>{m.titulo}</a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<style>
+  .cab-autora { background: var(--rosa); color: #fff; border-bottom: var(--borda); padding: clamp(40px, 6vw, 80px) 0; }
+  .cab-autora h1 { font-size: clamp(52px, 8vw, 120px); margin: 8px 0 18px; text-shadow: 0 5px 0 var(--noite); }
+  .cab-autora__frase { font: 700 clamp(20px, 2vw, 28px)/1.35 var(--display); max-width: 40ch; }
+  .texto { max-width: 820px; display: grid; gap: 20px; padding-top: clamp(40px, 5vw, 70px); padding-bottom: clamp(40px, 5vw, 70px); }
+  .texto p { font-size: 19px; line-height: 1.65; }
+  .colecao { background: var(--amarelo); border-top: var(--borda); border-bottom: var(--borda); }
+  .colecao h2, .midia h2 { font-size: clamp(34px, 4vw, 58px); margin-bottom: 8px; }
+  .midia { padding-top: clamp(40px, 5vw, 70px); padding-bottom: 30px; }
+  .midia ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .midia a { display: grid; gap: 6px; height: 100%; padding: 18px 20px; background: #fff; border: var(--borda); border-radius: 22px; box-shadow: var(--pulo); text-decoration: none; font: 700 17px/1.3 var(--texto); transition: transform .3s var(--mola); }
+  .midia a:hover { transform: translateY(-5px) rotate(-1deg); }
+  .midia .rotulo { color: var(--roxo); font-size: 13px; }
+  @media (max-width: 860px) { .midia ul { grid-template-columns: 1fr; } }
+</style>
