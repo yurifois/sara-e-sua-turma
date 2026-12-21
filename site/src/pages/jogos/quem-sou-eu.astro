@@ -1,0 +1,120 @@
+---
+// Quem sou eu? Aparece a sombra de um personagem e a criança escolhe o nome.
+// A cada 3 acertos, ganha uma figurinha.
+import Base from "../../layouts/Base.astro";
+---
+<Base titulo="Quem sou eu? | Sara e Sua Turma" descricao="Adivinhe qual personagem da Sara e Sua Turma está escondido na sombra.">
+  <section class="jogo">
+    <div class="wrap">
+      <nav class="trilha" aria-label="Você está em"><a href="/jogos">Jogos</a><span aria-hidden="true">/</span><span>Quem sou eu?</span></nav>
+      <div class="jogo__cab">
+        <h1>Quem sou eu?</h1>
+        <p class="placar" aria-live="polite">Acertos: <b data-acertos>0</b><span class="estrelas" data-estrelas aria-label="Faltam 3 acertos para a próxima figurinha"></span></p>
+      </div>
+
+      <div class="palco">
+        <div class="palco__luz" aria-hidden="true"></div>
+        <img class="sombra" data-sombra src="" alt="Personagem escondido na sombra" />
+        <p class="palco__fala" data-fala aria-live="polite">Quem está escondido aqui?</p>
+      </div>
+
+      <div class="opcoes" data-opcoes role="group" aria-label="Escolha o nome"></div>
+      <p class="depois" data-depois hidden>
+        <a class="botao" data-conhecer href="#">Conhecer</a>
+        <button type="button" class="botao botao--amarelo" data-proximo>Próximo</button>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { lerFigurinhas, ganharFigurinha, type Figurinha } from "../../lib/album";
+  const figs = lerFigurinhas();
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const sombra = $<HTMLImageElement>("[data-sombra]");
+  const opcoes = $("[data-opcoes]");
+  let acertos = 0, atual: Figurinha, errou = false, ultimos: string[] = [];
+
+  const sortear = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
+  // Nomes com "Criança"/"Adulto" contam como o mesmo personagem para não confundir nas opções
+  const base = (n: string) => n.replace(/\s+(Criança|Adulto|Adulta)$/, "");
+
+  function estrelas() {
+    const k = acertos % 3;
+    $("[data-estrelas]").innerHTML = [0, 1, 2].map((i) => `<i class="${i < k ? "cheia" : ""}"></i>`).join("");
+    $("[data-estrelas]").setAttribute("aria-label", `Faltam ${3 - k} acertos para a próxima figurinha`);
+  }
+
+  function rodada() {
+    errou = false;
+    const livres = figs.filter((f) => !ultimos.includes(f.id));
+    atual = sortear(livres);
+    ultimos = [...ultimos.slice(-5), atual.id];
+    const outros: Figurinha[] = [];
+    while (outros.length < 2) {
+      const o = sortear(figs);
+      if (base(o.nome) !== base(atual.nome) && !outros.some((x) => base(x.nome) === base(o.nome))) outros.push(o);
+    }
+    const lista = [atual, ...outros].sort(() => Math.random() - .5);
+    sombra.src = atual.img;
+    sombra.classList.remove("revelada", "treme");
+    $("[data-fala]").textContent = "Quem está escondido aqui?";
+    $("[data-depois]").hidden = true;
+    opcoes.innerHTML = lista.map((f) => `<button type="button" class="opcao" data-id="${f.id}">${f.nome}</button>`).join("");
+  }
+
+  opcoes.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".opcao");
+    if (!b || b.disabled) return;
+    if (b.dataset.id === atual.id) {
+      opcoes.querySelectorAll("button").forEach((x) => (x.disabled = true));
+      b.classList.add("certa");
+      sombra.classList.add("revelada");
+      $("[data-fala]").textContent = errou ? `Isso! Sou ${atual.nome}!` : `Acertou de primeira! Sou ${atual.nome}!`;
+      const conhecer = $<HTMLAnchorElement>("[data-conhecer]");
+      conhecer.href = `/turma/${atual.id}`; conhecer.textContent = `Conhecer ${base(atual.nome)}`;
+      $("[data-depois]").hidden = false;
+      acertos++; $("[data-acertos]").textContent = String(acertos); estrelas();
+      if (acertos % 3 === 0) setTimeout(() => ganharFigurinha("Você acertou 3 no Quem sou eu?"), 900);
+      $("[data-proximo]").focus({ preventScroll: true });
+    } else {
+      errou = true;
+      b.disabled = true; b.classList.add("errada");
+      sombra.classList.remove("treme"); void sombra.offsetWidth; sombra.classList.add("treme");
+      $("[data-fala]").textContent = "Hum, não sou eu. Tente de novo!";
+    }
+  });
+  $("[data-proximo]").addEventListener("click", rodada);
+  estrelas(); rodada();
+</script>
+
+<style>
+  .jogo { background: var(--laranja); min-height: calc(100svh - var(--topo)); padding: 24px 0 50px; }
+  .trilha { display: flex; gap: 10px; font: 700 15px var(--display); }
+  .jogo__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 14px; }
+  .jogo h1 { font-size: clamp(36px, 4.5vw, 64px); color: #fff; text-shadow: 0 5px 0 var(--noite); }
+  .placar { display: flex; align-items: center; gap: 14px; font: 800 20px var(--display); }
+  .estrelas { display: flex; gap: 6px; }
+  .estrelas :global(i) { width: 28px; height: 28px; background: #fff; border: 3px solid var(--noite); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .estrelas :global(i.cheia) { background: var(--amarelo); }
+
+  .palco { position: relative; display: grid; justify-items: center; max-width: 620px; margin: 0 auto; padding: 18px 0 10px; background: var(--creme); border: var(--borda); border-radius: 34px; box-shadow: 0 10px 0 var(--noite); overflow: hidden; }
+  .palco__luz { position: absolute; inset: -40%; background: repeating-conic-gradient(rgba(255,222,10,.35) 0 10deg, transparent 10deg 20deg); animation: gira 40s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .sombra { position: relative; height: clamp(180px, 38svh, 340px); width: auto; filter: brightness(0); transition: filter .6s, transform .6s var(--mola); }
+  .sombra.revelada { filter: drop-shadow(0 8px 0 rgba(27,18,80,.25)); transform: translateY(-8px) scale(1.06); animation: oba .8s var(--mola); }
+  @keyframes oba { 30% { transform: translateY(-30px) rotate(-6deg) scale(1.08); } }
+  .sombra.treme { animation: treme .4s; }
+  @keyframes treme { 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+  .palco__fala { position: relative; margin-top: 10px; background: #fff; border: 3px solid var(--noite); border-radius: 999px; padding: 6px 18px; font: 800 clamp(17px, 1.6vw, 21px) var(--display); }
+
+  .opcoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+  .opcoes :global(.opcao) { min-width: 170px; font: 800 20px var(--display); padding: 14px 22px; background: #fff; border: var(--borda); border-radius: 999px; box-shadow: var(--pulo); cursor: pointer; transition: transform .25s var(--mola); }
+  .opcoes :global(.opcao:hover:not(:disabled)) { transform: translateY(-3px) rotate(-1.5deg); }
+  .opcoes :global(.opcao.certa) { background: var(--verde); }
+  .opcoes :global(.opcao.errada) { background: #ffd0d3; text-decoration: line-through; opacity: .7; }
+  .opcoes :global(.opcao:disabled) { cursor: default; }
+  .depois { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+  .depois[hidden] { display: none; }
+  @media (max-width: 640px) { .opcoes :global(.opcao) { min-width: 0; width: 100%; } }
+</style>

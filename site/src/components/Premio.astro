@@ -1,0 +1,73 @@
+---
+// Aviso de prêmio: quando a criança ganha uma figurinha (jogo, pergunta, vídeo), ela aparece
+// girando na tela. Também guarda a lista das figurinhas (os 23 personagens) para o álbum e os jogos.
+import { getImage } from "astro:assets";
+import { personagens } from "../lib/conteudo";
+
+const figurinhas = await Promise.all(
+  personagens.filter((p) => p.imagem).map(async (p) => ({
+    id: p.id, nome: p.nome, img: (await getImage({ src: p.imagem!, width: 240 })).src,
+  })),
+);
+---
+<script type="application/json" id="figurinhas" set:html={JSON.stringify(figurinhas)} />
+
+<div class="premio" data-premio hidden role="dialog" aria-modal="false" aria-labelledby="premio-titulo">
+  <div class="premio__cartao">
+    <p class="premio__motivo" data-premio-motivo></p>
+    <div class="premio__figurinha" data-premio-fig>
+      <img src="" alt="" data-premio-img width="240" height="300" />
+      <span class="premio__nome" data-premio-nome></span>
+    </div>
+    <p class="premio__titulo" id="premio-titulo" data-premio-titulo></p>
+    <div class="premio__botoes">
+      <a class="botao botao--amarelo" href="/album">Ver meu álbum</a>
+      <button class="botao" type="button" data-premio-fechar>Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { sortear, confete } from "../lib/album";
+  const caixa = document.querySelector<HTMLElement>("[data-premio]")!;
+  const $ = (s: string) => caixa.querySelector<HTMLElement>(s)!;
+  const fechar = () => { caixa.hidden = true; };
+  $("[data-premio-fechar]").addEventListener("click", fechar);
+  caixa.addEventListener("click", (e) => { if (e.target === caixa) fechar(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+
+  document.addEventListener("sara:ganhar", (ev) => {
+    const { motivo, chave } = (ev as CustomEvent).detail || {};
+    const r = sortear(chave);
+    if (!r) return;
+    $("[data-premio-motivo]").textContent = motivo || "Você ganhou uma figurinha!";
+    ($("[data-premio-img]") as HTMLImageElement).src = r.fig.img;
+    $("[data-premio-nome]").textContent = r.fig.nome;
+    $("[data-premio-titulo]").textContent = r.nova ? `Figurinha nova: ${r.fig.nome}!` : `Repetida: ${r.fig.nome}. Continue jogando!`;
+    caixa.classList.toggle("premio--repetida", !r.nova);
+    caixa.hidden = false;
+    const fig = $("[data-premio-fig]");
+    fig.classList.remove("gira"); void fig.offsetWidth; fig.classList.add("gira");
+    if (r.nova) confete();
+    $("[data-premio-fechar]").focus({ preventScroll: true });
+  });
+</script>
+
+<style is:global>
+  .premio { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: rgba(27, 18, 80, .55); }
+  .premio[hidden] { display: none; }
+  .premio__cartao { display: grid; justify-items: center; gap: 14px; width: min(380px, 100%); padding: 26px 22px; text-align: center; background: var(--creme); border: var(--borda); border-radius: 34px; box-shadow: 0 12px 0 var(--noite); }
+  .premio__motivo { font: 800 18px var(--display); color: var(--roxo); }
+  .premio__figurinha { display: grid; justify-items: center; gap: 8px; width: 200px; padding: 16px 12px 12px; background: var(--amarelo); border: var(--borda); border-radius: 22px; box-shadow: var(--pulo); }
+  .premio--repetida .premio__figurinha { background: #ddd6f5; }
+  .premio__figurinha img { height: 190px; width: auto; object-fit: contain; }
+  .premio__nome { background: #fff; border: 3px solid var(--noite); border-radius: 999px; padding: 3px 14px; font: 800 16px var(--display); }
+  .premio__figurinha.gira { animation: figGira 1s var(--mola); }
+  @keyframes figGira { 0% { transform: rotateY(0) scale(.3); } 60% { transform: rotateY(540deg) scale(1.08); } 100% { transform: rotateY(720deg) scale(1); } }
+  .premio__titulo { font: 800 24px/1.15 var(--display); }
+  .premio__botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  .confete { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+  .confete i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: cai linear forwards; }
+  @keyframes cai { to { transform: translate(var(--vai), 110vh) rotate(var(--gira)); } }
+</style>

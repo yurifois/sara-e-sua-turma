@@ -131,4 +131,12 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
     .portal__lado .amigo:nth-child(n+2) { display: none; }
     .amigo { height: 92px; }
   }
+  /* Tablet em pé: sobra altura, a Sara cresce */
+  @media (min-width: 561px) and (max-width: 820px) and (min-height: 900px) {
+    .portal__sara img { height: min(44svh, 470px); }
+    .portal__chao { height: min(44svh, 470px); top: 150px; }
+    .portal__logo { width: 170px; }
+    .portal__fala h1 { font-size: 44px; }
+    .amigo { height: 130px; }
+  }
 </style>

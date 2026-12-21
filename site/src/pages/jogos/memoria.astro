@@ -1,0 +1,132 @@
+---
+// Jogo da memória com a turma. Três níveis; vencer dá uma figurinha do álbum.
+import Base from "../../layouts/Base.astro";
+---
+<Base titulo="Jogo da memória | Sara e Sua Turma" descricao="Jogo da memória com os personagens da Sara e Sua Turma.">
+  <section class="jogo">
+    <div class="wrap">
+      <nav class="trilha" aria-label="Você está em"><a href="/jogos">Jogos</a><span aria-hidden="true">/</span><span>Memória</span></nav>
+      <div class="jogo__cab">
+        <h1>Jogo da memória</h1>
+        <div class="niveis" role="group" aria-label="Nível">
+          <button type="button" class="nivel" data-pares="6" aria-pressed="true">Fácil</button>
+          <button type="button" class="nivel" data-pares="8" aria-pressed="false">Médio</button>
+          <button type="button" class="nivel" data-pares="12" aria-pressed="false">Difícil</button>
+        </div>
+      </div>
+      <p class="placar" aria-live="polite"><span>Jogadas: <b data-jogadas>0</b></span><span>Pares: <b data-pares-feitos>0</b> de <b data-pares-total>6</b></span></p>
+      <ul class="mesa" data-mesa></ul>
+      <div class="venceu" data-venceu hidden>
+        <p class="venceu__titulo">Você achou todos os pares!</p>
+        <button type="button" class="botao botao--rosa" data-de-novo>Jogar de novo</button>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { lerFigurinhas, ganharFigurinha } from "../../lib/album";
+  const figs = lerFigurinhas();
+  const mesa = document.querySelector<HTMLElement>("[data-mesa]")!;
+  const $n = (s: string) => document.querySelector<HTMLElement>(s)!;
+  let pares = 6, jogadas = 0, feitos = 0, abertas: HTMLButtonElement[] = [], travado = false;
+  const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+
+  const embaralhar = <T,>(a: T[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function novoJogo() {
+    jogadas = 0; feitos = 0; abertas = []; travado = false;
+    $n("[data-jogadas]").textContent = "0"; $n("[data-pares-feitos]").textContent = "0"; $n("[data-pares-total]").textContent = String(pares);
+    $n("[data-venceu]").hidden = true;
+    const escolhidas = embaralhar([...figs]).slice(0, pares);
+    const cartas = embaralhar([...escolhidas, ...escolhidas]);
+    mesa.dataset.pares = String(pares);
+    mesa.innerHTML = "";
+    cartas.forEach((f, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = `<button type="button" class="carta carta--${cores[figs.indexOf(f) % cores.length]}" data-id="${f.id}" aria-label="Carta ${i + 1}, virada para baixo">
+        <span class="carta__verso" aria-hidden="true"></span>
+        <span class="carta__frente"><img src="${f.img}" alt="" /><span>${f.nome}</span></span></button>`;
+      mesa.appendChild(li);
+    });
+  }
+
+  mesa.addEventListener("click", (e) => {
+    const c = (e.target as HTMLElement).closest<HTMLButtonElement>(".carta");
+    if (!c || travado || c.classList.contains("aberta")) return;
+    c.classList.add("aberta");
+    c.setAttribute("aria-label", c.querySelector(".carta__frente span")!.textContent || "");
+    abertas.push(c);
+    if (abertas.length < 2) return;
+    jogadas++; $n("[data-jogadas]").textContent = String(jogadas);
+    const [a, b] = abertas;
+    if (a.dataset.id === b.dataset.id) {
+      a.classList.add("par"); b.classList.add("par"); a.disabled = b.disabled = true;
+      abertas = []; feitos++; $n("[data-pares-feitos]").textContent = String(feitos);
+      if (feitos === pares) setTimeout(venceu, 500);
+    } else {
+      travado = true;
+      setTimeout(() => {
+        [a, b].forEach((x) => { x.classList.remove("aberta"); x.setAttribute("aria-label", "Carta virada para baixo"); });
+        abertas = []; travado = false;
+      }, 900);
+    }
+  });
+
+  function venceu() {
+    $n("[data-venceu]").hidden = false;
+    ganharFigurinha(`Você venceu a memória em ${jogadas} jogadas!`);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".nivel").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".nivel").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    pares = Number(b.dataset.pares); novoJogo();
+  }));
+  $n("[data-de-novo]").addEventListener("click", novoJogo);
+  novoJogo();
+</script>
+
+<style>
+  .jogo { background: var(--azul); min-height: calc(100svh - var(--topo)); padding: 24px 0 60px; }
+  .trilha { display: flex; gap: 10px; font: 700 15px var(--display); }
+  .jogo__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 10px; }
+  .jogo h1 { font-size: clamp(36px, 4.5vw, 64px); color: #fff; text-shadow: 0 5px 0 var(--noite); }
+  .niveis { display: flex; gap: 8px; }
+  .nivel { font: 800 17px var(--display); padding: 10px 18px; border: 4px solid var(--noite); border-radius: 999px; background: #fff; cursor: pointer; box-shadow: 0 5px 0 var(--noite); }
+  .nivel[aria-pressed="true"] { background: var(--amarelo); }
+  .placar { display: flex; gap: 22px; font: 800 18px var(--display); margin-bottom: 18px; }
+  /* A mesa inteira cabe na altura da tela: largura limitada pelo número de linhas */
+  .mesa {
+    --col: 4; --lin: 3; --max: 760px; display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: 14px; margin: 0 auto;
+    max-width: min(var(--max), calc((100svh - var(--topo) - 250px) / var(--lin) * .75 * var(--col) + var(--col) * 14px));
+  }
+  .mesa[data-pares="8"] { --lin: 4; }
+  .mesa[data-pares="12"] { --col: 6; --lin: 4; --max: 1060px; }
+  .mesa :global(.carta) { position: relative; width: 100%; aspect-ratio: 3 / 4; border: 0; padding: 0; background: none; cursor: pointer; perspective: 800px; }
+  .mesa :global(.carta__verso), .mesa :global(.carta__frente) {
+    position: absolute; inset: 0; display: grid; place-items: center; border: 4px solid var(--noite); border-radius: 18px; backface-visibility: hidden;
+    transition: transform .45s var(--mola); box-shadow: 0 6px 0 var(--noite);
+  }
+  .mesa :global(.carta__verso) { background: var(--roxo) radial-gradient(circle, rgba(255,255,255,.25) 2px, transparent 3px) 0 0 / 16px 16px; }
+  .mesa :global(.carta__verso)::after { content: "?"; font: 800 clamp(30px, 4vw, 54px) var(--display); color: var(--amarelo); text-shadow: 0 4px 0 var(--noite); }
+  .mesa :global(.carta__frente) { transform: rotateY(180deg); background: #fff; align-content: center; gap: 4px; padding: 6px; }
+  .mesa :global(.carta__frente img) { max-height: 78%; width: auto; object-fit: contain; }
+  .mesa :global(.carta__frente span) { font: 800 clamp(11px, 1.1vw, 15px)/1 var(--display); text-align: center; }
+  .mesa :global(.carta.aberta .carta__verso) { transform: rotateY(180deg); }
+  .mesa :global(.carta.aberta .carta__frente) { transform: rotateY(360deg); }
+  .mesa :global(.carta--amarelo .carta__frente) { background: var(--amarelo); }
+  .mesa :global(.carta--rosa .carta__frente) { background: #ffb3d6; }
+  .mesa :global(.carta--azul .carta__frente) { background: #b8e8ff; }
+  .mesa :global(.carta--verde .carta__frente) { background: #a8f0c4; }
+  .mesa :global(.carta--laranja .carta__frente) { background: #ffc58f; }
+  .mesa :global(.carta--roxo .carta__frente) { background: #d4bfff; }
+  .mesa :global(.carta.par) { animation: comemora .6s var(--mola); cursor: default; }
+  @keyframes comemora { 40% { transform: scale(1.1) rotate(-4deg); } }
+  .venceu { display: grid; justify-items: center; gap: 14px; margin-top: 26px; }
+  .venceu__titulo { font: 800 30px var(--display); color: #fff; text-shadow: 0 4px 0 var(--noite); }
+  @media (max-width: 640px) {
+    .mesa { --col: 3; gap: 8px; max-width: none; }
+    .mesa[data-pares="8"], .mesa[data-pares="12"] { --col: 4; }
+    .placar { font-size: 16px; }
+  }
+</style>

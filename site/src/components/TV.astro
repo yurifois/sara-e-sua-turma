@@ -49,6 +49,7 @@ const capa = lista[0];
 </div>
 
 <script>
+  import { ganharFigurinha } from "../lib/album";
   declare global { interface Window { YT: any; onYouTubeIframeAPIReady?: () => void } }
 
   let apiPronta: Promise<void> | undefined;
@@ -70,6 +71,14 @@ const capa = lista[0];
     const som = tv.querySelector<HTMLButtonElement>("[data-som]")!;
     const titulo = tv.querySelector<HTMLElement>("[data-titulo]")!;
     let player: any, escolhido = false, comSom = false;
+    // Figurinha: cada vídeo assistido por 1 minuto (somando o tempo tocando) dá uma, uma vez por vídeo
+    let relogio: number | undefined, segundos = 0, videoAtual = "";
+    const pararRelogio = () => { clearInterval(relogio); relogio = undefined; };
+    const contar = () => {
+      const id = player?.getVideoData?.()?.video_id || "";
+      if (id !== videoAtual) { videoAtual = id; segundos = 0; }
+      if (++segundos === 60 && id) ganharFigurinha("Você assistiu a um vídeo na TV da Sara!", `video:${id}`);
+    };
 
     const tocarCanal = () => {
       player.loadPlaylist({ list: lista, listType: "playlist" });
@@ -89,7 +98,10 @@ const capa = lista[0];
             if (desmutar) { player.unMute(); comSom = true; } else som.classList.remove("oculto");
           },
           onStateChange: (e: any) => {
-            if (e.data === 1) { const d = player.getVideoData?.(); if (d?.title) titulo.textContent = d.title.replace(/\s*#\S+/g, ""); }
+            if (e.data === 1) {
+              const d = player.getVideoData?.(); if (d?.title) titulo.textContent = d.title.replace(/\s*#\S+/g, "");
+              if (!relogio) relogio = window.setInterval(contar, 1000);
+            } else pararRelogio();
             // Terminou um vídeo escolhido pela criança: volta para o canal
             if (e.data === 0 && escolhido) { escolhido = false; tocarCanal(); }
           },

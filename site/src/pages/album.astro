@@ -1,0 +1,105 @@
+---
+// Meu álbum: as figurinhas da turma que a criança já ganhou (guardadas só no aparelho).
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import { personagens } from "../lib/conteudo";
+
+const turma = personagens.filter((p) => p.imagem);
+const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+---
+<Base titulo="Meu álbum | Sara e Sua Turma" descricao="O álbum de figurinhas da Sara e Sua Turma.">
+  <section class="cab-album">
+    <div class="wrap cab-album__grade">
+      <div>
+        <p class="rotulo">Meu álbum de figurinhas</p>
+        <h1>Complete a turma!</h1>
+        <p class="cab-album__conta"><b data-conta>0</b> de {turma.length} figurinhas</p>
+        <div class="barra" aria-hidden="true"><span data-barra></span></div>
+      </div>
+      <div class="como">
+        <h2>Como ganhar figurinhas</h2>
+        <ul>
+          <li><a href="/jogos/memoria">Vencer o jogo da memória</a></li>
+          <li><a href="/jogos/quem-sou-eu">Acertar 3 no Quem sou eu?</a></li>
+          <li><a href="/jogos">Responder a pergunta da Sara (uma por dia)</a></li>
+          <li><a href="/tv">Assistir a um vídeo na TV da Sara</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <p class="parabens" data-parabens hidden>Parabéns! Você completou o álbum da Sara e Sua Turma!</p>
+    <ul class="album">
+      {turma.map((p, i) => (
+        <li class={`fig fig--${cores[i % cores.length]}`} data-fig={p.id}>
+          <a href={`/turma/${p.id}`} tabindex="-1">
+            <span class="fig__num">{String(i + 1).padStart(2, "0")}</span>
+            <Image src={p.imagem!} alt="" width={200} densities={[1, 1.5]} class="fig__img" />
+            <span class="fig__nome"><span class="fig__falta">?</span><span class="fig__tem">{p.nome}</span></span>
+            <span class="fig__rep" data-rep hidden></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="aviso">O álbum fica guardado neste aparelho e neste navegador. Não pedimos nome, e-mail nem nenhum dado.</p>
+  </div>
+</Base>
+
+<script>
+  import { lerAlbum, confete } from "../lib/album";
+  const { tem } = lerAlbum();
+  const itens = [...document.querySelectorAll<HTMLElement>("[data-fig]")];
+  let n = 0;
+  itens.forEach((li) => {
+    const q = tem[li.dataset.fig!] || 0;
+    if (!q) return;
+    n++;
+    li.classList.add("fig--tem");
+    li.querySelector("a")!.removeAttribute("tabindex");
+    if (q > 1) { const r = li.querySelector<HTMLElement>("[data-rep]")!; r.hidden = false; r.textContent = `+${q - 1}`; r.title = `${q - 1} repetida(s)`; }
+  });
+  document.querySelector("[data-conta]")!.textContent = String(n);
+  document.querySelector<HTMLElement>("[data-barra]")!.style.width = `${(n / itens.length) * 100}%`;
+  if (n === itens.length) { document.querySelector<HTMLElement>("[data-parabens]")!.hidden = false; confete(140); }
+</script>
+
+<style>
+  .cab-album { background: var(--verde); border-bottom: var(--borda); padding: clamp(32px, 5vw, 60px) 0; }
+  .cab-album__grade { display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; align-items: end; }
+  .cab-album h1 { font-size: clamp(44px, 6vw, 86px); margin: 8px 0 12px; color: #fff; text-shadow: 0 5px 0 var(--noite); }
+  .cab-album__conta { font: 800 24px var(--display); }
+  .cab-album__conta b { font-size: 40px; color: var(--roxo); }
+  .barra { margin-top: 10px; height: 26px; max-width: 460px; background: #fff; border: var(--borda); border-radius: 999px; overflow: hidden; }
+  .barra span { display: block; height: 100%; width: 0; background: var(--amarelo); border-right: 4px solid var(--noite); transition: width 1s var(--mola); }
+  .como { background: #fff; border: var(--borda); border-radius: 26px; padding: 20px 24px; box-shadow: var(--pulo); }
+  .como h2 { font-size: 24px; margin-bottom: 10px; }
+  .como ul { display: grid; gap: 6px; }
+  .como li::before { content: "★ "; color: var(--laranja); }
+  .como a { font-weight: 700; }
+
+  .parabens { margin-top: 30px; text-align: center; font: 800 28px var(--display); background: var(--amarelo); border: var(--borda); border-radius: 24px; padding: 16px; }
+  .album { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; padding: 36px 0 20px; }
+  .fig a { position: relative; display: grid; justify-items: center; gap: 8px; height: 100%; padding: 26px 8px 12px; text-decoration: none; color: var(--noite); background: #ece8f7; border: 4px dashed #b8afd9; border-radius: 22px; pointer-events: none; }
+  .fig__num { position: absolute; top: 6px; left: 10px; font: 800 14px var(--display); opacity: .6; }
+  .fig__img { height: 130px; width: auto; object-fit: contain; filter: brightness(0) opacity(.18); }
+  .fig__nome { font: 800 15px/1.15 var(--display); text-align: center; }
+  .fig__tem { display: none; }
+  .fig__falta { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #b8afd9; color: #fff; }
+  .fig__rep { position: absolute; top: -10px; right: -8px; background: var(--rosa); color: #fff; border: 3px solid var(--noite); border-radius: 999px; padding: 1px 9px; font: 800 14px var(--display); }
+  .fig--tem a { pointer-events: auto; border: var(--borda); box-shadow: var(--pulo); transition: transform .3s var(--mola); }
+  .fig--tem a:hover { transform: translateY(-5px) rotate(-2deg); }
+  .fig--tem .fig__img { filter: drop-shadow(0 4px 0 rgba(27,18,80,.2)); }
+  .fig--tem .fig__tem { display: inline; }
+  .fig--tem .fig__falta { display: none; }
+  .fig--tem.fig--amarelo a { background: var(--amarelo); }
+  .fig--tem.fig--rosa a { background: var(--rosa); }
+  .fig--tem.fig--azul a { background: var(--azul); }
+  .fig--tem.fig--verde a { background: var(--verde); }
+  .fig--tem.fig--laranja a { background: var(--laranja); }
+  .fig--tem.fig--roxo a { background: #b08cff; }
+  .aviso { font-size: 15px; opacity: .75; padding-bottom: 30px; }
+  @media (max-width: 1100px) { .album { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 760px) { .cab-album__grade { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .album { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .fig__img { height: 90px; } .fig__nome { font-size: 12px; } }
+</style>

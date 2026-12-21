@@ -4,6 +4,7 @@ import "@fontsource-variable/figtree";
 import { Image } from "astro:assets";
 import logo from "../assets/drive/marca/logo-lettering.png";
 import { REDES, CONTATO } from "../lib/conteudo";
+import Premio from "../components/Premio.astro";
 
 // portal: a página inicial é só a porta de entrada (Sara + Sou aluno / Sou professor), sem menu nem rodapé
 interface Props { titulo: string; descricao: string; fundo?: string; portal?: boolean }
@@ -50,6 +51,7 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
     </header>}
 
     <main id="conteudo"><slot /></main>
+    {!portal && <Premio />}
 
     {!portal && <footer id="contato" class="rodape">
       <svg class="rodape__onda" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 240 90 480 0 720 40 S 1200 90 1440 30 V80 H0Z" /></svg>

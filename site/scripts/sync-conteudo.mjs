@@ -90,8 +90,11 @@ if (PLANILHA) {
   console.log("conteúdo sincronizado de", local);
 }
 
-// Catálogo da loja (links diretos de cada livro)
+// Catálogo da loja (links diretos e capas de cada livro) e as perguntas da Sara: ficam no projeto,
+// valem com ou sem a planilha
 cpSync(join(local, "loja-umlivro.json"), join(dados, "loja-umlivro.json"));
+cpSync(join(local, "drive", "loja"), join(imagens, "loja"), { recursive: true });
+cpSync(join(local, "perguntas.json"), join(dados, "perguntas.json"));
 
 // Painel em modo demonstração (só com --demo; nunca vai para o site publicado)
 rmSync(demo, { recursive: true, force: true });

@@ -1,0 +1,175 @@
+---
+// Jogos e atividades: a pergunta da Sara (uma por dia) e os jogos. Tudo dá figurinha do álbum.
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import SaraOlhos from "../../components/SaraOlhos.astro";
+import { personagens } from "../../lib/conteudo";
+import perguntas from "../../data/perguntas.json";
+
+const amigos = ["paulinho", "lia", "joao", "zila"].map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
+const total = personagens.filter((p) => p.imagem).length;
+---
+<Base titulo="Jogos e atividades | Sara e Sua Turma" descricao="Jogos, perguntas e o álbum de figurinhas da Sara e Sua Turma.">
+  <section class="pergunta">
+    <div class="wrap pergunta__grade">
+      <SaraOlhos class="pergunta__sara" largura={360} />
+      <div class="pergunta__caixa" data-pergunta>
+        <p class="rotulo">A pergunta da Sara de hoje</p>
+        <p class="balao pergunta__texto" data-texto></p>
+        <div class="pergunta__opcoes" data-opcoes role="group" aria-label="Respostas"></div>
+        <div class="pergunta__fim" data-fim hidden>
+          <p class="pergunta__explica" data-explica></p>
+          <p class="pergunta__acoes">
+            <a class="botao" data-perso hidden href="#">Conhecer</a>
+            <button type="button" class="botao botao--amarelo" data-outra>Mais uma pergunta</button>
+          </p>
+          <p class="pergunta__amanha" data-amanha>Amanhã a Sara traz uma pergunta nova!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap jogos">
+    <h1>Jogos e atividades</h1>
+    <ul class="jogos__lista">
+      <li class="jogo jogo--memoria" data-olhar>
+        <a href="/jogos/memoria">
+          <span class="jogo__arte jogo__arte--cartas" aria-hidden="true">
+            {amigos.slice(0, 2).map((p) => <span class="cartinha"><Image src={p!.imagem!} alt="" width={120} /></span>)}
+            <span class="cartinha cartinha--verso">?</span>
+          </span>
+          <span class="jogo__nome">Jogo da memória</span>
+          <span class="jogo__texto">Ache os pares da turma</span>
+        </a>
+      </li>
+      <li class="jogo jogo--quem" data-olhar>
+        <a href="/jogos/quem-sou-eu">
+          <span class="jogo__arte jogo__arte--sombra" aria-hidden="true">
+            {amigos[2] && <Image src={amigos[2].imagem!} alt="" width={160} />}
+            <span class="interroga">?</span>
+          </span>
+          <span class="jogo__nome">Quem sou eu?</span>
+          <span class="jogo__texto">Adivinhe quem está na sombra</span>
+        </a>
+      </li>
+      <li class="jogo jogo--album" data-olhar>
+        <a href="/album">
+          <span class="jogo__arte jogo__arte--album" aria-hidden="true">
+            {amigos[3] && <Image src={amigos[3].imagem!} alt="" width={140} />}
+          </span>
+          <span class="jogo__nome">Meu álbum</span>
+          <span class="jogo__texto"><b data-meu-album>0</b> de {total} figurinhas</span>
+        </a>
+      </li>
+    </ul>
+    <p class="breve">Em breve: desenhos para colorir e atividades para imprimir.</p>
+  </section>
+</Base>
+
+<script type="application/json" id="perguntas" set:html={JSON.stringify(perguntas)} />
+
+<script>
+  import { ganharFigurinha, lerAlbum } from "../../lib/album";
+  interface P { pergunta: string; opcoes: string[]; certa: number; explica: string; personagem?: string }
+  const lista: P[] = JSON.parse(document.getElementById("perguntas")!.textContent || "[]");
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  // A pergunta do dia muda à meia-noite, igual para todo mundo
+  const hoje = new Date();
+  const chaveDia = `${hoje.getFullYear()}-${hoje.getMonth() + 1}-${hoje.getDate()}`;
+  const diaNum = Math.floor(Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) / 864e5);
+  let indice = diaNum % lista.length, doDia = true;
+
+  function mostrar() {
+    const p = lista[indice];
+    $("[data-texto]").textContent = p.pergunta;
+    $("[data-fim]").hidden = true;
+    $("[data-opcoes]").innerHTML = p.opcoes.map((o, i) => `<button type="button" class="resposta" data-i="${i}">${o}</button>`).join("");
+  }
+
+  $("[data-opcoes]").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".resposta");
+    if (!b || b.disabled) return;
+    const p = lista[indice];
+    if (Number(b.dataset.i) !== p.certa) {
+      b.disabled = true; b.classList.add("errada");
+      $("[data-texto]").textContent = `${p.pergunta} Hum... tente outra!`;
+      return;
+    }
+    document.querySelectorAll<HTMLButtonElement>(".resposta").forEach((x) => (x.disabled = true));
+    b.classList.add("certa");
+    $("[data-texto]").textContent = "Isso mesmo!";
+    $("[data-explica]").textContent = p.explica;
+    const perso = $<HTMLAnchorElement>("[data-perso]");
+    perso.hidden = !p.personagem;
+    if (p.personagem) perso.href = `/turma/${p.personagem}`, perso.textContent = "Ver o personagem";
+    $("[data-amanha]").hidden = !doDia;
+    $("[data-fim]").hidden = false;
+    if (doDia) setTimeout(() => ganharFigurinha("Você respondeu a pergunta da Sara!", `pergunta:${chaveDia}`), 700);
+  });
+
+  // Mais perguntas, só por diversão (a figurinha é da pergunta do dia)
+  $("[data-outra]").addEventListener("click", () => {
+    doDia = false;
+    let n; do { n = Math.floor(Math.random() * lista.length); } while (n === indice && lista.length > 1);
+    indice = n; mostrar();
+  });
+
+  mostrar();
+  const tem = lerAlbum().tem;
+  $("[data-meu-album]").textContent = String(Object.keys(tem).length);
+</script>
+
+<style>
+  .pergunta { background: var(--roxo); border-bottom: var(--borda); padding: clamp(24px, 4vw, 50px) 0 0; overflow: hidden; }
+  .pergunta__grade { display: grid; grid-template-columns: auto 1fr; gap: clamp(16px, 3vw, 40px); align-items: end; }
+  .pergunta :global(.pergunta__sara) { width: clamp(200px, 24vw, 330px); }
+  .pergunta__caixa { display: grid; gap: 14px; padding-bottom: clamp(24px, 4vw, 50px); }
+  .pergunta__caixa .rotulo { color: var(--amarelo); }
+  .pergunta__texto { max-width: 34ch; font-size: clamp(22px, 2.4vw, 32px); }
+  .pergunta__texto::after { bottom: auto; top: 50%; left: -16px; transform: translateY(-50%) rotate(135deg); }
+  .pergunta__opcoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pergunta__opcoes :global(.resposta) { font: 800 clamp(17px, 1.5vw, 20px) var(--display); padding: 12px 22px; background: var(--amarelo); border: var(--borda); border-radius: 999px; box-shadow: var(--pulo); cursor: pointer; transition: transform .25s var(--mola); }
+  .pergunta__opcoes :global(.resposta:hover:not(:disabled)) { transform: translateY(-3px) rotate(-1.5deg); }
+  .pergunta__opcoes :global(.resposta.certa) { background: var(--verde); animation: oba .6s var(--mola); }
+  .pergunta__opcoes :global(.resposta.errada) { background: #ffd0d3; text-decoration: line-through; opacity: .7; }
+  .pergunta__opcoes :global(.resposta:disabled) { cursor: default; }
+  @keyframes oba { 40% { transform: scale(1.1) rotate(-3deg); } }
+  .pergunta__fim { display: grid; gap: 12px; color: #fff; }
+  .pergunta__fim[hidden] { display: none; }
+  .pergunta__explica { font: 700 clamp(18px, 1.6vw, 21px)/1.4 var(--texto); max-width: 50ch; }
+  .pergunta__acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pergunta__acoes [hidden] { display: none; }
+  .pergunta__amanha { font: 800 16px var(--display); color: var(--amarelo); }
+
+  .jogos { padding-top: clamp(40px, 5vw, 70px); padding-bottom: 40px; }
+  .jogos h1 { font-size: clamp(36px, 4.5vw, 64px); margin-bottom: 26px; }
+  .jogos__lista { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .jogo a { display: grid; gap: 8px; height: 100%; padding: 16px 16px 22px; text-decoration: none; color: var(--noite); border: var(--borda); border-radius: 30px; box-shadow: 0 9px 0 var(--noite); transition: transform .3s var(--mola), box-shadow .3s var(--mola); }
+  .jogo a:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 14px 0 var(--noite); }
+  .jogo--memoria a { background: var(--azul); }
+  .jogo--quem a { background: var(--laranja); }
+  .jogo--album a { background: var(--verde); }
+  .jogo__arte { position: relative; display: flex; justify-content: center; align-items: center; gap: 10px; aspect-ratio: 4 / 3; border-radius: 20px; background: rgba(255,255,255,.4); border: 3px solid var(--noite); margin-bottom: 6px; overflow: hidden; }
+  .cartinha { display: grid; place-items: center; width: 28%; aspect-ratio: 3 / 4; background: #fff; border: 3px solid var(--noite); border-radius: 12px; transition: transform .4s var(--mola); }
+  .cartinha:nth-child(1) { transform: rotate(-8deg); } .cartinha:nth-child(3) { transform: rotate(8deg); }
+  .cartinha img { max-height: 82%; width: auto; }
+  .cartinha--verso { background: var(--roxo); color: var(--amarelo); font: 800 40px var(--display); }
+  .jogo a:hover .cartinha:nth-child(1) { transform: rotate(-14deg) translateY(-6px); }
+  .jogo a:hover .cartinha:nth-child(3) { transform: rotate(14deg) translateY(-6px); }
+  .jogo__arte--sombra img { height: 86%; width: auto; filter: brightness(0); transition: filter .5s; }
+  .jogo a:hover .jogo__arte--sombra img { filter: none; }
+  .interroga { position: absolute; right: 16%; top: 10%; font: 800 56px var(--display); color: #fff; text-shadow: 0 4px 0 var(--noite); }
+  .jogo__arte--album img { height: 80%; width: auto; transform: rotate(-6deg); background: var(--amarelo); border: 3px solid var(--noite); border-radius: 14px; padding: 8px; }
+  .jogo__nome { font: 800 clamp(24px, 2.2vw, 32px)/1 var(--display); }
+  .jogo__texto { font-weight: 700; font-size: 17px; }
+  .breve { margin-top: 26px; font: 800 18px var(--display); opacity: .7; }
+  @media (max-width: 900px) {
+    .jogos__lista { grid-template-columns: 1fr 1fr; }
+    .pergunta__grade { grid-template-columns: 1fr; }
+    .pergunta :global(.pergunta__sara) { width: 170px; order: 2; justify-self: start; margin-top: -10px; }
+    .pergunta__caixa { padding-bottom: 0; }
+    .pergunta__texto::after { top: auto; bottom: -15px; left: 34px; transform: rotate(45deg); }
+  }
+  @media (max-width: 560px) { .jogos__lista { grid-template-columns: 1fr; } }
+</style>
