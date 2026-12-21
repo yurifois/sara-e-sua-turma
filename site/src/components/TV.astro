@@ -71,13 +71,15 @@ const capa = lista[0];
     const som = tv.querySelector<HTMLButtonElement>("[data-som]")!;
     const titulo = tv.querySelector<HTMLElement>("[data-titulo]")!;
     let player: any, escolhido = false, comSom = false;
-    // Figurinha: cada vídeo assistido por 1 minuto (somando o tempo tocando) dá uma, uma vez por vídeo
-    let relogio: number | undefined, segundos = 0, videoAtual = "";
+    // Figurinha: a cada 1 minuto de TV assistida (somando vídeos curtos), uma figurinha.
+    // A chave do vídeo que está passando evita ganhar de novo pelo mesmo vídeo.
+    let relogio: number | undefined, segundos = 0;
     const pararRelogio = () => { clearInterval(relogio); relogio = undefined; };
     const contar = () => {
+      if (++segundos < 60) return;
+      segundos = 0;
       const id = player?.getVideoData?.()?.video_id || "";
-      if (id !== videoAtual) { videoAtual = id; segundos = 0; }
-      if (++segundos === 60 && id) ganharFigurinha("Você assistiu a um vídeo na TV da Sara!", `video:${id}`);
+      if (id) ganharFigurinha("Você assistiu à TV da Sara!", `video:${id}`);
     };
 
     const tocarCanal = () => {
