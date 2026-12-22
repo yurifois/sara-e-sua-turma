@@ -116,5 +116,14 @@ import Base from "../../layouts/Base.astro";
   .opcoes :global(.opcao:disabled) { cursor: default; }
   .depois { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
   .depois[hidden] { display: none; }
-  @media (max-width: 640px) { .opcoes :global(.opcao) { min-width: 0; width: 100%; } }
+  @media (max-width: 640px) {
+    /* Celular: sombra, respostas e "Próximo" cabem juntos na tela */
+    .jogo { padding-top: 14px; }
+    .jogo__cab { margin: 4px 0 10px; }
+    .palco { padding: 12px 0 8px; border-radius: 26px; }
+    .sombra { height: clamp(150px, 30svh, 260px); }
+    .opcoes { gap: 8px; margin-top: 16px; }
+    .opcoes :global(.opcao) { min-width: 0; width: 100%; padding: 11px 18px; font-size: 19px; }
+    .depois { margin-top: 12px; }
+  }
 </style>

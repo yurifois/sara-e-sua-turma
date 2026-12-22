@@ -103,7 +103,13 @@ const resumoCurto = livro.resumo.length > 155 ? livro.resumo.slice(0, 152).trimE
   @media (max-width: 900px) {
     .livro__grade { grid-template-columns: 1fr; }
     .livro__capa { order: -1; max-width: 420px; }
+    /* Celular: capa menor e botão de compra antes dos personagens, para aparecer logo */
+    .livro__texto { display: flex; flex-direction: column; }
+    .livro__acoes { order: 5; }
+    .livro__aviso { order: 6; }
+    .livro__turma { order: 7; }
     .vizinhos { grid-template-columns: 1fr; }
     .vizinhos__prox { text-align: left; justify-items: start; }
   }
+  @media (max-width: 560px) { .livro__capa { width: min(62vw, 250px); margin: 0 auto; } }
 </style>

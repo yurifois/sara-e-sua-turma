@@ -231,7 +231,7 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
   .rodape__grade > div { display: grid; gap: 14px; align-content: start; }
   .rodape .rotulo { color: var(--amarelo); }
   .rodape__frase { font: 800 clamp(26px, 3vw, 40px)/1.05 var(--display); max-width: 18ch; }
-  .rodape__email { font: 800 20px var(--display); color: var(--azul); }
+  .rodape__email { display: inline-block; padding: 8px 0; font: 800 20px var(--display); color: var(--azul); overflow-wrap: anywhere; }
   .rodape ul { display: grid; gap: 8px; font-size: 18px; }
   .rodape ul a { text-decoration: none; }
   .rodape ul a:hover { color: var(--amarelo); }
