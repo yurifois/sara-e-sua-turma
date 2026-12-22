@@ -1,25 +1,22 @@
 # Ligar o site ao Drive
 
-Uma vez só, uns 10 minutos. Faça com a conta Google que vai ficar dona disso: de preferência a da
-equipe (dona da pasta). Se for outra, ela precisa ter acesso de leitura à pasta compartilhada.
+Uma vez só. A conta Google que instala precisa ler todas as pastas do site.
 
-1. **Vercel**: projeto `sara-e-sua-turma` > Settings > Git > Deploy Hooks. Crie um para `main` e copie o endereço.
-2. **Apps Script** (script.google.com > Novo projeto): cole `Drive.gs`; em Configurações, marque
-   "Mostrar o arquivo de manifesto" e cole `appsscript.json`.
-3. Configurações do projeto > **Propriedades do script**:
-   - `RAIZ_ID`: o código no fim do endereço da pasta compartilhada
-   - `DEPLOY_HOOK`: o endereço do passo 1
-   - `EMAIL_CONTATO`: quem recebe os pedidos das escolas
-4. Rode a função `instalar` e autorize. Ela cria a planilha de cadastros, as chaves e o relógio de 10 minutos.
-5. **Implantar > Nova implantação > App da Web**: executar como "Eu", acesso "Qualquer pessoa". Copie o endereço `/exec`.
-6. **Vercel** > Settings > Environment Variables (Production):
-   - `PUBLIC_DRIVE_API`: o endereço `/exec`
-   - `DRIVE_SEGREDO`: a propriedade `SEGREDO` que o passo 4 criou (marque como Sensitive)
-7. Publique de novo. O registro da montagem mostra `Drive: N arquivos na pasta`.
+1. **Pastas**: a compartilhada da cliente e uma segunda, com `Parceiros`, `Press kit`, `Autora`, `Textos do site`
+   e `Cadastros do site` (esta com uma planilha vazia dentro).
+2. **Senha de ligação**: gere uma longa e aleatória. Ela vai só para a Vercel; o Google guarda o SHA-256 dela.
+3. **Vercel** (Production, Sensitive): `DRIVE_SEGREDO` (a senha) e `DEPLOY_HOOK` (`vercel deploy-hooks create drive --git-branch main`).
+4. **Apps Script** (script.google.com/create): cole `Drive.gs`; em Configurações, mostre o manifesto e cole `appsscript.json`.
+5. **Propriedades do script**: `RAIZ_ID` (códigos das duas pastas, separados por vírgula), `PLANILHA_ID`,
+   `EMAIL_CONTATO` e `SEGREDO_HASH` (SHA-256 da senha, em hexadecimal minúsculo).
+6. Rode `instalar` e autorize. Ela cria as abas da planilha e os dois relógios.
+7. **Implantar > Nova implantação > App da Web**: executar como "Eu", acesso "Qualquer pessoa".
+   O endereço `/exec` vai para a Vercel como `PUBLIC_DRIVE_API`.
+8. Publique de novo. O registro mostra `Drive: N arquivos na pasta`, e o site entrega sozinho o `DEPLOY_HOOK` ao Google.
 
-O repositório é público: nunca grave nele o `SEGREDO`, o `DEPLOY_HOOK` ou o código da pasta.
+O repositório é público: nunca grave nele a senha, o gancho ou os códigos das pastas.
 
 - Mudou `Drive.gs`? Implantar > Gerenciar implantações > editar > Nova versão (o endereço continua o mesmo).
 - Teste sem tocar no Google: `cd site && node scripts/testar-drive.mjs`.
-- Trocar de dono: refaça os passos 2 a 6 na conta nova e apague a implantação antiga.
-- Limites: Gmail comum manda 100 e-mails por dia. Passou disso, o pedido fica só na planilha.
+- Trocar de conta: refaça os passos 4 a 8 na conta nova e apague a implantação antiga.
+- Gmail comum manda cerca de 100 e-mails por dia. Passou disso, o pedido fica só na planilha.
