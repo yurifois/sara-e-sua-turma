@@ -32,7 +32,7 @@ const csv = (linhas) => {
   return [cols.join(","), ...linhas.map((l) => cols.map((k) => c(l[k])).join(","))].join("\n") + "\n";
 };
 
-export async function aplicarDrive({ url, segredo, dados, imagens, publicos, lerCsv }) {
+export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publicos, lerCsv }) {
   async function pedir(corpo) {
     for (let i = 1; ; i++) {
       try {
@@ -63,7 +63,7 @@ export async function aplicarDrive({ url, segredo, dados, imagens, publicos, ler
   };
 
   const foto = ler("drive-indice.json");
-  const { arquivos } = await pedir({ acao: "indice" });
+  const { arquivos } = await pedir({ acao: "indice", gancho });
   if (arquivos.length < foto.arquivos.length * 0.6) {
     throw new Error(`O Drive mostrou só ${arquivos.length} arquivos (eram ${foto.arquivos.length}). Pasta movida ou sem acesso? Não vou esvaziar o site.`);
   }

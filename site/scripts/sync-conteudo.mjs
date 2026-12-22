@@ -108,7 +108,7 @@ for (const pasta of ["imprimir", "videos"]) {
 // O Drive como painel: aplica o que mudou na pasta compartilhada (scripts/drive.mjs)
 if (process.env.PUBLIC_DRIVE_API && process.env.DRIVE_SEGREDO) {
   const { aplicarDrive } = await import("./drive.mjs");
-  await aplicarDrive({ url: process.env.PUBLIC_DRIVE_API, segredo: process.env.DRIVE_SEGREDO, dados, imagens, publicos, lerCsv });
+  await aplicarDrive({ url: process.env.PUBLIC_DRIVE_API, segredo: process.env.DRIVE_SEGREDO, gancho: process.env.DEPLOY_HOOK, dados, imagens, publicos, lerCsv });
 }
 
 // Painel em modo demonstração (só com --demo; nunca vai para o site publicado)

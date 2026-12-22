@@ -4,7 +4,7 @@
  * 1. vigiar(): de 10 em 10 minutos olha a pasta compartilhada. Mudou alguma coisa e parou de mudar:
  *    manda o site se montar de novo (deploy hook da Vercel).
  * 2. doPost(): atende o site.
- *      indice, arquivo   só para a montagem do site, com o SEGREDO
+ *      indice, arquivo   só para a montagem do site, com a senha da Vercel
  *      cadastro, baixar  professor se cadastra, recebe um passe e baixa os PDFs
  *      escola            pedido de orçamento: vai para a planilha e para o e-mail da equipe
  *
@@ -28,11 +28,12 @@ const LINGUAS = new Map([['pt', 'português'], ['es', 'espanhol'], ['en', 'ingl�
 
 /**
  * Rodar uma vez. Antes, preencher nas Propriedades do script:
- * RAIZ_ID (uma ou mais pastas, separadas por vírgula), PLANILHA_ID, DEPLOY_HOOK e EMAIL_CONTATO.
+ * RAIZ_ID (uma ou mais pastas, separadas por vírgula), PLANILHA_ID, EMAIL_CONTATO e
+ * SEGREDO_HASH (SHA-256 da senha que só a Vercel guarda). O DEPLOY_HOOK chega sozinho, na primeira montagem do site.
  */
 function instalar() {
-  ['RAIZ_ID', 'PLANILHA_ID', 'DEPLOY_HOOK', 'EMAIL_CONTATO'].forEach((k) => { if (!P.getProperty(k)) throw new Error('Falta a propriedade ' + k); });
-  ['SEGREDO', 'CHAVE_PASSE'].forEach((k) => { if (!P.getProperty(k)) P.setProperty(k, Utilities.getUuid() + Utilities.getUuid()); });
+  ['RAIZ_ID', 'PLANILHA_ID', 'EMAIL_CONTATO', 'SEGREDO_HASH'].forEach((k) => { if (!P.getProperty(k)) throw new Error('Falta a propriedade ' + k); });
+  if (!P.getProperty('CHAVE_PASSE')) P.setProperty('CHAVE_PASSE', Utilities.getUuid() + Utilities.getUuid());
   const s = SpreadsheetApp.openById(P.getProperty('PLANILHA_ID'));
   Object.keys(ABAS).forEach((nome) => { if (!s.getSheetByName(nome)) s.insertSheet(nome).appendRow(ABAS[nome]); });
   P.setProperty('PUBLICADO', assinatura_(listar_()));
@@ -54,6 +55,7 @@ function vigiar() {
 }
 
 function publicar() {
+  if (!P.getProperty('DEPLOY_HOOK')) throw new Error('O site ainda não mandou o endereço de publicação. Publique uma vez pela Vercel.');
   const r = UrlFetchApp.fetch(P.getProperty('DEPLOY_HOOK'), { method: 'post', muteHttpExceptions: true });
   if (r.getResponseCode() >= 300) throw new Error('A Vercel não aceitou o pedido de publicação: ' + r.getResponseCode());
 }
@@ -119,11 +121,19 @@ function doPost(e) {
 function aviso_(texto, codigo) { const e = new Error(texto); e.aviso = true; e.codigo = codigo; return e; }
 
 function soMontagem_(d) {
-  const s = P.getProperty('SEGREDO');
-  if (!s || !iguais_(String(d.segredo || ''), s)) throw aviso_('Acesso negado.');
+  const s = P.getProperty('SEGREDO_HASH');
+  if (!s || !d.segredo || !iguais_(resumo_(String(d.segredo)), s)) throw aviso_('Acesso negado.');
 }
 
-function indice_(d) { soMontagem_(d); return { arquivos: listar_() }; }
+function resumo_(t) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8).map((b) => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+
+function indice_(d) {
+  soMontagem_(d);
+  if (/^https:\/\/api\.vercel\.com\/v1\/integrations\/deploy\/[\w-]+\/[\w-]+$/.test(String(d.gancho || ''))) P.setProperty('DEPLOY_HOOK', d.gancho);
+  return { arquivos: listar_() };
+}
 
 function arquivo_(d) {
   soMontagem_(d);

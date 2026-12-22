@@ -68,7 +68,8 @@ por("Autora", "Gisele.jpg", "image/jpeg", boneco, HOJE);
 const deFora = (nos.set("espiao", { id: "espiao", name: "Particular.pdf", mimeType: PDF, parents: ["fora"], size: "9", dados: pdfNovo }), "espiao");
 
 /* ---- o Google simulado ---- */
-const props = new Map([["RAIZ_ID", "raiz, extra"], ["PLANILHA_ID", "s"], ["DEPLOY_HOOK", "https://hook.test/x"], ["EMAIL_CONTATO", "equipe@exemplo.test"]]);
+const segredo = createHash("sha1").update(String(Math.random())).digest("hex"), GANCHO = "https://api.vercel.com/v1/integrations/deploy/prj_teste/abc";
+const props = new Map([["RAIZ_ID", "raiz, extra"], ["PLANILHA_ID", "s"], ["SEGREDO_HASH", createHash("sha256").update(segredo).digest("hex")], ["EMAIL_CONTATO", "equipe@exemplo.test"]]);
 const planilha = {}, emails = [], hooks = [], cache = new Map(); let consultas = 0;
 const aba = (n) => ({ setName(x) { this.n = x; return this; }, n, appendRow(l) { planilha[this.n].push(l); return this; } });
 const google = {
@@ -78,13 +79,13 @@ const google = {
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   Utilities: {
     getUuid: randomUUID, base64Encode: (b) => Buffer.from(b).toString("base64"), base64EncodeWebSafe: (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").replace(/\//g, "_"),
-    computeDigest: (_, t) => createHash("sha256").update(t).digest(), computeHmacSha256Signature: (t, k) => createHmac("sha256", k).update(t).digest(), DigestAlgorithm: {}, Charset: {},
+    computeDigest: (_, t) => [...createHash("sha256").update(t).digest()].map((b) => (b > 127 ? b - 256 : b)), computeHmacSha256Signature: (t, k) => createHmac("sha256", k).update(t).digest(), DigestAlgorithm: {}, Charset: {},
   },
   ScriptApp: { getOAuthToken: () => "t", getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => ({ timeBased() { return this; }, everyMinutes() { return this; }, atHour() { return this; }, everyDays() { return this; }, create() {} }) },
   SpreadsheetApp: { openById: () => ({ getSheetByName: (n) => (n in planilha ? aba(n) : null), insertSheet: (n) => { planilha[n] = []; return aba(n); } }) },
   MailApp: { sendEmail: (m) => emails.push(m) },
   ContentService: { MimeType: {}, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
-  UrlFetchApp: { fetch: (u) => { if (u.includes("hook.test")) { hooks.push(u); return { getResponseCode: () => 201 }; } return { getContent: () => nos.get(u.match(/files\/([^/?]+)/)[1]).dados }; } },
+  UrlFetchApp: { fetch: (u) => { if (u === GANCHO) { hooks.push(u); return { getResponseCode: () => 201 }; } return { getContent: () => nos.get(u.match(/files\/([^/?]+)/)[1]).dados }; } },
   Drive: { Files: {
     list: ({ q, pageToken }) => {
       consultas++; const pais = [...q.matchAll(/'([^']+)' in parents/g)].map((m) => m[1]); assert.ok(pais.length <= 40);
@@ -98,7 +99,9 @@ vm.createContext(google); vm.runInContext(readFileSync(join(projeto, "drive", "D
 const chamar = (d) => JSON.parse(google.doPost({ postData: { contents: JSON.stringify(d) } }).t);
 
 /* ---- instalação e vigia ---- */
-google.instalar(); const segredo = props.get("SEGREDO");
+google.instalar(); assert.throws(() => google.publicar(), /endereço de publicação/);
+chamar({ acao: "indice", segredo: "errado", gancho: GANCHO }); chamar({ acao: "indice", segredo, gancho: "https://outro.test/deploy" }); assert.equal(props.has("DEPLOY_HOOK"), false);
+assert.equal(chamar({ acao: "indice", segredo, gancho: GANCHO }).ok, true); assert.equal(props.get("DEPLOY_HOOK"), GANCHO);
 google.vigiar(); assert.equal(hooks.length, 0, "nada mudou: não publica");
 const cadastros = por("Cadastros do site", "Cadastros", "application/vnd.google-apps.spreadsheet", null, HOJE); google.vigiar(); google.vigiar(); assert.equal(hooks.length, 0, "cadastro novo não publica");
 assert.match(chamar({ acao: "arquivo", segredo, id: cadastros }).erro, /fora da pasta/);
