@@ -98,17 +98,18 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
   async function baixar(passe: string) {
     const p = pedido!;
     dizer(`Preparando ${p.doc!.toLowerCase()} de "${p.titulo}"…`, true);
+    const demora = window.setTimeout(() => dizer("Quase lá! Este arquivo é grande e pode levar meio minuto.", true), 9000);
     try {
       const r = await chamar<{ nome: string; pdf: string }>({ acao: "baixar", passe, lingua: p.linguaDoc, titulo: p.titulo, tipo: p.tipo });
       const bytes = Uint8Array.from(atob(r.pdf), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const a = Object.assign(document.createElement("a"), { href: url, download: r.nome });
       a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000);
-      dizer("Pronto! O PDF está nos seus downloads.");
+      clearTimeout(demora); dizer("Pronto! O PDF está nos seus downloads.");
     } catch (e) {
       // Passe vencido: pede o cadastro de novo
       if ((e as any).codigo === "passe") { guardarPasse(""); dizer(""); abrir(); } else dizer((e as Error).message);
-    }
+    } finally { clearTimeout(demora); }
   }
 
   document.querySelectorAll<HTMLButtonElement>("[data-baixar]").forEach((b) => b.addEventListener("click", () => {

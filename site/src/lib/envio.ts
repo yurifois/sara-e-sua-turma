@@ -5,8 +5,14 @@ export const conectado = API !== "";
 
 export async function chamar<T = Record<string, unknown>>(dados: Record<string, unknown>): Promise<T> {
   // Sem cabeçalho de tipo: o Apps Script não responde à consulta prévia (CORS) que um JSON provocaria
-  const r = await fetch(API, { method: "POST", body: JSON.stringify(dados) });
-  const j = await r.json();
+  const pedir = () => fetch(API, { method: "POST", body: JSON.stringify(dados) }).then((r) => r.json());
+  let j;
+  try {
+    // Só o download se repete sozinho: repetir um cadastro gravaria a pessoa duas vezes
+    j = await pedir().catch((e) => { if (dados.acao !== "baixar") throw e; return pedir(); });
+  } catch {
+    throw new Error("A conexão falhou no meio do caminho. Tente de novo, por favor.");
+  }
   if (!j.ok) throw Object.assign(new Error(j.erro || "Não deu certo. Tente de novo em alguns minutos."), { codigo: j.codigo });
   return j as T;
 }
