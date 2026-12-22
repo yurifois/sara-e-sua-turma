@@ -23,6 +23,6 @@ export function classificar(titulo, arquivo) {
   if (/(caderno|cuaderno)( (do|del|de))?( la| el)? (professor|profesor|docente)/.test(n)) return "professor";
   if (/(caderno|cuaderno).*(atividade|actividad|estudante|estudiante|aluno|alumno)/.test(n)) return "atividades";
   if (/^\d* ?(professor|profesor|docente)\b/.test(n)) return "professor";
-  if (/^\d* ?(estudante|estudiante|aluno|alumno)\b/.test(n)) return "atividades";
+  if (/^\d* ?(estudante|estudiante|aluno|alumno|atividades?|actividad(es)?)\b/.test(n)) return "atividades";
   return null;
 }

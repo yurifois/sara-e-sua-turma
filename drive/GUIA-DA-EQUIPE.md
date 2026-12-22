@@ -2,7 +2,7 @@
 
 ## Em resumo
 
-- Coloque o arquivo na pasta certa. O site se atualiza sozinho em cerca de 20 a 30 minutos.
+- Coloque o arquivo na pasta certa. O site se atualiza sozinho cerca de 20 a 30 minutos depois do último envio.
 - O **nome do arquivo** é o nome que aparece no site. Escreva com acentos e maiúsculas, como quer ler.
 - Os arquivos do Drive continuam privados. O site mostra só o que está nas pastas deste guia.
 - Vídeos não passam pelo Drive: basta publicar no canal do YouTube.
@@ -80,7 +80,7 @@ O formulário "Leve a Sara para a sua escola" grava o pedido na aba Escolas da m
 ## O que acontece por trás
 
 1. A cada 10 minutos, um programa do Google olha as pastas.
-2. Se algo mudou, ele espera a próxima olhada, para ter certeza de que ninguém está no meio de um envio.
+2. Se algo mudou, ele espera a próxima olhada, para ter certeza de que ninguém está no meio de um envio. Enquanto alguém continuar enviando arquivos, ele espera.
 3. Com tudo parado, ele manda o site se montar de novo com o que está no Drive.
 4. Todo dia, por volta das 5h, o site também se monta de novo, para pegar playlists novas do YouTube.
 
