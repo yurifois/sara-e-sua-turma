@@ -1,0 +1,65 @@
+---
+// Para imprimir: material gratuito das crianças. Os arquivos vêm da pasta "Materiais infantis para imprimir".
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import SaraOlhos from "../components/SaraOlhos.astro";
+import { imagem } from "../lib/conteudo";
+import imprimir from "../data/imprimir.json";
+
+const breve = ["Caderno de desenhos", "Caderno de colagens"];
+---
+<Base titulo="Para imprimir | Sara e Sua Turma" descricao="Recorte, vista e brinque com a Sara, a família e a turma: material gratuito para imprimir.">
+  <section class="imp">
+    <div class="wrap imp__cab">
+      <SaraOlhos class="imp__sara" largura={300} />
+      <div>
+        <h1>Para imprimir</h1>
+        <p>Peça ajuda a um adulto para imprimir e recortar. Depois é só vestir a turma e brincar!</p>
+      </div>
+    </div>
+    <ul class="wrap imp__lista">
+      {imprimir.map((m) => {
+        const capa = m.capa ? imagem("imprimir", m.capa) : undefined;
+        return (
+          <li class="folha" data-reveal data-olhar>
+            <a href={`/arquivos/imprimir/${m.arquivo}`} download>
+              {capa ? <Image src={capa} alt="" width={360} densities={[1, 1.5]} /> : <span class="folha__sem">{m.titulo}</span>}
+              <span class="folha__tipo">{m.tipo}</span>
+              <h2>{m.titulo}</h2>
+              <span class="folha__acao">Baixar para imprimir</span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <ul class="wrap imp__breve">
+      {breve.map((b) => <li><b>{b}</b><span>Em breve</span></li>)}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .imp { background: var(--azul); padding: clamp(24px, 4vw, 50px) 0 70px; border-bottom: var(--borda); }
+  .imp__cab { display: flex; align-items: flex-end; gap: 26px; }
+  .imp__cab > div:last-child { padding-bottom: 40px; }
+  .imp :global(.imp__sara) { width: clamp(130px, 18vw, 240px); flex-shrink: 0; margin-bottom: -6px; }
+  .imp h1 { font-size: clamp(40px, 6vw, 88px); color: #fff; text-shadow: 0 5px 0 var(--noite); margin-bottom: 12px; }
+  .imp__cab p { font-weight: 700; font-size: 20px; max-width: 38ch; }
+  .imp__lista { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+  .folha a { display: grid; gap: 10px; height: 100%; padding: 18px; background: #fff; border: var(--borda); border-radius: 28px; box-shadow: 0 9px 0 var(--noite); text-decoration: none; transition: transform .3s var(--mola); }
+  .folha a:hover { transform: translateY(-6px) rotate(-1deg); }
+  .folha img, .folha__sem { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border: 3px solid var(--noite); border-radius: 14px; }
+  .folha__sem { display: grid; place-items: center; text-align: center; padding: 20px; background: var(--amarelo); font: 800 30px/1.1 var(--display); }
+  .folha__tipo { font: 800 15px var(--display); color: var(--roxo); }
+  .folha h2 { font-size: 28px; }
+  .folha__acao { justify-self: start; margin-top: 4px; background: var(--amarelo); border: 3px solid var(--noite); border-radius: 99px; padding: 8px 18px; font: 800 17px var(--display); }
+  .imp__breve { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+  .imp__breve li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 24px; border: 4px dashed var(--noite); border-radius: 24px; }
+  .imp__breve b { font: 800 24px/1.1 var(--display); }
+  .imp__breve span { font-weight: 700; white-space: nowrap; }
+  @media (max-width: 860px) { .imp__lista { grid-template-columns: 1fr 1fr; gap: 16px; } }
+  @media (max-width: 560px) {
+    .imp__cab { gap: 12px; } .imp__cab > div:last-child { padding-bottom: 18px; } .imp__cab p { font-size: 17px; }
+    .imp__lista, .imp__breve { grid-template-columns: 1fr; }
+  }
+</style>

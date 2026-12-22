@@ -4,13 +4,14 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import { personagens, imagem } from "../lib/conteudo";
+import "@fontsource/chewy/latin-400.css";
 import logo from "../assets/drive/marca/logo-lettering.png";
 
-const sara = imagem("personagens", "sara.png")!;
+const sara = imagem("personagens", "sara.webp")!;
 
 // A turma fica no chão, pequena e espalhada dos dois lados da Sara
 const esquerda = ["paulinho", "lia", "joao", "vovo-cida"];
-const direita = ["belinha", "adilson", "zila", "floquinho"];
+const direita = ["jojo", "rafaela", "zila", "floquinho"];
 const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
 ---
 <Base portal titulo="Sara e Sua Turma | Coleção infantil de Gisele Gama" descricao="Livros, desenhos e atividades da Sara e Sua Turma para crianças, famílias e professores.">
@@ -29,8 +30,7 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
     <div class="portal__grade">
       <div class="portal__fala">
         <Image src={logo} alt="Sara e Sua Turma" width={300} densities={[1, 2]} class="portal__logo" loading="eager" />
-        <h1>Oi! Eu sou a Sara.</h1>
-        <p>Tenho oito anos, adoro fazer perguntas e sempre encontro um jeito criativo de resolver os problemas. Vem conhecer meus livros, meus desenhos e a minha turma!</p>
+        <h1>Oi, eu sou <span>a Sara!</span></h1>
       </div>
 
       <div class="portal__sara">
@@ -39,14 +39,14 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
 
       <div class="portal__escolha">
         <p class="balao portal__balao">Para onde a gente vai hoje?</p>
-        <a class="porta porta--aluno" href="/alunos">
-          <span class="porta__nome">Sou aluno</span>
-          <span class="porta__texto">Livros, TV da Sara e a turma toda</span>
+        <a class="porta porta--aluno" href="/criancas">
+          <span class="porta__nome">Sou Criança</span>
+          <span class="porta__texto">Livros, TV, jogos e atividades</span>
           <span class="porta__seta" aria-hidden="true"></span>
         </a>
         <a class="porta porta--professor" href="/professores">
-          <span class="porta__nome">Sou professor</span>
-          <span class="porta__texto">Material de aula e documentos da coleção</span>
+          <span class="porta__nome">Sou Professor</span>
+          <span class="porta__texto">Material de aula e projetos</span>
           <span class="porta__seta" aria-hidden="true"></span>
         </a>
       </div>
@@ -72,10 +72,10 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
   }
 
   /* Esquerda: quem é a Sara */
-  .portal__fala { display: grid; gap: clamp(10px, 2svh, 18px); align-self: center; padding-bottom: 18svh; }
+  .portal__fala { display: grid; gap: clamp(20px, 7svh, 70px); justify-items: center; text-align: center; align-self: center; padding-bottom: 12svh; }
   .portal__logo { width: clamp(170px, 17vw, 270px); filter: drop-shadow(0 6px 0 rgba(27,18,80,.35)); }
-  .portal__fala h1 { font-size: clamp(38px, 4.2vw, 68px); color: #fff; text-shadow: 0 5px 0 var(--noite); }
-  .portal__fala p { font: 700 clamp(17px, 1.35vw, 21px)/1.4 var(--texto); color: var(--noite); max-width: 30ch; background: rgba(255,255,255,.85); border: 3px solid var(--noite); border-radius: 22px; padding: 14px 18px; }
+  .portal__fala h1 { font: 400 clamp(48px, 6vw, 104px)/.95 "Chewy", var(--display); letter-spacing: .01em; color: var(--amarelo); -webkit-text-stroke: 10px var(--noite); paint-order: stroke fill; transform: rotate(-3deg); filter: drop-shadow(0 7px 0 rgba(27,18,80,.35)); }
+  .portal__fala h1 span { display: block; }
 
   /* Centro: a Sara, grande */
   .portal__sara { align-self: end; justify-self: center; }
@@ -110,25 +110,33 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
   .amigo { height: clamp(90px, 17svh, 170px); width: auto; filter: drop-shadow(0 6px 0 rgba(27,18,80,.25)); animation: pula 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); transform-origin: 50% 100%; }
   @keyframes pula { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-14px) rotate(-3deg); } 90% { transform: translateY(0) rotate(2deg); } }
 
+  /* Telas comuns: o amigo mais perto do meio ficaria atrás da Sara */
+  @media (max-width: 1800px) {
+    .portal__lado { width: 30%; }
+    .portal__lado:not(.portal__lado--dir) .amigo:nth-child(4), .portal__lado--dir .amigo:nth-child(1) { display: none; }
+  }
   @media (max-width: 1100px) {
     .portal__grade { grid-template-columns: 1fr minmax(0, auto) 1fr; }
     .portal__sara img { height: 74svh; }
-    .portal__fala p { display: none; }
   }
   @media (max-width: 820px) {
     .portal { align-items: start; padding-top: 14px; }
     .portal__grade { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 0; gap: 10px; }
     .portal__fala { padding: 0; justify-items: center; }
     .portal__logo { width: 130px; }
-    .portal__fala h1 { font-size: 34px; }
+    .portal__fala h1 { white-space: nowrap; font-size: min(46px, 11.6vw); -webkit-text-stroke-width: 7px; }
+    .portal__fala h1 span { display: inline; }
     .portal__sara { align-self: center; }
-    .portal__sara img { height: min(33svh, 300px); }
+    .portal__sara img { height: min(29svh, 300px); }
     .portal__escolha { width: 100%; padding-bottom: 18px; text-align: left; gap: 12px; }
-    .portal__balao { justify-self: center; font-size: 18px; }
+    .portal__balao { justify-self: center; font-size: 17px; padding: 10px 18px; max-width: none; }
+    .porta { padding: 13px 76px 13px 20px; }
+    .porta__texto { font-size: 15px; }
     .portal__balao::after { top: auto; left: 50%; bottom: -15px; transform: translateX(-50%) rotate(45deg); }
     .portal__chao { top: 112px; bottom: auto; height: min(33svh, 300px); align-items: flex-end; }
     .portal__lado { width: auto; flex-direction: column; gap: 0; }
     .portal__lado .amigo:nth-child(n+2) { display: none; }
+    .portal__lado--dir .amigo:nth-child(2) { display: block; }
     .amigo { height: 92px; }
   }
   /* Tablet em pé: sobra altura, a Sara cresce */
@@ -136,7 +144,7 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
     .portal__sara img { height: min(44svh, 470px); }
     .portal__chao { height: min(44svh, 470px); top: 150px; }
     .portal__logo { width: 170px; }
-    .portal__fala h1 { font-size: 44px; }
+    .portal__fala h1 { font-size: 68px; }
     .amigo { height: 130px; }
   }
 </style>

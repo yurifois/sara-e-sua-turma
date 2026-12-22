@@ -1,0 +1,152 @@
+---
+// Sou Criança: a porta de tudo o que é das crianças. A Sara é a guia e acompanha o mouse com os olhos.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import SaraOlhos from "../components/SaraOlhos.astro";
+import { personagens, livros, imagem } from "../lib/conteudo";
+import { videosDoCanal } from "../lib/canal";
+
+const amigos = ["paulinho", "lia", "joao"].map((id) => personagens.find((p) => p.id === id)).filter((p) => p?.imagem);
+const floquinho = imagem("personagens", "floquinho.webp");
+const album = imagem("personagens", "rafaela.webp");
+const capas = livros.filter((l) => l.capa).slice(0, 3);
+const folha = imagem("imprimir", "recorte-a-familia-da-sara.webp");
+const [ultimo] = await videosDoCanal();
+---
+<Base titulo="Sou Criança | Sara e Sua Turma" descricao="Livros, desenhos, jogos, atividades para imprimir e a turma da Sara.">
+  <section class="alunos">
+    <div class="wrap alunos__cab">
+      <SaraOlhos class="alunos__sara" largura={360} />
+      <div class="alunos__fala">
+        <p class="balao alunos__balao">Que bom que você veio! Escolha uma aventura.</p>
+        <h1>Sou Criança</h1>
+      </div>
+    </div>
+
+    <ul class="wrap portas">
+      <li class="porta porta--tv" data-reveal data-olhar>
+        <a href="/tv">
+          <span class="porta__arte porta__arte--tv">
+            {ultimo && <img src={`https://i.ytimg.com/vi/${ultimo.id}/hqdefault.jpg`} alt="" loading="lazy" />}
+            <span class="porta__play" aria-hidden="true"></span>
+          </span>
+          <span class="porta__nome">TV da Sara</span>
+          <span class="porta__texto">Desenhos e clipes da turma, sem parar</span>
+        </a>
+      </li>
+      <li class="porta porta--livros" data-reveal data-olhar style="--i:1">
+        <a href="/livros">
+          <span class="porta__arte porta__arte--livros">
+            {capas.map((l) => <Image src={l.capa!} alt="" width={180} />)}
+          </span>
+          <span class="porta__nome">Livros</span>
+          <span class="porta__texto">Todas as histórias da coleção</span>
+        </a>
+      </li>
+      <li class="porta porta--turma" data-reveal data-olhar style="--i:1">
+        <a href="/turma">
+          <span class="porta__arte porta__arte--turma">
+            {amigos.map((p) => <Image src={p!.imagem!} alt="" width={160} />)}
+          </span>
+          <span class="porta__nome">A Turma</span>
+          <span class="porta__texto">Os amigos e a família da Sara</span>
+        </a>
+      </li>
+      <li class="porta porta--jogos" data-reveal data-olhar style="--i:2">
+        <a href="/jogos">
+          <span class="porta__arte porta__arte--jogos">
+            {floquinho && <Image src={floquinho} alt="" width={200} />}
+            <span class="porta__interroga" aria-hidden="true">?</span>
+          </span>
+          <span class="porta__nome">Jogos e perguntas</span>
+          <span class="porta__texto">Memória, Quem sou eu? e a pergunta da Sara</span>
+        </a>
+      </li>
+      <li class="porta porta--album" data-reveal data-olhar style="--i:3">
+        <a href="/album">
+          <span class="porta__arte porta__arte--album">
+            {album && <Image src={album} alt="" width={180} />}
+          </span>
+          <span class="porta__nome">Meu álbum</span>
+          <span class="porta__texto">Ganhe figurinhas e complete a turma</span>
+        </a>
+      </li>
+      <li class="porta porta--imprimir" data-reveal data-olhar style="--i:2">
+        <a href="/imprimir">
+          <span class="porta__arte porta__arte--imprimir">
+            {folha && <Image src={folha} alt="" width={200} />}
+          </span>
+          <span class="porta__nome">Para imprimir</span>
+          <span class="porta__texto">Recortar, vestir e brincar</span>
+        </a>
+      </li>
+      <li class="porta porta--apps" data-reveal style="--i:3">
+        <div>
+          <span class="porta__arte porta__arte--apps" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="porta__nome">Aplicativos</span>
+          <span class="porta__texto">Em breve!</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .alunos { background: var(--amarelo); padding: clamp(24px, 4vw, 50px) 0 clamp(50px, 6vw, 80px); border-bottom: var(--borda); }
+  .alunos__cab { display: flex; align-items: flex-end; gap: clamp(10px, 2vw, 30px); margin-bottom: -6px; }
+  .alunos :global(.alunos__sara) { width: clamp(190px, 22vw, 300px); flex-shrink: 0; position: relative; z-index: 1; }
+  .alunos__fala { display: grid; gap: 18px; justify-items: start; padding-bottom: 40px; }
+  .alunos__balao { transform: rotate(-3deg); }
+  .alunos__balao::after { bottom: auto; top: 50%; left: -16px; transform: translateY(-50%) rotate(135deg); }
+  .alunos h1 { font-size: clamp(44px, 6vw, 90px); color: var(--roxo); text-shadow: 0 5px 0 var(--noite); }
+
+  .portas { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 26px); }
+  .porta > a, .porta > div {
+    display: grid; align-content: start; gap: 8px; height: 100%; padding: 16px 16px 22px; text-decoration: none; color: var(--noite);
+    border: var(--borda); border-radius: 30px; box-shadow: 0 9px 0 var(--noite); transition: transform .3s var(--mola), box-shadow .3s var(--mola);
+  }
+  .porta > a:hover { transform: translateY(-6px) rotate(-1.5deg); box-shadow: 0 14px 0 var(--noite); }
+  .porta > a:active { transform: translateY(6px); box-shadow: 0 3px 0 var(--noite); }
+  .porta--tv > a { background: var(--rosa); color: #fff; }
+  .porta--turma > a { background: var(--azul); }
+  .porta--jogos > a { background: var(--verde); }
+  .porta--album > a { background: #b08cff; }
+  .porta--tv { grid-column: span 2; }
+  .porta--tv .porta__arte { aspect-ratio: auto; min-height: 0; flex: 1; }
+  .porta--tv > a { display: flex; flex-direction: column; }
+  .porta--livros > a { background: var(--laranja); }
+  .porta--imprimir > a { background: #fff; }
+  .porta--apps > div { background: var(--roxo); color: #fff; box-shadow: none; border-style: dashed; }
+  .porta .porta__arte--livros { align-items: center; }
+  .porta__arte--livros img { width: 48%; height: auto; border: 3px solid var(--noite); border-radius: 10px; margin: 0 -9%; transform: rotate(-9deg); }
+  .porta__arte--livros img:nth-child(2) { z-index: 1; transform: none; }
+  .porta__arte--livros img:nth-child(3) { transform: rotate(9deg); }
+  .porta .porta__arte--imprimir { background: var(--amarelo); align-items: flex-start; }
+  .porta__arte--imprimir img { width: 62%; height: auto; margin-top: 8%; border: 3px solid var(--noite); border-radius: 8px; transform: rotate(4deg); }
+  .porta .porta__arte--apps { display: grid; grid-template-columns: repeat(2, 24%); place-content: center; gap: 12px; }
+  .porta .porta__arte--apps i { aspect-ratio: 1; border: 3px solid var(--noite); border-radius: 26%; background: var(--amarelo); }
+  .porta .porta__arte--apps i:nth-child(2) { background: var(--rosa); } .porta .porta__arte--apps i:nth-child(3) { background: var(--azul); } .porta .porta__arte--apps i:nth-child(4) { background: var(--verde); }
+  .porta__interroga { position: absolute; right: 14%; top: 8%; font: 800 56px var(--display); color: #fff; text-shadow: 0 4px 0 var(--noite); }
+  .porta__arte--album img { height: 80%; width: auto; transform: rotate(-6deg); background: var(--amarelo); border: 3px solid var(--noite); border-radius: 14px; padding: 8px; }
+  .porta__arte { position: relative; display: flex; justify-content: center; align-items: flex-end; aspect-ratio: 4 / 3; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,.35); border: 3px solid var(--noite); margin-bottom: 6px; }
+  .porta__arte--tv { background: var(--noite); align-items: center; }
+  .porta__arte--tv img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .porta__play { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: var(--amarelo); border: 3px solid var(--noite); }
+  .porta__play::after { content: ""; position: absolute; inset: 0; margin: auto; transform: translateX(3px); width: 0; height: 0; border-style: solid; border-width: 12px 0 12px 20px; border-color: transparent transparent transparent var(--noite); }
+  .porta__arte--turma img { height: 86%; width: auto; margin: 0 -4px; transition: transform .4s var(--mola); }
+  .porta > a:hover .porta__arte--turma img { transform: translateY(-8px); }
+  .porta__arte--jogos img { height: 80%; width: auto; }
+  .porta__nome { font: 800 clamp(24px, 2.2vw, 34px)/1 var(--display); }
+  .porta__texto { font-weight: 700; font-size: 17px; }
+
+  @media (max-width: 1000px) { .portas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 640px) {
+    .alunos :global(.alunos__sara) { width: 150px; }
+    .alunos__fala { padding-bottom: 20px; gap: 10px; }
+    .alunos h1 { font-size: 36px; }
+    .alunos__balao { font-size: 17px; }
+    .portas { grid-template-columns: 1fr; }
+    .porta--tv { grid-column: auto; }
+    .porta--tv .porta__arte { aspect-ratio: 16 / 9; flex: none; }
+  }
+</style>

@@ -17,7 +17,7 @@ const nosLivros = livros.filter((l) => l.personagens.some((x) => x.base === p.ba
 const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
 const cor = cores[i % cores.length];
 ---
-<Base titulo={`${p.nome} | Sara e Sua Turma`} descricao={historia.slice(0, 155)}>
+<Base titulo={`${p.nome} | Sara e Sua Turma`} descricao={historia.slice(0, 155) || `${p.nome}, da coleção Sara e Sua Turma.`}>
   <section class={`perso perso--${cor}`}>
     <div class="wrap perso__grade">
       <div class="perso__foto">
@@ -26,8 +26,8 @@ const cor = cores[i % cores.length];
       <div class="perso__texto">
         <nav class="trilha" aria-label="Você está em"><a href="/turma">A Turma</a><span aria-hidden="true">/</span><span>{p.nome}</span></nav>
         <h1>{p.nome}</h1>
-        <p class="perso__historia">{historia}</p>
-        <p class="perso__credito">© Gisele Gama</p>
+        {historia ? <p class="perso__historia">{historia}</p> : <p class="perso__historia">A história deste personagem está chegando. Volte logo!</p>}
+        {historia && <p class="perso__credito">© Gisele Gama</p>}
       </div>
     </div>
   </section>

@@ -6,11 +6,11 @@ import logo from "../assets/drive/marca/logo-lettering.png";
 import { REDES, CONTATO } from "../lib/conteudo";
 import Premio from "../components/Premio.astro";
 
-// portal: a página inicial é só a porta de entrada (Sara + Sou aluno / Sou professor), sem menu nem rodapé
+// portal: a página inicial é só a porta de entrada (Sara + Sou Criança / Sou Professor), sem menu nem rodapé
 interface Props { titulo: string; descricao: string; fundo?: string; portal?: boolean }
 const { titulo, descricao, fundo = "creme", portal = false } = Astro.props;
 const atual = Astro.url.pathname;
-// Topo enxuto: só as páginas. "Sou aluno" e "Sou professor" ficam nas portas da página inicial.
+// Topo enxuto: só as páginas. "Sou Criança" e "Sou Professor" ficam nas portas da página inicial.
 const menu = [
   { nome: "Livros", href: "/livros", cor: "laranja" },
   { nome: "TV da Sara", href: "/tv", cor: "rosa" },
@@ -18,7 +18,7 @@ const menu = [
   { nome: "Professores", href: "/professores", cor: "verde" },
   { nome: "A Autora", href: "/autora", cor: "amarelo" },
 ];
-const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
+const rodapeMenu = [{ nome: "Sou Criança", href: "/criancas" }, { nome: "Para imprimir", href: "/imprimir" }, ...menu];
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -63,7 +63,7 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
         </div>
         <div>
           <p class="rotulo">Siga a turma</p>
-          <ul>{REDES.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.nome}</a></li>)}</ul>
+          <ul>{REDES.map((r) => <li>{r.url ? <a href={r.url} target="_blank" rel="noopener">{r.nome}</a> : <span class="rodape__breve">{r.nome} (em breve)</span>}</li>)}</ul>
         </div>
         <div>
           <p class="rotulo">Navegue</p>
@@ -71,7 +71,7 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
         </div>
       </div>
       <div class="wrap rodape__base">
-        <span>© {new Date().getFullYear()} Gisele Gama. Todos os direitos reservados.</span>
+        <span>© {new Date().getFullYear()} Gisele Gama. Todos os direitos reservados. <a href="/privacidade">Privacidade</a></span>
         <span>Projetos realizados pelo IBAD, Instituto Brasileiro de Alto Desempenho</span>
       </div>
     </footer>}
@@ -155,6 +155,30 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
     border-top: 0; border-left: 0; bottom: -15px; left: 34px; transform: rotate(45deg); border-radius: 0 0 6px 0;
   }
 
+  /* Formulários (cadastro do professor, pedido da escola) */
+  .form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .form > * { grid-column: 1 / -1; }
+  .form .form__meio { grid-column: span 2; }
+  .form .form__quarto { grid-column: span 1; }
+  .form label { font: 800 16px/1.25 var(--display); }
+  .form input:not([type="checkbox"]), .form select, .form textarea {
+    display: block; width: 100%; margin-top: 6px; padding: 12px 16px; min-height: 52px; background: #fff; color: var(--noite);
+    border: 3px solid var(--noite); border-radius: 16px; font: 500 17px/1.3 var(--texto);
+  }
+  .form textarea { resize: vertical; }
+  .form .form__aceite { display: flex; align-items: flex-start; gap: 12px; font: 500 16px/1.4 var(--texto); }
+  .form__aceite input { flex-shrink: 0; width: 24px; height: 24px; margin: 0; accent-color: var(--roxo); }
+  .form .form__mel { position: absolute; left: -9999px; }
+  .form .botao { grid-column: 1 / -1; justify-self: start; }
+  .form .botao:disabled { opacity: .6; }
+  .form__aviso { font-weight: 700; }
+  .form__aviso:empty { display: none; }
+  @media (max-width: 640px) {
+    .form .form__meio { grid-column: 1 / -1; }
+    .form .form__quarto { grid-column: span 2; }
+    .form .botao { justify-self: stretch; }
+  }
+
   /* Botões: grossos, com "pulo" de brinquedo */
   .botao {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -233,6 +257,7 @@ const rodapeMenu = [{ nome: "Área do aluno", href: "/alunos" }, ...menu];
   .rodape__frase { font: 800 clamp(26px, 3vw, 40px)/1.05 var(--display); max-width: 18ch; }
   .rodape__email { display: inline-block; padding: 8px 0; font: 800 20px var(--display); color: var(--azul); overflow-wrap: anywhere; }
   .rodape ul { display: grid; gap: 8px; font-size: 18px; }
+  .rodape__breve { opacity: .6; }
   .rodape ul a { text-decoration: none; }
   .rodape ul a:hover { color: var(--amarelo); }
   .rodape__base { display: flex; justify-content: space-between; gap: 16px; padding-top: 50px; padding-bottom: 30px; font-size: 14px; opacity: .75; }

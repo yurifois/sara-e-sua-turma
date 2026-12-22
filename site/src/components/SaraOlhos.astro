@@ -5,10 +5,11 @@
 import { Image } from "astro:assets";
 import sara from "../assets/drive/marca/sara-olhando.png";
 
-interface Props { class?: string; largura?: number }
-const { class: classe, largura = 480 } = Astro.props;
+// parada: não segue o mouse, o olhar fica onde a página mandar (--px e --py)
+interface Props { class?: string; largura?: number; parada?: boolean }
+const { class: classe, largura = 480, parada = false } = Astro.props;
 ---
-<div class:list={["sara-olhos", classe]} data-sara-olhos>
+<div class:list={["sara-olhos", classe]} data-sara-olhos={parada ? undefined : ""}>
   <Image src={sara} alt="Sara, pensativa, olhando para cima" width={largura} densities={[1, 1.5]} loading="eager" />
   <span class="olho olho--e" aria-hidden="true"><span class="pupila"></span></span>
   <span class="olho olho--d" aria-hidden="true"><span class="pupila"></span></span>

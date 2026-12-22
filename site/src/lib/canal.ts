@@ -4,6 +4,7 @@
 // Se o YouTube não responder, usa só a planilha: a montagem não falha.
 // A TV toca a lista inteira do canal direto no player do YouTube, inclusive os mais antigos.
 import { CANAL_ID, CANAL_PLAYLIST, videos as daPlanilha } from "./conteudo";
+import reserva from "../data/playlists.json";
 
 export interface VideoCanal { id: string; titulo: string; data?: string }
 
@@ -65,4 +66,46 @@ export function videosDoCanal(): Promise<VideoCanal[]> {
     return [...feed, ...pagina, ...planilha].filter((v) => !vistos.has(v.id) && vistos.add(v.id));
   });
   return cache;
+}
+
+export interface Playlist { id: string; titulo: string; capa: string; qtd: number }
+let cachePl: Promise<Playlist[]> | undefined;
+
+async function lerPlaylists(): Promise<Playlist[]> {
+  try {
+    const r = await fetch(`https://www.youtube.com/channel/${CANAL_ID}/playlists?view=1`, {
+      headers: { "Accept-Language": "pt-BR", "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000),
+    });
+    const json = r.ok ? (await r.text()).match(/var ytInitialData = (\{.*?\});<\/script>/)?.[1] : undefined;
+    if (!json) return reserva;
+    const achadas = new Map<string, Playlist>();
+    const andar = (o: any): void => {
+      if (Array.isArray(o)) { o.forEach(andar); return; }
+      if (!o || typeof o !== "object") return;
+      const l = o.lockupViewModel;
+      if (l?.contentId?.startsWith("PL")) {
+        const titulo = limpar(l.metadata?.lockupMetadataViewModel?.title?.content ?? "");
+        const texto = JSON.stringify(l.contentImage ?? {});
+        const capa = texto.match(/ytimg\.com\/vi\/([\w-]{11})/)?.[1] ?? "";
+        const qtd = Number(texto.match(/"(\d+) v[íi]deos?"/)?.[1] ?? 0);
+        // Duas listas com o mesmo nome: fica a maior
+        const igual = achadas.get(titulo.toLowerCase());
+        if (titulo && capa && (!igual || igual.qtd < qtd)) achadas.set(titulo.toLowerCase(), { id: l.contentId, titulo, capa, qtd });
+      }
+      Object.values(o).forEach(andar);
+    };
+    andar(JSON.parse(json));
+    return achadas.size ? [...achadas.values()] : reserva;
+  } catch {
+    return reserva;
+  }
+}
+
+/** Playlists do canal. As de professor (pelo nome) ficam fora da TV das crianças. */
+export async function playlistsDoCanal(para: "crianca" | "professor"): Promise<Playlist[]> {
+  cachePl ??= lerPlaylists();
+  const deProfessor = (p: Playlist) => /professor|escola|pais\b/i.test(p.titulo);
+  // Desenhos e músicas abrem a lista; o resto fica na ordem do canal
+  const peso = (p: Playlist) => (/desenho|cante/i.test(p.titulo) ? 0 : 1);
+  return (await cachePl).filter((p) => deProfessor(p) === (para === "professor")).sort((a, b) => peso(a) - peso(b));
 }

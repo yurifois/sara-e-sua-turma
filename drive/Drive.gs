@@ -1,0 +1,251 @@
+/**
+ * O Drive como painel do site Sara e Sua Turma (Google Apps Script).
+ *
+ * 1. vigiar(): de 10 em 10 minutos olha a pasta compartilhada. Mudou alguma coisa e parou de mudar:
+ *    manda o site se montar de novo (deploy hook da Vercel).
+ * 2. doPost(): atende o site.
+ *      indice, arquivo   só para a montagem do site, com o SEGREDO
+ *      cadastro, baixar  professor se cadastra, recebe um passe e baixa os PDFs
+ *      escola            pedido de orçamento: vai para a planilha e para o e-mail da equipe
+ *
+ * O Drive continua privado: nenhum arquivo vira link público.
+ * Instalação em INSTALAR.md. As chaves ficam nas Propriedades do script, nunca neste arquivo.
+ */
+const P = PropertiesService.getScriptProperties();
+const PASTA = 'application/vnd.google-apps.folder';
+const DOCUMENTO = 'application/vnd.google-apps.document';
+const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const DIAS_DO_PASSE = 180;
+const LINGUAS = new Map([['pt', 'português'], ['es', 'espanhol'], ['en', 'inglês'], ['fr', 'francês'], ['de', 'alemão']]);
+
+/* ---------------------------------------------------------------- Instalação */
+
+/** Rodar uma vez. Antes, preencher RAIZ_ID, DEPLOY_HOOK e EMAIL_CONTATO nas Propriedades do script. */
+function instalar() {
+  ['RAIZ_ID', 'DEPLOY_HOOK', 'EMAIL_CONTATO'].forEach((k) => { if (!P.getProperty(k)) throw new Error('Falta a propriedade ' + k); });
+  ['SEGREDO', 'CHAVE_PASSE'].forEach((k) => { if (!P.getProperty(k)) P.setProperty(k, Utilities.getUuid() + Utilities.getUuid()); });
+  if (!P.getProperty('PLANILHA_ID')) {
+    const s = SpreadsheetApp.create('Site Sara e Sua Turma: cadastros e pedidos');
+    s.getSheets()[0].setName('Professores').appendRow(['Data', 'Nome', 'E-mail', 'Escola', 'Cidade', 'Aceitou o uso dos dados', 'Quer novidades']);
+    s.insertSheet('Escolas').appendRow(['Data', 'Nome', 'Escola', 'E-mail', 'Telefone', 'Cidade', 'Estado', 'Alunos', 'Projeto', 'Mensagem', 'Aceitou o uso dos dados']);
+    P.setProperty('PLANILHA_ID', s.getId());
+  }
+  P.setProperty('PUBLICADO', assinatura_(listar_()));
+  ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('vigiar').timeBased().everyMinutes(10).create();
+  ScriptApp.newTrigger('publicar').timeBased().atHour(5).everyDays(1).create(); // vídeos novos do YouTube
+}
+
+/* ------------------------------------------------------------ Vigia da pasta */
+
+function vigiar() {
+  const agora = assinatura_(listar_());
+  if (agora === P.getProperty('PUBLICADO')) { P.deleteProperty('VISTO'); return; }
+  // Só publica quando duas olhadas seguidas são iguais: ninguém está mais no meio de um envio
+  if (agora !== P.getProperty('VISTO')) { P.setProperty('VISTO', agora); return; }
+  publicar();
+  P.setProperty('PUBLICADO', agora);
+  P.deleteProperty('VISTO');
+}
+
+function publicar() {
+  const r = UrlFetchApp.fetch(P.getProperty('DEPLOY_HOOK'), { method: 'post', muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw new Error('A Vercel não aceitou o pedido de publicação: ' + r.getResponseCode());
+}
+
+/** Todos os arquivos da pasta, com o caminho. Pergunta por até 40 pastas de uma vez (são mais de 100). */
+function listar_(so) {
+  const arquivos = [];
+  let nivel = [{ id: P.getProperty('RAIZ_ID'), cam: '' }];
+  for (let fundo = 0; nivel.length && fundo < 6; fundo++) {
+    const proximo = [];
+    for (let i = 0; i < nivel.length; i += 40) {
+      const lote = nivel.slice(i, i + 40);
+      const camDe = {};
+      lote.forEach((p) => { camDe[p.id] = p.cam; });
+      let pagina;
+      do {
+        const r = Drive.Files.list({
+          q: '(' + lote.map((p) => "'" + p.id + "' in parents").join(' or ') + ') and trashed = false',
+          fields: 'nextPageToken, files(id,name,mimeType,modifiedTime,md5Checksum,size,parents)',
+          pageSize: 1000, pageToken: pagina, supportsAllDrives: true, includeItemsFromAllDrives: true,
+        });
+        (r.files || []).forEach((f) => {
+          const pai = (f.parents || []).filter((id) => id in camDe)[0];
+          if (!pai) return;
+          const nome = f.name.normalize('NFC');
+          if (f.mimeType === PASTA) {
+            const cam = camDe[pai] ? camDe[pai] + '/' + nome : nome;
+            if (!so || cam.split('/')[0] === so) proximo.push({ id: f.id, cam: cam });
+          } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: f.modifiedTime, md5: f.md5Checksum || '', tam: Number(f.size || 0) });
+        });
+        pagina = r.nextPageToken;
+      } while (pagina);
+    }
+    nivel = proximo;
+  }
+  return arquivos;
+}
+
+function assinatura_(arquivos) {
+  const t = arquivos.map((a) => [a.cam, a.n, a.md5 || a.mod].join('|')).sort().join('\n');
+  return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8));
+}
+
+/* ------------------------------------------------------------- Pedidos do site */
+
+function doPost(e) {
+  let r;
+  try {
+    const d = JSON.parse(e.postData.contents);
+    const acao = new Map([['indice', indice_], ['arquivo', arquivo_], ['cadastro', cadastro_], ['baixar', baixar_], ['escola', escola_]]).get(d.acao);
+    if (!acao) throw aviso_('Pedido desconhecido.');
+    r = Object.assign({ ok: true }, acao(d));
+  } catch (erro) {
+    // Só mensagens escritas por nós vão para a tela; o resto fica no registro
+    if (!erro.aviso) console.error(erro);
+    r = { ok: false, erro: erro.aviso ? erro.message : 'Não deu certo agora. Tente de novo em alguns minutos.', codigo: erro.codigo || '' };
+  }
+  return ContentService.createTextOutput(JSON.stringify(r)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function aviso_(texto, codigo) { const e = new Error(texto); e.aviso = true; e.codigo = codigo; return e; }
+
+function soMontagem_(d) {
+  const s = P.getProperty('SEGREDO');
+  if (!s || !iguais_(String(d.segredo || ''), s)) throw aviso_('Acesso negado.');
+}
+
+function indice_(d) { soMontagem_(d); return { arquivos: listar_() }; }
+
+function arquivo_(d) {
+  soMontagem_(d);
+  const f = Drive.Files.get(String(d.id), { fields: 'id,mimeType,parents', supportsAllDrives: true });
+  if (!naPasta_(f)) throw aviso_('Arquivo fora da pasta do site.');
+  return { dados: Utilities.base64Encode(bytes_(f.id, f.mimeType)) };
+}
+
+/** Sobe de pasta em pasta até a raiz do site. */
+function naPasta_(f) {
+  const raiz = P.getProperty('RAIZ_ID');
+  for (let i = 0; f && i < 7; i++) {
+    const pai = (f.parents || [])[0];
+    if (!pai) return false;
+    if (pai === raiz) return true;
+    f = Drive.Files.get(pai, { fields: 'id,parents', supportsAllDrives: true });
+  }
+  return false;
+}
+
+function bytes_(id, tipo) {
+  const base = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id);
+  const url = tipo === DOCUMENTO ? base + '/export?mimeType=' + encodeURIComponent(DOCX) : base + '?alt=media&supportsAllDrives=true';
+  return UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getContent();
+}
+
+/* ------------------------------------------------------------------ Professor */
+
+function cadastro_(d) {
+  robo_(d);
+  const nome = campo_(d.nome, 120, 'o nome'), email = email_(d.email), escola = campo_(d.escola, 160, 'a escola'), cidade = campo_(d.cidade, 100, 'a cidade');
+  if (d.aceite !== 'sim') throw aviso_('Marque que concorda com o uso dos dados.');
+  limite_('cadastros', 200);
+  guardar_('Professores', [new Date(), nome, email, escola, cidade, 'sim', d.novidades === 'sim' ? 'sim' : 'não']);
+  return { passe: criarPasse_() };
+}
+
+function baixar_(d) {
+  const quem = lerPasse_(String(d.passe || ''));
+  if (!quem) throw aviso_('Seu cadastro venceu. Preencha de novo.', 'passe');
+  limite_('passe:' + quem, 60);
+  limite_('downloads', 600);
+  const lingua = LINGUAS.get(d.lingua);
+  const titulo = String(d.titulo || '').normalize('NFC');
+  if (!lingua || !titulo) throw aviso_('Material não encontrado.');
+  const raiz = 'Cadernos pedagógicos em ' + lingua;
+  const f = listar_(raiz).filter((a) => a.cam === raiz + '/' + titulo && classificar_(titulo, a.n) === d.tipo)[0];
+  if (!f) throw aviso_('Este material saiu do lugar. Avise a equipe.');
+  if (f.tam > 30e6) throw aviso_('Este arquivo é grande demais para baixar por aqui. Escreva para a equipe.');
+  return { nome: f.n, pdf: Utilities.base64Encode(bytes_(f.id, f.tipo)) };
+}
+
+/** Passe assinado: código aleatório + validade. Não leva nenhum dado da pessoa. */
+function criarPasse_() {
+  const corpo = Utilities.getUuid() + '.' + (Date.now() + DIAS_DO_PASSE * 864e5);
+  return corpo + '.' + assinar_(corpo);
+}
+function lerPasse_(passe) {
+  const p = passe.split('.');
+  if (p.length !== 3 || !iguais_(p[2], assinar_(p[0] + '.' + p[1]))) return null;
+  return Number(p[1]) > Date.now() ? p[0] : null;
+}
+function assinar_(t) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(t, P.getProperty('CHAVE_PASSE'))).replace(/=+$/, ''); }
+function iguais_(a, b) {
+  if (a.length !== b.length) return false;
+  let dif = 0;
+  for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return dif === 0;
+}
+
+/* --------------------------------------------------------------------- Escola */
+
+function escola_(d) {
+  robo_(d);
+  const nome = campo_(d.nome, 120, 'o nome'), escola = campo_(d.escola, 160, 'a escola'), email = email_(d.email), cidade = campo_(d.cidade, 100, 'a cidade');
+  const uf = String(d.uf || '');
+  if (!/^[A-Z]{2}$/.test(uf)) throw aviso_('Escolha o estado.');
+  if (d.aceite !== 'sim') throw aviso_('Marque que concorda com o uso dos dados.');
+  const tel = corta_(d.telefone, 40), alunos = corta_(d.alunos, 10), projeto = corta_(d.projeto, 120), msg = String(d.mensagem || '').slice(0, 2000);
+  limite_('escolas', 30);
+  guardar_('Escolas', [new Date(), nome, escola, email, tel, cidade, uf, alunos, projeto, msg, 'sim']);
+  // A planilha já guardou: se a cota de e-mail do dia acabou, o pedido não se perde
+  try {
+    MailApp.sendEmail({
+      to: P.getProperty('EMAIL_CONTATO'), replyTo: email, name: 'Site Sara e Sua Turma',
+      subject: 'Pedido de orçamento: ' + escola + ' (' + cidade + '/' + uf + ')',
+      body: ['Nome: ' + nome, 'Escola: ' + escola, 'E-mail: ' + email, 'Telefone: ' + tel, 'Cidade: ' + cidade + '/' + uf, 'Alunos: ' + alunos, 'Pedido: ' + projeto, '', msg].join('\n'),
+    });
+  } catch (erro) { console.error(erro); }
+  return {};
+}
+
+/* --------------------------------------------------------------------- Ajudas */
+
+function robo_(d) { if (d.site) throw aviso_('Não deu certo. Escreva para a equipe por e-mail.'); }
+function corta_(v, max) { return String(v || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max); }
+function campo_(v, max, qual) { const t = corta_(v, max); if (!t) throw aviso_('Preencha ' + qual + '.'); return t; }
+function email_(v) {
+  const t = corta_(v, 160);
+  if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(t)) throw aviso_('Confira o e-mail.');
+  return t;
+}
+function guardar_(aba, linha) {
+  // Texto que começa com = + - @ viraria fórmula na planilha
+  const segura = linha.map((v) => (typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v));
+  const trava = LockService.getScriptLock();
+  trava.waitLock(15000);
+  try { SpreadsheetApp.openById(P.getProperty('PLANILHA_ID')).getSheetByName(aba).appendRow(segura); } finally { trava.releaseLock(); }
+}
+/** No máximo "max" vezes por hora. */
+function limite_(nome, max) {
+  const c = CacheService.getScriptCache(), k = 'lim:' + nome + ':' + Math.floor(Date.now() / 36e5);
+  const n = Number(c.get(k) || 0) + 1;
+  if (n > max) throw aviso_('Muitos pedidos agora. Tente de novo daqui a uma hora.');
+  c.put(k, String(n), 3700);
+}
+
+/** A MESMA regra de site/src/lib/tipos-pdf.mjs. O teste confere se as duas concordam. */
+function classificar_(titulo, arquivo) {
+  const limpo = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (!/\.pdf$/i.test(arquivo)) return null;
+  const n = limpo(arquivo.replace(/\.pdf$/i, ''));
+  if (n.includes('sara vai ao japao') && !limpo(titulo).includes('japao')) return null;
+  if (/\bextra\b/.test(n)) return 'extra';
+  if (/gabarito|solucionario/.test(n)) return 'gabarito';
+  if (/orientac/.test(n)) return 'orientacoes';
+  if (/(caderno|cuaderno)( (do|del|de))?( la| el)? (professor|profesor|docente)/.test(n)) return 'professor';
+  if (/(caderno|cuaderno).*(atividade|actividad|estudante|estudiante|aluno|alumno)/.test(n)) return 'atividades';
+  if (/^\d* ?(professor|profesor|docente)\b/.test(n)) return 'professor';
+  if (/^\d* ?(estudante|estudiante|aluno|alumno)\b/.test(n)) return 'atividades';
+  return null;
+}

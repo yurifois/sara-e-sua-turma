@@ -1,21 +1,21 @@
 ---
-import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
+import Bandeiras from "../../components/Bandeiras.astro";
 import GradeLivros from "../../components/GradeLivros.astro";
-import { livros, outrosIdiomas, LOJA_COLECAO } from "../../lib/conteudo";
+import { livros, traducoes, LINGUAS, LOJA_COLECAO } from "../../lib/conteudo";
 
-// Traduções agrupadas por idioma
-const idiomas = [...new Set(outrosIdiomas.map((l) => l.idioma))];
+const linguas = LINGUAS.map((l) => l.id).filter((id) => id === "pt" || traducoes.some((t) => t.lingua === id));
 ---
 <Base titulo="Livros | Sara e Sua Turma" descricao={`Os ${livros.length} livros da coleção Sara e Sua Turma, de Gisele Gama.`}>
   <section class="topo-livros">
     <div class="wrap topo-livros__grade">
       <div>
         <p class="rotulo">A coleção</p>
-        <h1>{livros.length} livros para ler juntos</h1>
-        <p class="topo-livros__texto">Toque em um livro para ler a história. O botão de compra leva direto à página daquele livro na loja Um Livro.</p>
+        <h1><span data-total>{livros.length}</span> livros para ler juntos</h1>
+        <p class="topo-livros__texto">Toque em um livro para conhecer a história. Escolha a bandeira para ver os livros em outra língua.</p>
       </div>
       <div class="topo-livros__acoes">
+        <Bandeiras linguas={linguas} />
         <label class="busca">
           <span>Procurar um livro</span>
           <input type="search" placeholder="Ex.: água, avó, escola" data-busca-campo />
@@ -26,45 +26,14 @@ const idiomas = [...new Set(outrosIdiomas.map((l) => l.idioma))];
   </section>
 
   <div class="wrap lista">
-    <GradeLivros livros={livros} busca />
+    <GradeLivros livros={livros} traducoes={traducoes} busca />
     <p class="nada" hidden data-nada>Nenhum livro com esse nome. Tente outra palavra.</p>
   </div>
-
-  {outrosIdiomas.length > 0 && (
-    <section class="idiomas">
-      <div class="wrap">
-        <p class="rotulo">Em outros idiomas</p>
-        <h2>A Sara também fala outras línguas</h2>
-        {idiomas.map((idioma) => (
-          <div class="idioma">
-            <h3>{idioma}</h3>
-            <ul>
-              {outrosIdiomas.filter((l) => l.idioma === idioma).map((l) => (
-                <li>
-                  <a href={l.link} target="_blank" rel="noopener">
-                    {l.capa && <Image src={l.capa} alt="" width={160} />}
-                    <span>{l.titulo}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
 </Base>
 
 <script>
-  const campo = document.querySelector<HTMLInputElement>("[data-busca-campo]");
-  const itens = [...document.querySelectorAll<HTMLElement>("[data-livros] > li")];
-  const nada = document.querySelector<HTMLElement>("[data-nada]");
-  campo?.addEventListener("input", () => {
-    const t = campo.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    let achou = 0;
-    itens.forEach((li) => { const ok = !t || (li.dataset.busca || "").includes(t); li.hidden = !ok; if (ok) { achou++; li.classList.add("visto"); } });
-    if (nada) nada.hidden = achou > 0;
-  });
+  import { ligarFiltro } from "../../lib/filtro";
+  ligarFiltro();
 </script>
 
 <style>
@@ -77,14 +46,5 @@ const idiomas = [...new Set(outrosIdiomas.map((l) => l.idioma))];
   .busca input { font: 600 19px var(--texto); padding: 14px 20px; border: var(--borda); border-radius: 999px; box-shadow: var(--pulo); width: 100%; }
   .lista { padding-top: clamp(40px, 5vw, 70px); padding-bottom: 60px; }
   .nada { font: 800 22px var(--display); text-align: center; padding: 40px 0; }
-  .idiomas { background: var(--azul); border-top: var(--borda); border-bottom: var(--borda); padding: clamp(50px, 6vw, 80px) 0; }
-  .idiomas h2 { font-size: clamp(34px, 4vw, 60px); margin: 8px 0 30px; color: #fff; text-shadow: 0 4px 0 var(--noite); }
-  .idioma { margin-top: 26px; }
-  .idioma h3 { font-size: 26px; margin-bottom: 14px; }
-  .idioma ul { display: flex; gap: 18px; overflow-x: auto; padding: 4px 4px 18px; scroll-snap-type: x mandatory; }
-  .idioma li { flex: 0 0 150px; scroll-snap-align: start; }
-  .idioma a { display: grid; gap: 8px; text-decoration: none; font: 800 15px/1.15 var(--display); }
-  .idioma img { border: 3px solid var(--noite); border-radius: 14px; background: #fff; aspect-ratio: 1; object-fit: cover; width: 100%; transition: transform .3s var(--mola); }
-  .idioma a:hover img { transform: translateY(-5px) rotate(-2deg); }
   @media (max-width: 860px) { .topo-livros__grade { grid-template-columns: 1fr; } }
 </style>

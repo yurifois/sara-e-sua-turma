@@ -1,0 +1,23 @@
+---
+import Base from "../layouts/Base.astro";
+import { CONTATO } from "../lib/conteudo";
+---
+<Base titulo="Privacidade | Sara e Sua Turma" descricao="Quais dados o site Sara e Sua Turma pede, para quê, e como apagar.">
+  <section class="wrap priv">
+    <h1>Privacidade</h1>
+    <h2>Crianças</h2>
+    <p>A área das crianças não tem cadastro e não pede nenhum dado. As figurinhas do álbum ficam guardadas só no aparelho.</p>
+    <h2>Professores e escolas</h2>
+    <p>Os formulários são para adultos. No cadastro do professor pedimos nome, e-mail, escola e cidade, para liberar o material. No pedido de orçamento pedimos também telefone, número de alunos e a sua mensagem, para responder.</p>
+    <p>Só mandamos novidades por e-mail para quem marcou essa opção.</p>
+    <h2>Vídeos</h2>
+    <p>Os vídeos da TV da Sara são do YouTube, que pode registrar a visualização de acordo com as regras dele.</p>
+    <h2>Ver, corrigir ou apagar seus dados</h2>
+    <p>Escreva para <a href={`mailto:${CONTATO}`}>{CONTATO}</a>.</p>
+  </section>
+</Base>
+<style>
+  .priv { display: grid; gap: 14px; padding-top: 50px; padding-bottom: 50px; max-width: 860px; }
+  .priv h1 { font-size: clamp(42px, 6vw, 80px); color: var(--roxo); }
+  .priv h2 { font-size: 28px; margin-top: 16px; }
+</style>

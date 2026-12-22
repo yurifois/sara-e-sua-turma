@@ -6,6 +6,7 @@ import personagensCsv from "../data/personagens.csv?raw";
 import midiaCsv from "../data/midia.csv?raw";
 import videosCsv from "../data/videos.csv?raw";
 import textosJson from "../data/textos.json";
+import traducoesJson from "../data/traducoes.json";
 
 /** CSV simples com aspas (padrão do Google Sheets). */
 function parseCsv(texto: string): Record<string, string>[] {
@@ -49,7 +50,7 @@ interface ProdutoLoja {
   id: string; nome: string; link: string; descricao: string; idioma: string; paginas: string;
   preco: number | null; disponivel: boolean; capa: string; lancamento?: string;
 }
-const chave = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const chave = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 export const loja = lojaJson as ProdutoLoja[];
 const porTitulo = new Map(loja.map((p) => [chave(p.nome), p]));
 export const produtoDaLoja = (titulo: string) => porTitulo.get(chave(titulo));
@@ -89,33 +90,53 @@ function citados(texto: string, ids: string): Personagem[] {
 // não tem (personagens, ordem) e traz os livros que não estão à venda agora.
 const daPlanilha = parseCsv(livrosCsv).filter(publicado).filter((r) => !r.titulo.startsWith("REVISAR"));
 const planilhaPorTitulo = new Map(daPlanilha.map((r) => [chave(r.titulo), r]));
+const tirados = new Set(parseCsv(livrosCsv).filter((r) => r.publicado === "não").map((r) => chave(r.titulo)));
 const ehPortugues = (p: ProdutoLoja) => p.idioma.startsWith("Portugu");
 
-const daLoja: Livro[] = loja.filter(ehPortugues).map((p) => {
+const daLoja: Livro[] = loja.filter(ehPortugues).filter((p) => !tirados.has(chave(p.nome))).map((p) => {
   const r = planilhaPorTitulo.get(chave(p.nome));
-  const resumo = p.descricao || r?.resumo || "";
+  // O texto que a equipe escreveu no Drive vale mais que o da loja
+  const resumo = r?.resumo_drive || p.descricao || r?.resumo || "";
   return {
     id: r?.id || p.id, numero: 0, titulo: p.nome, resumo, linkCompra: p.link, naLoja: true,
-    capa: imagem("loja", p.capa) || (r ? imagem("capas", r.arquivo_capa) : undefined),
+    capa: (r?.capa_drive ? imagem("capas", r.arquivo_capa) : undefined) || imagem("loja", p.capa) || (r ? imagem("capas", r.arquivo_capa) : undefined),
     ordem: Number(r?.ordem) || 500, personagens: citados(resumo, r?.personagens || ""),
     revisar: false, paginas: p.paginas, idioma: "Português",
   };
 });
 const foraDaLoja: Livro[] = daPlanilha.filter((r) => !porTitulo.has(chave(r.titulo))).map((r) => ({
-  id: r.id, numero: 0, titulo: r.titulo, resumo: r.resumo, linkCompra: "", naLoja: false,
+  id: r.id, numero: 0, titulo: r.titulo, resumo: r.resumo_drive || r.resumo, linkCompra: "", naLoja: false,
   capa: imagem("capas", r.arquivo_capa), ordem: 900 + (Number(r.ordem) || 0),
-  personagens: citados(r.resumo, r.personagens), revisar: false, paginas: "", idioma: "Português",
+  personagens: citados(r.resumo_drive || r.resumo, r.personagens), revisar: false, paginas: "", idioma: "Português",
 }));
 
 export const livros: Livro[] = [...daLoja, ...foraDaLoja]
   .sort((a, b) => a.ordem - b.ordem || a.titulo.localeCompare(b.titulo, "pt"))
   .map((l, i) => ({ ...l, numero: i + 1 }));
 
-/** Traduções: só aparecem na lista, com link direto para a loja. */
-export const outrosIdiomas = loja.filter((p) => !ehPortugues(p)).map((p) => ({
-  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa),
-  idioma: p.idioma.startsWith("Nenhum") ? "Outros idiomas" : p.idioma,
+export type Lingua = "pt" | "es" | "en" | "fr" | "de";
+export const LINGUAS: { id: Lingua; nome: string; pais: string }[] = [
+  { id: "pt", nome: "Português", pais: "Brasil" },
+  { id: "es", nome: "Espanhol", pais: "Espanha" },
+  { id: "en", nome: "Inglês", pais: "Estados Unidos" },
+  { id: "fr", nome: "Francês", pais: "França" },
+  { id: "de", nome: "Alemão", pais: "Alemanha" },
+];
+const linguaDaLoja = (idioma: string): Lingua =>
+  LINGUAS.find((l) => idioma.startsWith(l.nome.slice(0, 5)))?.id
+  // A loja cadastrou os dois livros em alemão como "Nenhum conteúdo linguístico"
+  ?? "de";
+
+/** Livros em outras línguas: aparecem na lista pela bandeira. O link vai direto para a loja. */
+export interface Traducao { titulo: string; link: string; capa?: ImageMetadata; lingua: Lingua }
+const traducoesLoja: Traducao[] = loja.filter((p) => !ehPortugues(p)).map((p) => ({
+  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa), lingua: linguaDaLoja(p.idioma),
 }));
+// Capas em outra língua que chegaram pelo Drive e ainda não estão na loja (escritas pelo sync)
+const traducoesDrive: Traducao[] = (traducoesJson as { titulo: string; arquivo: string; lingua: Lingua }[]).map((t) => ({
+  titulo: t.titulo, link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua,
+}));
+export const traducoes: Traducao[] = [...traducoesLoja, ...traducoesDrive];
 
 export interface Materia { titulo: string; veiculo: string; url: string; tipo: string }
 export const midia: Materia[] = parseCsv(midiaCsv).filter(publicado)
@@ -134,6 +155,8 @@ export const REDES = [
   { nome: "Instagram", url: "https://www.instagram.com/saraeturma/" },
   { nome: "Facebook", url: "https://www.facebook.com/saraesuaturma/" },
   { nome: "YouTube", url: "https://www.youtube.com/channel/UCEdizMxL0baOiA_3wck6nNA" },
+  // O endereço do TikTok ainda vai chegar: sem ele, o nome aparece sem link
+  { nome: "TikTok", url: "" },
 ];
 export const pad = (n: number) => String(n).padStart(2, "0");
 export const CONTATO = "contato@saraeturma.com.br";

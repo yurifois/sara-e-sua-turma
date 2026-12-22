@@ -1,0 +1,47 @@
+---
+// "Leve a Sara para a sua escola": pedido de orçamento. Vai para o e-mail da equipe.
+import { CONTATO } from "../lib/conteudo";
+const estados = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+---
+<form class="form" data-form-escola data-contato={CONTATO}>
+  <label class="form__meio">Seu nome<input name="nome" required maxlength="120" autocomplete="name" /></label>
+  <label class="form__meio">Escola, prefeitura ou instituição<input name="escola" required maxlength="160" autocomplete="organization" /></label>
+  <label class="form__meio">E-mail<input name="email" type="email" required maxlength="160" autocomplete="email" /></label>
+  <label class="form__meio">Telefone ou WhatsApp<input name="telefone" type="tel" maxlength="40" autocomplete="tel" /></label>
+  <label class="form__meio">Cidade<input name="cidade" required maxlength="100" autocomplete="address-level2" /></label>
+  <label class="form__quarto">Estado<select name="uf" required><option value="">Escolha</option>{estados.map((e) => <option>{e}</option>)}</select></label>
+  <label class="form__quarto">Nº de alunos<input name="alunos" inputmode="numeric" maxlength="10" /></label>
+  <label class="form__tudo">O que você gostaria de fazer?
+    <select name="projeto"><option>Levar a Sara para a minha escola</option><slot name="projetos" /><option>Outro</option></select>
+  </label>
+  <label class="form__tudo">Conte um pouco mais<textarea name="mensagem" rows="4" maxlength="2000"></textarea></label>
+  <label class="form__mel" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label>
+  <label class="form__tudo form__aceite"><input type="checkbox" name="aceite" value="sim" required /><span>Concordo que a equipe use estes dados para responder ao meu pedido. <a href="/privacidade" target="_blank">Privacidade</a></span></label>
+  <button class="botao botao--rosa" type="submit">Pedir orçamento</button>
+  <p class="form__aviso form__tudo" data-aviso role="status"></p>
+</form>
+
+<script>
+  import { conectado, chamar, lerForm, porEmail } from "../lib/envio";
+  document.querySelectorAll<HTMLFormElement>("[data-form-escola]").forEach((f) => {
+    const aviso = f.querySelector<HTMLElement>("[data-aviso]")!;
+    const botao = f.querySelector<HTMLButtonElement>("button")!;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const d = lerForm(f);
+      if (!conectado) {
+        porEmail(f.dataset.contato!, `Orçamento: ${d.projeto}`, [
+          ["Nome", d.nome], ["Escola ou instituição", d.escola], ["E-mail", d.email], ["Telefone", d.telefone],
+          ["Cidade", `${d.cidade}/${d.uf}`], ["Número de alunos", d.alunos], ["Pedido", d.projeto], ["Mensagem", d.mensagem]]);
+        aviso.textContent = `Abrimos o seu e-mail com o pedido pronto: é só enviar. Se nada abriu, escreva para ${f.dataset.contato}.`;
+        return;
+      }
+      botao.disabled = true; aviso.textContent = "Enviando…";
+      try {
+        await chamar({ acao: "escola", ...d });
+        f.reset(); aviso.textContent = "Pedido enviado! A equipe vai responder pelo seu e-mail.";
+      } catch (err) { aviso.textContent = (err as Error).message; }
+      botao.disabled = false;
+    });
+  });
+</script>

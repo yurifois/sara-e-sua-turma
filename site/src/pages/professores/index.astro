@@ -1,0 +1,225 @@
+---
+// Sou Professor: material de aula, projetos, pedido para levar a Sara à escola e parceiros.
+// A mãe da Sara (educadora na história) é a guia.
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import FormEscola from "../../components/FormEscola.astro";
+import { livros, traducoes, imagem } from "../../lib/conteudo";
+import { kits } from "../../lib/materiais";
+import { playlistsDoCanal } from "../../lib/canal";
+import projetos from "../../data/projetos.json";
+import parceiros from "../../data/parceiros.json";
+
+const mae = imagem("personagens", "mae-de-sara-adulta.webp");
+const sara = imagem("personagens", "sara.webp");
+const linguas = 1 + new Set(traducoes.map((t) => t.lingua)).size;
+const comAtividade = kits.filter((k) => k.tipos.includes("atividades")).length;
+const listas = await playlistsDoCanal("professor");
+const conversas = [
+  { n: 1, titulo: "Uma aula que começa com uma história" },
+  { n: 2, titulo: "Literatura e BNCC juntas" },
+  { n: 3, titulo: "O material já vem pronto" },
+];
+---
+<Base titulo="Sou Professor | Sara e Sua Turma" descricao="Kit do professor, cadernos de atividades e projetos da coleção Sara e Sua Turma para escolas e redes de ensino.">
+  <section class="prof">
+    <div class="wrap prof__grade">
+      <div class="prof__guia">
+        {mae && <Image src={mae} alt="Mãe da Sara" width={340} densities={[1, 1.5]} class="prof__mae" loading="eager" />}
+        <p class="balao prof__balao">Olá, professor! Eu sou a mãe da Sara. Separei tudo para a sua aula.</p>
+      </div>
+      <div class="prof__texto">
+        <h1>A coleção na sala de aula</h1>
+        <p>Livros, desenhos animados e cadernos de atividades sobre amizade, família, respeito e diversidade, prontos para o dia a dia da escola.</p>
+        <ul class="numeros">
+          <li><b>+ de 10 milhões</b> de livros vendidos e acessos digitais</li>
+          <li><b>+ de 100</b> títulos e cadernos de atividades</li>
+          <li><b>{linguas} línguas</b> na coleção</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2>Material de aula</h2>
+      <ul class="cartoes">
+        <li class="cartao cartao--amarelo" data-reveal>
+          <h3>Kit do professor</h3>
+          <p>Orientações pedagógicas, caderno do professor e gabarito comentado de {kits.length} livros.</p>
+          <a class="botao" href="/professores/kit">Ver os kits</a>
+        </li>
+        <li class="cartao cartao--rosa" data-reveal style="--i:1">
+          <h3>Cadernos de atividades</h3>
+          <p>As atividades de {comAtividade} livros, prontas para imprimir.</p>
+          <a class="botao" href="/professores/atividades">Ver os cadernos</a>
+        </li>
+        <li class="cartao cartao--azul" data-reveal style="--i:2">
+          <h3>Vídeo da autora</h3>
+          <p>Gisele Gama explica como usar a coleção em sala.</p>
+          <span class="selo">Em breve</span>
+        </li>
+        <li class="cartao cartao--verde" data-reveal style="--i:3">
+          <h3>Os livros e seus temas</h3>
+          <p>Conheça os {livros.length} livros em português e escolha o tema da aula.</p>
+          <a class="botao" href="/livros">Ver os livros</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco bloco--creme">
+    <div class="wrap">
+      <h2>Conversa de professores</h2>
+      <ul class="conversas">
+        {conversas.map((c) => (
+          <li>
+            <video controls preload="none" playsinline poster={`/arquivos/videos/professores-${c.n}.jpg`} src={`/arquivos/videos/professores-${c.n}.mp4`} aria-label={c.titulo}></video>
+            <h3>{c.titulo}</h3>
+          </li>
+        ))}
+      </ul>
+      {listas.length > 0 && (
+        <p class="listas">No YouTube: {listas.map((l) => <a class="botao" href={`https://www.youtube.com/playlist?list=${l.id}`} target="_blank" rel="noopener">{l.titulo}</a>)}</p>
+      )}
+    </div>
+  </section>
+
+  <section class="bloco bloco--roxo" id="projetos">
+    <div class="wrap projetos">
+      <div>
+        <h2>Projetos</h2>
+        <p>Toque em um projeto para saber mais. Todos podem ir para a sua escola, o seu município ou o seu estado.</p>
+        <a class="botao botao--amarelo" href="#leve-a-sara">Levar para o meu estado ou município</a>
+        <p class="projetos__ibad">Projetos realizados pelo IBAD, Instituto Brasileiro de Alto Desempenho.</p>
+      </div>
+      <div class="projetos__lista">
+        {projetos.map((p) => (
+          <details>
+            <summary>{p.titulo}</summary>
+            {(p.texto || "Os detalhes deste projeto estão chegando. Quer saber agora? Peça pelo formulário logo abaixo.").split("\n").filter(Boolean).map((t) => <p>{t}</p>)}
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco bloco--amarelo" id="leve-a-sara">
+    <div class="wrap leve">
+      <div class="leve__texto">
+        <h2>Leve a Sara para a sua escola</h2>
+        <p>Livros, contação de histórias e os personagens em tamanho real. Conte o que você imagina e a equipe manda um orçamento.</p>
+        {sara && <Image src={sara} alt="" width={300} densities={[1, 1.5]} class="leve__sara" />}
+      </div>
+      <div class="leve__form">
+        <FormEscola><Fragment slot="projetos">{projetos.map((p) => <option>{p.titulo}</option>)}</Fragment></FormEscola>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco bloco--creme">
+    <div class="wrap">
+      <h2>Nossos parceiros</h2>
+      <ul class="parceiros">
+        {parceiros.map((p) => {
+          const logo = p.logo ? imagem("parceiros", p.logo) : undefined;
+          return <li>{logo ? <Image src={logo} alt={p.nome} height={64} /> : p.nome}</li>;
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap autora-link">
+      {mae && <Image src={mae} alt="A mãe da Sara, personagem que representa a autora" width={160} densities={[1, 2]} class="autora-link__rosto" />}
+      <h2>Quem escreve a coleção</h2>
+      <p>Gisele Gama é professora, autora e consultora em educação, com mestrado na PUC-Rio e doutorado na UFRJ. Na coleção, ela é a mãe da Sara.</p>
+      <a class="botao botao--roxo" href="/autora">Conhecer a autora</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .prof { background: var(--noite); color: #fff; border-bottom: var(--borda); padding: clamp(36px, 5vw, 70px) 0; }
+  .prof__grade { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(30px, 5vw, 70px); align-items: center; }
+  .prof__guia { display: grid; grid-template-columns: auto 1fr; align-items: start; gap: 14px; }
+  .prof__mae { width: clamp(200px, 22vw, 320px); background: var(--verde); border: var(--borda); border-radius: 50%; padding: 20px 30px; box-shadow: 0 10px 0 #0e0833; }
+  .prof__balao { align-self: start; margin-top: 10px; transform: rotate(3deg); font-size: clamp(17px, 1.5vw, 21px); }
+  .prof__balao::after { bottom: auto; top: 30px; left: -16px; transform: rotate(135deg); }
+  .prof__texto { display: grid; gap: 16px; }
+  .prof h1 { font-size: clamp(40px, 5vw, 76px); color: var(--amarelo); }
+  .prof__texto > p { font-size: 19px; max-width: 46ch; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+  .numeros li { background: #fff; color: var(--noite); border-radius: 18px; padding: 10px 16px; font-weight: 700; font-size: 15px; max-width: 18ch; line-height: 1.25; }
+  .numeros b { display: block; font: 800 24px/1.1 var(--display); color: var(--roxo); }
+
+  .bloco { padding: clamp(50px, 6vw, 90px) 0; border-bottom: var(--borda); }
+  .bloco h2 { font-size: clamp(34px, 4vw, 60px); margin-bottom: 30px; }
+  .bloco--creme { background: #fff; }
+  .bloco--roxo { background: var(--roxo); color: #fff; }
+  .bloco--roxo h2 { color: var(--amarelo); }
+
+  .cartoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .cartao { display: grid; gap: 10px; align-content: start; padding: 24px; border: var(--borda); border-radius: 26px; box-shadow: var(--pulo); }
+  .cartao h3 { font-size: 25px; }
+  .cartao--amarelo { background: var(--amarelo); }
+  .cartao--rosa { background: #ffd1e6; }
+  .cartao--azul { background: #c9edff; }
+  .cartao--verde { background: var(--verde); }
+  .cartao .botao { justify-self: start; margin-top: 6px; }
+  .selo { justify-self: start; background: var(--noite); color: #fff; font: 800 13px var(--display); text-transform: uppercase; letter-spacing: .06em; padding: 4px 12px; border-radius: 99px; }
+
+
+  .projetos { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+  .projetos > div { display: grid; gap: 18px; justify-items: start; }
+  .projetos > div > p { font-size: 19px; max-width: 46ch; }
+  .projetos__ibad { font-size: 15px !important; opacity: .85; }
+
+  .projetos__lista { display: grid; gap: 14px; }
+  .projetos__lista details { background: #fff; color: var(--noite); border: var(--borda); border-radius: 22px; box-shadow: 0 7px 0 var(--noite); }
+  .projetos__lista summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; cursor: pointer; font: 800 22px/1.15 var(--display); list-style: none; }
+  .projetos__lista summary::-webkit-details-marker { display: none; }
+  .projetos__lista summary::after { content: ""; flex-shrink: 0; width: 12px; height: 12px; margin-right: 4px; border: solid var(--rosa); border-width: 0 5px 5px 0; transform: translateY(-3px) rotate(45deg); transition: transform .3s var(--mola); }
+  .projetos__lista details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+  .projetos__lista details p { padding: 0 22px 18px; }
+
+  .bloco--amarelo { background: var(--amarelo); }
+  .leve { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(24px, 4vw, 60px); align-items: start; }
+  .leve__texto { display: grid; gap: 18px; }
+  .leve h2 { margin-bottom: 0; }
+  .leve__texto p { font-size: 19px; font-weight: 600; max-width: 36ch; }
+  .leve__sara { width: min(260px, 60%); justify-self: center; }
+  .leve__form { background: var(--creme); border: var(--borda); border-radius: 30px; padding: clamp(18px, 3vw, 34px); box-shadow: 0 9px 0 var(--noite); }
+
+  .conversas { display: grid; grid-template-columns: repeat(3, minmax(0, 260px)); gap: 26px; }
+  .conversas li { display: grid; gap: 12px; align-content: start; }
+  .conversas video { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: var(--noite); border: var(--borda); border-radius: 26px; box-shadow: var(--pulo); }
+  .conversas h3 { font-size: 21px; line-height: 1.15; }
+  .listas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 36px; font-weight: 700; }
+
+  .parceiros { display: flex; flex-wrap: wrap; gap: 18px; }
+  .parceiros li { display: grid; place-items: center; min-width: 170px; min-height: 92px; padding: 14px 26px; border: 3px solid var(--noite); border-radius: 20px; font: 800 24px var(--display); }
+  .parceiros img { height: 56px; width: auto; }
+
+  .autora-link { display: grid; gap: 16px; justify-items: start; }
+  .autora-link__rosto { width: 150px; background: var(--rosa); border: var(--borda); border-radius: 50%; padding: 8px; box-shadow: var(--pulo); }
+  .autora-link h2 { margin-bottom: 0; }
+  .autora-link p { font-size: 19px; max-width: 50ch; }
+
+  @media (max-width: 1000px) {
+    .prof__grade, .projetos, .leve { grid-template-columns: 1fr; }
+    .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  @media (max-width: 640px) {
+    .prof__guia { grid-template-columns: 1fr; justify-items: center; }
+    .prof__mae { width: 200px; }
+    .prof__balao { margin-top: 0; transform: rotate(-2deg); }
+    .prof__balao::after { top: -15px; left: 50%; transform: translateX(-50%) rotate(-135deg); }
+    .cartoes { grid-template-columns: 1fr; }
+    .leve__sara { display: none; }
+    .conversas { display: flex; overflow-x: auto; gap: 16px; margin: 0 calc(-1 * var(--margem)); padding: 0 var(--margem) 14px; scroll-snap-type: x mandatory; scroll-padding: var(--margem); }
+    .conversas li { flex: 0 0 72%; scroll-snap-align: start; }
+    .listas .botao { font-size: 16px; line-height: 1.15; padding: 8px 20px; }
+    .parceiros li { min-width: 0; flex: 1 0 40%; }
+  }
+</style>

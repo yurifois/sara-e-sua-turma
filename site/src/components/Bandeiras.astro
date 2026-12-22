@@ -1,0 +1,38 @@
+---
+// Uma bandeira por língua. Filtra a grade da página (lib/filtro.ts).
+import { LINGUAS, type Lingua } from "../lib/conteudo";
+interface Props { linguas: Lingua[] }
+const { linguas } = Astro.props;
+const lista = LINGUAS.filter((l) => linguas.includes(l.id));
+---
+<div class="bandeiras" role="group" aria-label="Escolha a língua">
+  {lista.map((l) => (
+    <button type="button" class="bandeira" data-bandeira={l.id} aria-pressed={String(l.id === "pt")}>
+      <svg viewBox="0 0 60 42" aria-hidden="true">
+        {l.id === "pt" && <Fragment><path fill="#009b3a" d="M0 0h60v42H0z" /><path fill="#fedf00" d="M30 4 55 21 30 38 5 21z" /><circle cx="30" cy="21" r="9" fill="#002776" /><path d="M21.5 18.5c6-1.5 12 .5 17 5" stroke="#fff" stroke-width="2" fill="none" /></Fragment>}
+        {l.id === "es" && <Fragment><path fill="#aa151b" d="M0 0h60v42H0z" /><path fill="#f1bf00" d="M0 10.5h60v21H0z" /></Fragment>}
+        {l.id === "en" && <Fragment><path fill="#fff" d="M0 0h60v42H0z" /><path stroke="#b22234" stroke-width="3.23" d="M0 1.6h60M0 8.1h60M0 14.5h60M0 21h60M0 27.5h60M0 33.9h60M0 40.4h60" /><path fill="#3c3b6e" d="M0 0h26v22.6H0z" /><path stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="0 5" d="M3.5 4h20M6 9h16M3.5 14h20M6 19h16" /></Fragment>}
+        {l.id === "fr" && <Fragment><path fill="#fff" d="M0 0h60v42H0z" /><path fill="#0055a4" d="M0 0h20v42H0z" /><path fill="#ef4135" d="M40 0h20v42H40z" /></Fragment>}
+        {l.id === "de" && <Fragment><path d="M0 0h60v14H0z" /><path fill="#d00" d="M0 14h60v14H0z" /><path fill="#ffce00" d="M0 28h60v14H0z" /></Fragment>}
+      </svg>
+      <span>{l.nome}</span>
+    </button>
+  ))}
+</div>
+
+<style>
+  .bandeiras { display: flex; flex-wrap: wrap; gap: 10px; }
+  .bandeira {
+    display: grid; justify-items: center; gap: 6px; padding: 9px 6px 7px; flex: 1 1 70px; max-width: 120px; cursor: pointer; color: var(--noite);
+    background: #fff; border: var(--borda); border-radius: 20px; box-shadow: var(--pulo); font: 800 14px/1 var(--display);
+    transition: transform .25s var(--mola), box-shadow .25s var(--mola);
+  }
+  .bandeira svg { width: 54px; height: auto; display: block; border: 2px solid var(--noite); border-radius: 7px; }
+  .bandeira:hover { transform: translateY(-3px); }
+  .bandeira[aria-pressed="true"] { background: var(--amarelo); transform: translateY(5px); box-shadow: 0 2px 0 var(--noite); }
+  @media (max-width: 640px) {
+    .bandeiras { gap: 8px; }
+    .bandeira { flex: 1 0 28%; max-width: none; padding: 8px 6px 7px; font-size: 14px; }
+    .bandeira svg { width: 46px; }
+  }
+</style>

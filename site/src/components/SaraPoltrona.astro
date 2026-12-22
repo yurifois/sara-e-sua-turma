@@ -1,0 +1,32 @@
+---
+// A Sara sentada na poltrona, comendo pipoca e olhando para a TV (que fica à direita dela).
+import SaraOlhos from "./SaraOlhos.astro";
+interface Props { class?: string }
+const { class: classe } = Astro.props;
+---
+<div class:list={["poltrona", classe]}>
+  <svg class="poltrona__fundo" viewBox="0 0 400 400" aria-hidden="true">
+    <rect x="72" y="352" width="26" height="40" rx="8" fill="#5b2a12" stroke="#1b1250" stroke-width="7" />
+    <rect x="302" y="352" width="26" height="40" rx="8" fill="#5b2a12" stroke="#1b1250" stroke-width="7" />
+    <path d="M58 340V150C58 84 104 52 200 52s142 32 142 98v190z" fill="#e8327f" stroke="#1b1250" stroke-width="8" />
+    <path d="M92 330V160c0-46 34-72 108-72s108 26 108 72v170z" fill="#ff4b9e" />
+  </svg>
+  <SaraOlhos class="poltrona__sara" largura={300} parada />
+  <svg class="poltrona__frente" viewBox="0 0 400 400" aria-hidden="true">
+    <path d="M70 296h260v66H70z" fill="#ff4b9e" stroke="#1b1250" stroke-width="8" stroke-linejoin="round" />
+    <path d="M18 250c0-26 18-40 41-40s41 14 41 40v114H36c-11 0-18-7-18-18z" fill="#ff6db0" stroke="#1b1250" stroke-width="8" stroke-linejoin="round" />
+    <path d="M382 250c0-26-18-40-41-40s-41 14-41 40v114h64c11 0 18-7 18-18z" fill="#ff6db0" stroke="#1b1250" stroke-width="8" stroke-linejoin="round" />
+    <g stroke="#1b1250" stroke-width="7" stroke-linejoin="round" transform="translate(88 98) scale(.72)">
+      <g fill="#fff6d6"><circle cx="176" cy="252" r="16" /><circle cx="226" cy="252" r="16" /><circle cx="201" cy="242" r="18" /></g>
+      <path d="M150 260h102l-12 84h-78z" fill="#fff" />
+      <path d="M172 260h18l3 84h-14zM212 260h18l-7 84h-14z" fill="#e3202c" stroke="none" />
+      <path d="M150 260h102l-12 84h-78z" fill="none" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .poltrona { position: relative; aspect-ratio: 1; }
+  .poltrona svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .poltrona :global(.poltrona__sara) { position: absolute; left: 15.6%; bottom: 20%; width: 66%; --px: 30%; --py: -4%; }
+</style>

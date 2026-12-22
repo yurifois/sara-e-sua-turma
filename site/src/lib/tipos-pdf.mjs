@@ -1,0 +1,28 @@
+// Descobre o que é cada PDF pelo nome do arquivo. Os nomes no Drive variam bastante
+// ("X_Caderno_de_Atividades", "03_Caderno_do_Estudante", "Solucionario"...).
+// A MESMA regra está em drive/Drive.gs (que entrega o arquivo): mudou aqui, mude lá.
+// O teste em site/scripts/testar-drive.mjs confere se as duas dão o mesmo resultado.
+
+/** @typedef {"orientacoes" | "professor" | "gabarito" | "atividades" | "extra"} Tipo */
+
+const limpo = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * @param {string} titulo pasta do livro
+ * @param {string} arquivo nome do PDF
+ * @returns {Tipo | null}
+ */
+export function classificar(titulo, arquivo) {
+  if (!/\.pdf$/i.test(arquivo)) return null;
+  const n = limpo(arquivo.replace(/\.pdf$/i, ""));
+  // Caderno de outro livro guardado na pasta errada: não oferece
+  if (n.includes("sara vai ao japao") && !limpo(titulo).includes("japao")) return null;
+  if (/\bextra\b/.test(n)) return "extra";
+  if (/gabarito|solucionario/.test(n)) return "gabarito";
+  if (/orientac/.test(n)) return "orientacoes";
+  if (/(caderno|cuaderno)( (do|del|de))?( la| el)? (professor|profesor|docente)/.test(n)) return "professor";
+  if (/(caderno|cuaderno).*(atividade|actividad|estudante|estudiante|aluno|alumno)/.test(n)) return "atividades";
+  if (/^\d* ?(professor|profesor|docente)\b/.test(n)) return "professor";
+  if (/^\d* ?(estudante|estudiante|aluno|alumno)\b/.test(n)) return "atividades";
+  return null;
+}

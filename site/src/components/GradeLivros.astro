@@ -1,15 +1,17 @@
 ---
 import { Image } from "astro:assets";
-import type { Livro } from "../lib/conteudo";
+import type { Livro, Traducao } from "../lib/conteudo";
 
-interface Props { livros: Livro[]; busca?: boolean }
-const { livros, busca = false } = Astro.props;
+// traducoes: livros em outras línguas, escondidos até a bandeira ser tocada
+interface Props { livros: Livro[]; busca?: boolean; traducoes?: Traducao[] }
+const { livros, busca = false, traducoes = [] } = Astro.props;
 const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
+const limpo = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 ---
 <ul class="livros" data-livros>
   {livros.map((l, i) => (
     <li class={`livro livro--${cores[i % cores.length]}`} data-reveal style={`--i:${i % 4};--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`}
-      data-busca={busca ? `${l.titulo} ${l.resumo}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : undefined}>
+      data-busca={busca ? limpo(`${l.titulo} ${l.resumo}`) : undefined} data-lingua={busca ? "pt" : undefined}>
       <a href={`/livros/${l.id}`}>
         <span class="livro__capa">
           {l.capa
@@ -20,11 +22,24 @@ const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
       </a>
     </li>
   ))}
+  {traducoes.map((l, i) => {
+    const Caixa = l.link ? "a" : "div";
+    return (
+      <li class={`livro livro--${cores[i % cores.length]}`} style={`--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`} data-busca={limpo(l.titulo)} data-lingua={l.lingua} hidden>
+        <Caixa class="livro__caixa" {...(l.link ? { href: l.link, target: "_blank", rel: "noopener" } : {})}>
+          <span class="livro__capa">
+            {l.capa ? <Image src={l.capa} alt="" widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, 300px" /> : <span class="livro__sem">{l.titulo}</span>}
+          </span>
+          <span class="livro__titulo" lang={l.lingua}>{l.titulo}</span>
+        </Caixa>
+      </li>
+    );
+  })}
 </ul>
 
 <style>
   .livros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 40px 28px; }
-  .livro a { display: grid; gap: 12px; text-decoration: none; transform: rotate(var(--inc)); transition: transform .4s var(--mola); }
+  .livro a, .livro__caixa { display: grid; gap: 12px; text-decoration: none; transform: rotate(var(--inc)); transition: transform .4s var(--mola); }
   .livro a:hover { transform: rotate(0deg) translateY(-8px) scale(1.04); }
   .livro__capa { display: block; border: var(--borda); border-radius: 18px; overflow: hidden; box-shadow: var(--pulo); background: #fff; }
   .livro__capa img { width: 100%; aspect-ratio: 1; object-fit: cover; }

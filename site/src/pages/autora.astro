@@ -3,19 +3,24 @@
 // Na coleção, a Gisele é representada pela mãe da Sara: cada seção traz a personagem.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
-import { textos, midia, imagem } from "../lib/conteudo";
+import presskit from "../data/presskit.json";
+import { textos, midia, imagem, CONTATO } from "../lib/conteudo";
 
-const maeAdulta = imagem("personagens", "mae-de-sara-adulta.png");
-const maeCrianca = imagem("personagens", "mae-de-sara-crianca.png");
-const sara = imagem("personagens", "sara.png");
+const maeAdulta = imagem("personagens", "mae-de-sara-adulta.webp");
+const maeCrianca = imagem("personagens", "mae-de-sara-crianca.webp");
+const gisele = imagem("autora", "gisele.webp");
+const sara = imagem("personagens", "sara.webp");
 
 const paragrafos = (t: string, tirar: string[]) =>
   (t || "").split("\n").map((l) => l.trim()).filter((l) => l && !tirar.includes(l) && !l.startsWith("©"));
-const autora = paragrafos(textos["a-autora"], ["A Autora"]);
+// Texto novo mandado pelo Drive ("Textos do site/Autora") entra inteiro; o antigo vem dividido em duas partes
+const novo = textos["autora-drive"];
+const autora = paragrafos(novo || textos["a-autora"], ["A Autora"]);
 const colecao = paragrafos(textos["colecao"], ["Coleção", "Como Surgiu a Coleção", "Por Gisele Gama"]);
 // Infância e estudos (até começar a dar aulas) com a mãe da Sara criança; o resto com a mãe adulta
-const infancia = autora.slice(1, 4);
-const carreira = autora.slice(4);
+const infancia = novo ? [] : autora.slice(1, 4);
+const carreira = autora.slice(novo ? 1 : 4);
+const press = presskit as { titulo: string; arquivo: string }[];
 const materias = midia.filter((m) => m.url).slice(0, 12);
 ---
 <Base titulo="A Autora | Sara e Sua Turma" descricao="Gisele Gama, professora e autora da coleção Sara e Sua Turma.">
@@ -27,13 +32,14 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
         <p class="cab-autora__frase">{autora[0]}</p>
       </div>
       <figure class="retrato">
-        {maeAdulta && <Image src={maeAdulta} alt="A mãe da Sara, personagem que representa a autora" width={380} densities={[1, 1.5]} loading="eager" />}
+        {gisele && <Image src={gisele} alt="Gisele Gama" width={380} densities={[1, 1.5]} loading="eager" class="retrato__foto" />}
+        {!gisele && maeAdulta && <Image src={maeAdulta} alt="A mãe da Sara, personagem que representa a autora" width={380} densities={[1, 1.5]} loading="eager" />}
         <figcaption>Na coleção, a Gisele é a mãe da Sara.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section class="parte">
+  {infancia.length > 0 && <section class="parte">
     <div class="wrap parte__grade">
       <figure class="parte__figura">
         {maeCrianca && <Image src={maeCrianca} alt="A mãe da Sara quando criança" width={260} densities={[1, 2]} />}
@@ -44,7 +50,7 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
         {infancia.map((p) => <p>{p}</p>)}
       </div>
     </div>
-  </section>
+  </section>}
 
   <section class="parte parte--creme">
     <div class="wrap parte__grade parte__grade--inverso">
@@ -79,13 +85,15 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
     <section class="wrap midia">
       <div class="midia__cab">
         {maeAdulta && <Image src={maeAdulta} alt="" width={120} densities={[1, 2]} class="redonda redonda--rosa midia__rosto" />}
-        <h2>A autora e a Sara na mídia</h2>
+        <h2>Sara na mídia</h2>
       </div>
       <ul>
         {materias.map((m) => (
           <li><a href={m.url} target="_blank" rel="noopener"><span class="rotulo">{m.veiculo}</span>{m.titulo}</a></li>
         ))}
       </ul>
+      {press.length > 0 && <p class="midia__kit"><b>Press kit:</b>{press.map((p) => <Fragment> <a href={`/arquivos/presskit/${p.arquivo}`} download>{p.titulo}</a></Fragment>)}</p>}
+      {press.length === 0 && <p class="midia__kit"><b>Press kit:</b> fotos, textos e logos para a imprensa, em breve aqui. Precisa agora? <a href={`mailto:${CONTATO}?subject=Press%20kit`}>Fale com a gente</a>.</p>}
     </section>
   )}
 </Base>
@@ -98,6 +106,7 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
   .retrato { margin: 0; display: grid; justify-items: center; gap: 14px; }
   .retrato img { width: min(340px, 100%); background: var(--amarelo); border: var(--borda); border-radius: 50%; padding: 16px; box-shadow: 0 10px 0 var(--noite); }
   figcaption { font: 800 17px/1.25 var(--display); text-align: center; max-width: 24ch; }
+  .retrato .retrato__foto { padding: 0; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 34px; }
   .retrato figcaption { background: #fff; color: var(--noite); border: 3px solid var(--noite); border-radius: 999px; padding: 6px 16px; max-width: none; }
 
   .parte { padding: clamp(46px, 6vw, 90px) 0; border-bottom: var(--borda); }
@@ -125,6 +134,8 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
   .midia ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
   .midia a { display: grid; gap: 6px; height: 100%; padding: 18px 20px; background: #fff; border: var(--borda); border-radius: 22px; box-shadow: var(--pulo); text-decoration: none; font: 700 17px/1.3 var(--texto); transition: transform .3s var(--mola); }
   .midia a:hover { transform: translateY(-5px) rotate(-1deg); }
+  .midia__kit { margin-top: 26px; padding: 18px 22px; background: var(--amarelo); border: var(--borda); border-radius: 22px; font-weight: 600; }
+  .midia__kit a { display: inline; padding: 0; background: none; border: 0; box-shadow: none; text-decoration: underline; }
   .midia .rotulo { color: var(--roxo); font-size: 13px; }
 
   @media (max-width: 860px) {

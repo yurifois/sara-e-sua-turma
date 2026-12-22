@@ -95,6 +95,21 @@ if (PLANILHA) {
 cpSync(join(local, "loja-umlivro.json"), join(dados, "loja-umlivro.json"));
 cpSync(join(local, "drive", "loja"), join(imagens, "loja"), { recursive: true });
 cpSync(join(local, "perguntas.json"), join(dados, "perguntas.json"));
+for (const f of ["playlists.json", "projetos.json", "parceiros.json", "imprimir.json"]) cpSync(join(local, f), join(dados, f));
+cpSync(join(local, "drive-indice.json"), join(dados, "drive-indice.json"));
+for (const f of ["traducoes.json", "presskit.json"]) writeFileSync(join(dados, f), "[]");
+// Material gratuito das crianças e vídeos: arquivos servidos como estão
+const publicos = join(raiz, "public", "arquivos");
+rmSync(publicos, { recursive: true, force: true });
+for (const pasta of ["imprimir", "videos"]) {
+  cpSync(join(local, "drive", pasta), join(publicos, pasta), { recursive: true });
+}
+
+// O Drive como painel: aplica o que mudou na pasta compartilhada (scripts/drive.mjs)
+if (process.env.PUBLIC_DRIVE_API && process.env.DRIVE_SEGREDO) {
+  const { aplicarDrive } = await import("./drive.mjs");
+  await aplicarDrive({ url: process.env.PUBLIC_DRIVE_API, segredo: process.env.DRIVE_SEGREDO, dados, imagens, publicos, lerCsv });
+}
 
 // Painel em modo demonstração (só com --demo; nunca vai para o site publicado)
 rmSync(demo, { recursive: true, force: true });
