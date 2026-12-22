@@ -13,11 +13,12 @@ const playlists = await playlistsDoCanal("crianca");
     <div class="wrap pagina-tv__grade">
       <div class="pagina-tv__lado">
         <h1>TV da Sara</h1>
-        <a class="botao botao--amarelo" href={`https://www.youtube.com/channel/${CANAL_ID}?sub_confirmation=1`} target="_blank" rel="noopener">Inscreva-se no canal</a>
         <SaraPoltrona class="pagina-tv__sara" />
       </div>
       <div class="pagina-tv__tv">
-        <TV lista={lista} playlists={playlists} />
+        <TV lista={lista} playlists={playlists}>
+          <a slot="selo" class="botao inscreva" href={`https://www.youtube.com/channel/${CANAL_ID}?sub_confirmation=1`} target="_blank" rel="noopener">Inscreva-se no canal</a>
+        </TV>
       </div>
     </div>
   </section>
@@ -34,12 +35,16 @@ const playlists = await playlistsDoCanal("crianca");
   /* Topo do site + antenas + moldura + painel + pés + respiro */
   .pagina-tv__tv { --tv-folga: calc(var(--topo) + 250px); min-width: 0; }
   .pagina-tv__tv :global(.tv__lista) { margin-left: calc(-1 * (var(--lado) + var(--vao))); }
+  /* Selo vermelho na diagonal, preso no canto da moldura (sem cobrir o vídeo) */
+  .inscreva { position: absolute; z-index: 3; left: clamp(-64px, -4vw, -20px); top: 36px; background: #f00; color: #fff; font-size: 20px; transform: rotate(-13deg); }
+  .inscreva:hover { transform: rotate(-9deg) scale(1.07); }
+  .inscreva:active { transform: rotate(-13deg) translateY(4px); }
   @media (max-width: 900px) {
     .pagina-tv__grade { grid-template-columns: 1fr; }
     .pagina-tv__lado { display: grid; grid-template-columns: 1fr 130px; padding-top: 6px; justify-items: start; text-align: left; gap: 8px 12px; align-items: center; }
-    .pagina-tv__lado h1 { font-size: 40px; align-self: end; }
-    .pagina-tv__lado .botao { grid-row: 2; align-self: start; min-height: 48px; padding: 0 18px; font-size: 16px; }
-    .pagina-tv__lado :global(.pagina-tv__sara) { grid-column: 2; grid-row: 1 / 3; width: 130px; }
+    .pagina-tv__lado h1 { font-size: 40px; }
+    .inscreva { left: -8px; top: 26px; min-height: 44px; padding: 0 16px; font-size: 15px; transform: rotate(-9deg); }
+    .pagina-tv__lado :global(.pagina-tv__sara) { grid-column: 2; grid-row: 1; width: 130px; }
     .pagina-tv__tv { --tv-folga: calc(var(--topo) + 220px); }
     .pagina-tv__tv :global(.tv__lista) { margin-left: 0; }
   }

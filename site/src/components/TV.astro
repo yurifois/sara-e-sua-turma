@@ -13,6 +13,7 @@ const capa = lista[0];
 <div class="tv" data-tv data-playlist={CANAL_PLAYLIST}>
   <div class="tv__aparelho">
   <div class="tv__antenas" aria-hidden="true"><span></span><span></span></div>
+  <slot name="selo" />
   <div class="tv__caixa">
     <div class="tv__tela">
       <div class="tv__player" data-player></div>
@@ -141,7 +142,7 @@ const capa = lista[0];
   .tv { --madeira: var(--noite); position: relative; }
   .oculto { display: none !important; }
   /* O aparelho cabe inteiro na altura da tela: a página diz quanto espaço vertical já está ocupado (--tv-folga) */
-  .tv__aparelho { width: min(100%, calc((100svh - var(--tv-folga, 330px)) * 16 / 9 + 60px)); margin: 0 auto; }
+  .tv__aparelho { position: relative; width: min(100%, calc((100svh - var(--tv-folga, 330px)) * 16 / 9 + 60px)); margin: 0 auto; }
   .tv__antenas { position: relative; height: 70px; width: 200px; margin: 0 auto -6px; }
   .tv__antenas span { position: absolute; bottom: 0; left: 50%; width: 8px; height: 90px; background: var(--noite); border-radius: 8px; transform-origin: bottom center; }
   .tv__antenas span:first-child { transform: translateX(-50%) rotate(-32deg); }

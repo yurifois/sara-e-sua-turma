@@ -55,16 +55,16 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
 <dialog class="cadastro" data-cadastro data-contato={CONTATO} aria-labelledby="cadastro-titulo">
   <button type="button" class="cadastro__fechar" data-fechar aria-label="Fechar">×</button>
   <h2 id="cadastro-titulo">Cadastro do professor</h2>
-  <p>O material é gratuito. Preencha uma vez e baixe o que precisar neste aparelho.</p>
+  <p>O material é gratuito e não tem senha. Preencha uma vez e baixe o que precisar neste aparelho.</p>
   <p class="cadastro__pedido" data-pedido></p>
   <form class="form">
     <label class="form__meio">Nome<input name="nome" required maxlength="120" autocomplete="name" /></label>
-    <label class="form__meio">E-mail<input name="email" type="email" required maxlength="160" autocomplete="email" /></label>
+    <label class="form__meio">Telefone ou WhatsApp, com DDD<input name="telefone" type="tel" required minlength="10" maxlength="40" autocomplete="tel" /></label>
     <label class="form__meio">Escola<input name="escola" required maxlength="160" autocomplete="organization" /></label>
-    <label class="form__meio">Cidade e estado<input name="cidade" required maxlength="100" /></label>
+    <label class="form__meio">E-mail (se quiser)<input name="email" type="email" maxlength="160" autocomplete="email" /></label>
     <label class="form__mel" aria-hidden="true">Não preencha<input name="site" tabindex="-1" autocomplete="off" /></label>
     <label class="form__tudo form__aceite"><input type="checkbox" name="aceite" value="sim" required /><span>Concordo com o uso destes dados para liberar o material. <a href="/privacidade" target="_blank">Privacidade</a></span></label>
-    <label class="form__tudo form__aceite"><input type="checkbox" name="novidades" value="sim" /><span>Quero receber novidades da coleção por e-mail.</span></label>
+    <label class="form__tudo form__aceite"><input type="checkbox" name="novidades" value="sim" /><span>Quero receber novidades da coleção.</span></label>
     <button class="botao botao--rosa" type="submit">Baixar material</button>
     <p class="form__aviso form__tudo" data-aviso role="status"></p>
   </form>
@@ -124,14 +124,14 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
     const d = lerForm(form);
     if (!conectado) {
       porEmail(janela.dataset.contato!, `Material do professor: ${pedido!.titulo}`, [
-        ["Material", `${pedido!.doc}, ${pedido!.titulo}`], ["Nome", d.nome], ["E-mail", d.email], ["Escola", d.escola], ["Cidade", d.cidade],
+        ["Material", `${pedido!.doc}, ${pedido!.titulo}`], ["Nome", d.nome], ["Telefone", d.telefone], ["Escola", d.escola], ["E-mail", d.email],
         ["Quero receber novidades", d.novidades]]);
       aviso.textContent = `Abrimos o seu e-mail com o pedido pronto: é só enviar. Se nada abriu, escreva para ${janela.dataset.contato}.`;
       return;
     }
     enviar.disabled = true; aviso.textContent = "Um instante…";
     try {
-      const { passe } = await chamar<{ passe: string }>({ acao: "cadastro", ...d });
+      const { passe } = await chamar<{ passe: string }>({ acao: "cadastro", ...d, material: `${pedido!.titulo}: ${pedido!.doc}` });
       guardarPasse(passe); janela.close(); baixar(passe);
     } catch (err) { aviso.textContent = (err as Error).message; }
     enviar.disabled = false;

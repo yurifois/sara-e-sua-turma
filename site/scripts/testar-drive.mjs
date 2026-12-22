@@ -31,7 +31,10 @@ function docx(linhas) {
 const foto = JSON.parse(readFileSync(join(conteudo, "drive-indice.json"), "utf8"));
 const PASTA = "application/vnd.google-apps.folder", PDF = "application/pdf", DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const nos = new Map([["raiz", { id: "raiz", name: "raiz", mimeType: PASTA, parents: ["fora"] }], ["fora", { id: "fora", name: "x", mimeType: PASTA, parents: [] }]]);
+nos.set("extra", { id: "extra", name: "extra", mimeType: PASTA, parents: ["fora"] });
 const pastas = new Map([["", "raiz"]]);
+// As pastas novas moram numa segunda raiz
+for (const n of ["Parceiros", "Press kit", "Autora", "Textos do site", "Cadastros do site"]) { nos.set(`x-${n}`, { id: `x-${n}`, name: n, mimeType: PASTA, parents: ["extra"] }); pastas.set(n, `x-${n}`); }
 const pasta = (cam) => {
   if (pastas.has(cam)) return pastas.get(cam);
   const i = cam.lastIndexOf("/"), pai = pasta(i < 0 ? "" : cam.slice(0, i)), id = `p${nos.size}`;
@@ -65,8 +68,8 @@ por("Autora", "Gisele.jpg", "image/jpeg", boneco, HOJE);
 const deFora = (nos.set("espiao", { id: "espiao", name: "Particular.pdf", mimeType: PDF, parents: ["fora"], size: "9", dados: pdfNovo }), "espiao");
 
 /* ---- o Google simulado ---- */
-const props = new Map([["RAIZ_ID", "raiz"], ["DEPLOY_HOOK", "https://hook.test/x"], ["EMAIL_CONTATO", "equipe@exemplo.test"]]);
-const planilha = { Professores: [], Escolas: [] }, emails = [], hooks = [], cache = new Map(); let consultas = 0;
+const props = new Map([["RAIZ_ID", "raiz, extra"], ["PLANILHA_ID", "s"], ["DEPLOY_HOOK", "https://hook.test/x"], ["EMAIL_CONTATO", "equipe@exemplo.test"]]);
+const planilha = {}, emails = [], hooks = [], cache = new Map(); let consultas = 0;
 const aba = (n) => ({ setName(x) { this.n = x; return this; }, n, appendRow(l) { planilha[this.n].push(l); return this; } });
 const google = {
   console: { error() {} }, Date, JSON, Map, Math, Number, String, Object, Error,
@@ -78,7 +81,7 @@ const google = {
     computeDigest: (_, t) => createHash("sha256").update(t).digest(), computeHmacSha256Signature: (t, k) => createHmac("sha256", k).update(t).digest(), DigestAlgorithm: {}, Charset: {},
   },
   ScriptApp: { getOAuthToken: () => "t", getProjectTriggers: () => [], deleteTrigger() {}, newTrigger: () => ({ timeBased() { return this; }, everyMinutes() { return this; }, atHour() { return this; }, everyDays() { return this; }, create() {} }) },
-  SpreadsheetApp: { create: () => ({ getId: () => "s", getSheets: () => [aba("Professores")], insertSheet: aba }), openById: () => ({ getSheetByName: aba }) },
+  SpreadsheetApp: { openById: () => ({ getSheetByName: (n) => (n in planilha ? aba(n) : null), insertSheet: (n) => { planilha[n] = []; return aba(n); } }) },
   MailApp: { sendEmail: (m) => emails.push(m) },
   ContentService: { MimeType: {}, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
   UrlFetchApp: { fetch: (u) => { if (u.includes("hook.test")) { hooks.push(u); return { getResponseCode: () => 201 }; } return { getContent: () => nos.get(u.match(/files\/([^/?]+)/)[1]).dados }; } },
@@ -97,6 +100,8 @@ const chamar = (d) => JSON.parse(google.doPost({ postData: { contents: JSON.stri
 /* ---- instalação e vigia ---- */
 google.instalar(); const segredo = props.get("SEGREDO");
 google.vigiar(); assert.equal(hooks.length, 0, "nada mudou: não publica");
+const cadastros = por("Cadastros do site", "Cadastros", "application/vnd.google-apps.spreadsheet", null, HOJE); google.vigiar(); google.vigiar(); assert.equal(hooks.length, 0, "cadastro novo não publica");
+assert.match(chamar({ acao: "arquivo", segredo, id: cadastros }).erro, /fora da pasta/);
 por("Personagens", "Mais Um.jpg", "image/jpeg", boneco, HOJE);
 google.vigiar(); assert.equal(hooks.length, 0, "acabou de mudar: espera"); google.vigiar(); assert.equal(hooks.length, 1, "parou de mudar: publica"); google.vigiar(); assert.equal(hooks.length, 1);
 
@@ -106,10 +111,11 @@ assert.match(chamar({ acao: "arquivo", segredo, id: deFora }).erro, /fora da pas
 assert.equal(chamar({ acao: "constructor" }).ok, false); assert.equal(google.doPost({}).t.includes('"ok":false'), true);
 const pedido = { lingua: "pt", titulo: "O livro que chegou hoje", tipo: "atividades" };
 assert.equal(chamar({ acao: "baixar", ...pedido }).codigo, "passe"); assert.equal(chamar({ acao: "baixar", passe: `a.${Date.now() + 1e9}.b`, ...pedido }).codigo, "passe");
-const prof = { nome: "=HYPERLINK(1)", email: "prof@escola.test", escola: "Escola", cidade: "Recife/PE", aceite: "sim" };
+const prof = { nome: "=HYPERLINK(1)", email: "prof@escola.test", escola: "Escola", telefone: "+55 (81) 99999-0000", material: "A cilada: Gabarito", aceite: "sim" };
+assert.match(chamar({ acao: "cadastro", ...prof, telefone: "123" }).erro, /telefone/);
 assert.match(chamar({ acao: "cadastro", ...prof, aceite: "" }).erro, /concorda/); assert.match(chamar({ acao: "cadastro", ...prof, email: "a@b" }).erro, /e-mail/); assert.equal(chamar({ acao: "cadastro", ...prof, site: "x" }).ok, false);
 const { passe } = chamar({ acao: "cadastro", ...prof });
-assert.equal(planilha.Professores.at(-1)[1], "'=HYPERLINK(1)"); assert.equal(planilha.Professores.at(-1)[6], "não");
+assert.equal(planilha.Professores.at(-1)[1], "'=HYPERLINK(1)"); assert.deepEqual([...planilha.Professores.at(-1)].slice(2), ["'+55 (81) 99999-0000", "Escola", "prof@escola.test", "A cilada: Gabarito", "sim", "não"]); assert.equal(chamar({ acao: "cadastro", ...prof, email: "" }).ok, true);
 assert.equal(Buffer.from(chamar({ acao: "baixar", passe, ...pedido }).pdf, "base64").toString(), String(pdfNovo));
 assert.equal(chamar({ acao: "baixar", passe, ...pedido, tipo: "gabarito" }).ok, false); assert.equal(chamar({ acao: "baixar", passe, ...pedido, titulo: "../Personagens" }).ok, false);
 let r; for (let i = 0; i < 61; i++) r = chamar({ acao: "baixar", passe, ...pedido }); assert.match(r.erro, /Muitos/);

@@ -15,21 +15,26 @@ const P = PropertiesService.getScriptProperties();
 const PASTA = 'application/vnd.google-apps.folder';
 const DOCUMENTO = 'application/vnd.google-apps.document';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+// Pasta da planilha de cadastros: fica fora do site (senão cada cadastro novo mandaria publicar de novo)
+const FORA_DO_SITE = 'Cadastros do site';
+const ABAS = {
+  Professores: ['Data', 'Nome', 'Telefone', 'Escola', 'E-mail', 'Primeiro material', 'Aceitou o uso dos dados', 'Quer novidades'],
+  Escolas: ['Data', 'Nome', 'Escola', 'E-mail', 'Telefone', 'Cidade', 'Estado', 'Alunos', 'Projeto', 'Mensagem', 'Aceitou o uso dos dados'],
+};
 const DIAS_DO_PASSE = 180;
 const LINGUAS = new Map([['pt', 'português'], ['es', 'espanhol'], ['en', 'inglês'], ['fr', 'francês'], ['de', 'alemão']]);
 
 /* ---------------------------------------------------------------- Instalação */
 
-/** Rodar uma vez. Antes, preencher RAIZ_ID, DEPLOY_HOOK e EMAIL_CONTATO nas Propriedades do script. */
+/**
+ * Rodar uma vez. Antes, preencher nas Propriedades do script:
+ * RAIZ_ID (uma ou mais pastas, separadas por vírgula), PLANILHA_ID, DEPLOY_HOOK e EMAIL_CONTATO.
+ */
 function instalar() {
-  ['RAIZ_ID', 'DEPLOY_HOOK', 'EMAIL_CONTATO'].forEach((k) => { if (!P.getProperty(k)) throw new Error('Falta a propriedade ' + k); });
+  ['RAIZ_ID', 'PLANILHA_ID', 'DEPLOY_HOOK', 'EMAIL_CONTATO'].forEach((k) => { if (!P.getProperty(k)) throw new Error('Falta a propriedade ' + k); });
   ['SEGREDO', 'CHAVE_PASSE'].forEach((k) => { if (!P.getProperty(k)) P.setProperty(k, Utilities.getUuid() + Utilities.getUuid()); });
-  if (!P.getProperty('PLANILHA_ID')) {
-    const s = SpreadsheetApp.create('Site Sara e Sua Turma: cadastros e pedidos');
-    s.getSheets()[0].setName('Professores').appendRow(['Data', 'Nome', 'E-mail', 'Escola', 'Cidade', 'Aceitou o uso dos dados', 'Quer novidades']);
-    s.insertSheet('Escolas').appendRow(['Data', 'Nome', 'Escola', 'E-mail', 'Telefone', 'Cidade', 'Estado', 'Alunos', 'Projeto', 'Mensagem', 'Aceitou o uso dos dados']);
-    P.setProperty('PLANILHA_ID', s.getId());
-  }
+  const s = SpreadsheetApp.openById(P.getProperty('PLANILHA_ID'));
+  Object.keys(ABAS).forEach((nome) => { if (!s.getSheetByName(nome)) s.insertSheet(nome).appendRow(ABAS[nome]); });
   P.setProperty('PUBLICADO', assinatura_(listar_()));
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('vigiar').timeBased().everyMinutes(10).create();
@@ -53,10 +58,12 @@ function publicar() {
   if (r.getResponseCode() >= 300) throw new Error('A Vercel não aceitou o pedido de publicação: ' + r.getResponseCode());
 }
 
-/** Todos os arquivos da pasta, com o caminho. Pergunta por até 40 pastas de uma vez (são mais de 100). */
+const raizes_ = () => P.getProperty('RAIZ_ID').split(',').map((s) => s.trim()).filter(Boolean);
+
+/** Todos os arquivos das pastas do site, com o caminho. Pergunta por até 40 pastas de uma vez (são mais de 100). */
 function listar_(so) {
   const arquivos = [];
-  let nivel = [{ id: P.getProperty('RAIZ_ID'), cam: '' }];
+  let nivel = raizes_().map((id) => ({ id: id, cam: '' }));
   for (let fundo = 0; nivel.length && fundo < 6; fundo++) {
     const proximo = [];
     for (let i = 0; i < nivel.length; i += 40) {
@@ -76,7 +83,7 @@ function listar_(so) {
           const nome = f.name.normalize('NFC');
           if (f.mimeType === PASTA) {
             const cam = camDe[pai] ? camDe[pai] + '/' + nome : nome;
-            if (!so || cam.split('/')[0] === so) proximo.push({ id: f.id, cam: cam });
+            if (cam !== FORA_DO_SITE && (!so || cam.split('/')[0] === so)) proximo.push({ id: f.id, cam: cam });
           } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: f.modifiedTime, md5: f.md5Checksum || '', tam: Number(f.size || 0) });
         });
         pagina = r.nextPageToken;
@@ -120,19 +127,20 @@ function indice_(d) { soMontagem_(d); return { arquivos: listar_() }; }
 
 function arquivo_(d) {
   soMontagem_(d);
-  const f = Drive.Files.get(String(d.id), { fields: 'id,mimeType,parents', supportsAllDrives: true });
+  const f = Drive.Files.get(String(d.id), { fields: 'id,name,mimeType,parents', supportsAllDrives: true });
   if (!naPasta_(f)) throw aviso_('Arquivo fora da pasta do site.');
   return { dados: Utilities.base64Encode(bytes_(f.id, f.mimeType)) };
 }
 
 /** Sobe de pasta em pasta até a raiz do site. */
 function naPasta_(f) {
-  const raiz = P.getProperty('RAIZ_ID');
+  const raizes = raizes_();
   for (let i = 0; f && i < 7; i++) {
     const pai = (f.parents || [])[0];
     if (!pai) return false;
-    if (pai === raiz) return true;
-    f = Drive.Files.get(pai, { fields: 'id,parents', supportsAllDrives: true });
+    if (raizes.includes(pai)) return true;
+    f = Drive.Files.get(pai, { fields: 'id,name,parents', supportsAllDrives: true });
+    if (f.name === FORA_DO_SITE) return false; // os cadastros nunca saem por aqui
   }
   return false;
 }
@@ -147,10 +155,11 @@ function bytes_(id, tipo) {
 
 function cadastro_(d) {
   robo_(d);
-  const nome = campo_(d.nome, 120, 'o nome'), email = email_(d.email), escola = campo_(d.escola, 160, 'a escola'), cidade = campo_(d.cidade, 100, 'a cidade');
+  const nome = campo_(d.nome, 120, 'o nome'), tel = telefone_(d.telefone), escola = campo_(d.escola, 160, 'a escola');
+  const email = d.email ? email_(d.email) : '';
   if (d.aceite !== 'sim') throw aviso_('Marque que concorda com o uso dos dados.');
   limite_('cadastros', 200);
-  guardar_('Professores', [new Date(), nome, email, escola, cidade, 'sim', d.novidades === 'sim' ? 'sim' : 'não']);
+  guardar_('Professores', [new Date(), nome, tel, escola, email, corta_(d.material, 160), 'sim', d.novidades === 'sim' ? 'sim' : 'não']);
   return { passe: criarPasse_() };
 }
 
@@ -217,6 +226,11 @@ function campo_(v, max, qual) { const t = corta_(v, max); if (!t) throw aviso_('
 function email_(v) {
   const t = corta_(v, 160);
   if (!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]{2,}$/.test(t)) throw aviso_('Confira o e-mail.');
+  return t;
+}
+function telefone_(v) {
+  const t = corta_(v, 40);
+  if (t.replace(/\D/g, '').length < 10) throw aviso_('Confira o telefone, com DDD.');
   return t;
 }
 function guardar_(aba, linha) {
