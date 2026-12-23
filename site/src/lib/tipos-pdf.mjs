@@ -14,7 +14,9 @@ const limpo = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerC
  */
 export function classificar(titulo, arquivo) {
   if (!/\.pdf$/i.test(arquivo)) return null;
-  const n = limpo(arquivo.replace(/\.pdf$/i, ""));
+  let n = limpo(arquivo.replace(/\.pdf$/i, ""));
+  // "El_intruso_profesor": tira o título do livro da frente
+  if (n.startsWith(limpo(titulo) + " ")) n = n.slice(limpo(titulo).length + 1);
   // Caderno de outro livro guardado na pasta errada: não oferece
   if (n.includes("sara vai ao japao") && !limpo(titulo).includes("japao")) return null;
   if (/\bextra\b/.test(n)) return "extra";
