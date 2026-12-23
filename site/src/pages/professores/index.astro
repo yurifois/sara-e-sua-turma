@@ -4,7 +4,7 @@
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import FormEscola from "../../components/FormEscola.astro";
-import { livros, traducoes, imagem } from "../../lib/conteudo";
+import { livros, traducoes, imagem, autoraCurta } from "../../lib/conteudo";
 import { kits } from "../../lib/materiais";
 import { playlistsDoCanal } from "../../lib/canal";
 import projetos from "../../data/projetos.json";
@@ -133,7 +133,8 @@ const conversas = [
     <div class="wrap autora-link">
       {mae && <Image src={mae} alt="A mãe da Sara, personagem que representa a autora" width={160} densities={[1, 2]} class="autora-link__rosto" />}
       <h2>Quem escreve a coleção</h2>
-      <p>Gisele Gama é professora, autora e consultora em educação, com mestrado na PUC-Rio e doutorado na UFRJ. Na coleção, ela é a mãe da Sara.</p>
+      {(autoraCurta.length ? autoraCurta : ["Gisele Gama é professora, autora e consultora em educação, com mestrado na PUC-Rio e doutorado na UFRJ."]).map((t) => <p>{t}</p>)}
+      <p>Na coleção, ela é a mãe da Sara.</p>
       <a class="botao botao--roxo" href="/autora">Conhecer a autora</a>
     </div>
   </section>
@@ -204,7 +205,7 @@ const conversas = [
   .autora-link { display: grid; gap: 16px; justify-items: start; }
   .autora-link__rosto { width: 150px; background: var(--rosa); border: var(--borda); border-radius: 50%; padding: 8px; box-shadow: var(--pulo); }
   .autora-link h2 { margin-bottom: 0; }
-  .autora-link p { font-size: 19px; max-width: 50ch; }
+  .autora-link p { font-size: 19px; max-width: 62ch; }
 
   @media (max-width: 1000px) {
     .prof__grade, .projetos, .leve { grid-template-columns: 1fr; }

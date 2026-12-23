@@ -1,4 +1,4 @@
-// Lê os parágrafos de um .docx (é um zip com um XML dentro), sem biblioteca.
+// Lê os parágrafos de um .docx e as linhas de um .xlsx (são zips com XML dentro), sem biblioteca.
 import { inflateRawSync } from "node:zlib";
 
 function abrirZip(b, nome) {
@@ -31,9 +31,27 @@ export function paragrafos(buffer) {
   });
 }
 
+/** Primeira aba de um .xlsx. @returns {string[][]} */
+export function linhas(buffer) {
+  const juntar = (x) => [...x.matchAll(/<(?:\w+:)?t(?: [^>]*)?>([^<]*)</g)].map((m) => texto(m[1])).join("");
+  let comuns = [];
+  try { comuns = [...abrirZip(buffer, "xl/sharedStrings.xml").toString("utf8").matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map((m) => juntar(m[1])); } catch { /* planilha sem textos repetidos */ }
+  const xml = abrirZip(buffer, "xl/worksheets/sheet1.xml").toString("utf8");
+  return [...xml.matchAll(/<(?:\w+:)?row\b[^>]*>([\s\S]*?)<\/(?:\w+:)?row>/g)].map(([, r]) => {
+    const l = [];
+    for (const [, a, b = ""] of r.matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
+      const col = [...(a.match(/\br="([A-Z]+)/)?.[1] ?? "")].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1;
+      const v = texto(b.match(/<(?:\w+:)?v>([^<]*)</)?.[1] ?? "");
+      l[col < 0 ? l.length : col] = (/\bt="s"/.test(a) ? comuns[Number(v)] ?? "" : /\bt="inlineStr"/.test(a) ? juntar(b) : v).replace(/\s+/g, " ").trim();
+    }
+    return Array.from(l, (x) => x ?? "");
+  });
+}
+
 /**
  * Separa um documento em blocos: o nome numa linha, o texto embaixo (ou "Nome: texto" na mesma linha).
- * Uma linha abre um bloco quando é um nome conhecido ou quando está com estilo de título.
+ * Uma linha abre um bloco quando é um nome conhecido, quando está com estilo de título ou quando o texto
+ * repete o nome ("Poliana: Poliana gosta de cantar"): assim quem é novo não entra no texto do anterior.
  */
 export function blocos(ps, conhecidos, chave) {
   const nomes = new Set(conhecidos.map(chave));
@@ -41,7 +59,7 @@ export function blocos(ps, conhecidos, chave) {
   for (const p of ps) {
     const [, antes, depois] = p.texto.match(/^([^:–]{2,60})\s*[:–]\s+(.+)$/) || [];
     if (nomes.has(chave(p.texto)) || (p.titulo && !(antes && nomes.has(chave(antes))))) lista.push({ nome: p.texto, texto: [] });
-    else if (antes && nomes.has(chave(antes))) lista.push({ nome: antes.trim(), texto: [depois] });
+    else if (antes && (nomes.has(chave(antes)) || depois.includes(antes))) lista.push({ nome: antes.trim(), texto: [depois] });
     else lista.at(-1)?.texto.push(p.texto);
   }
   return lista.map((b) => ({ nome: b.nome, texto: b.texto.join("\n") })).filter((b) => b.texto);

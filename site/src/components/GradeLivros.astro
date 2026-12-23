@@ -23,10 +23,11 @@ const limpo = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\
     </li>
   ))}
   {traducoes.map((l, i) => {
-    const Caixa = l.link ? "a" : "div";
+    const Caixa = l.link || l.resumo ? "a" : "div";
+    const destino = l.resumo ? { href: `/livros/${l.id}` } : l.link ? { href: l.link, target: "_blank", rel: "noopener" } : {};
     return (
-      <li class={`livro livro--${cores[i % cores.length]}`} style={`--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`} data-busca={limpo(l.titulo)} data-lingua={l.lingua} hidden>
-        <Caixa class="livro__caixa" {...(l.link ? { href: l.link, target: "_blank", rel: "noopener" } : {})}>
+      <li class={`livro livro--${cores[i % cores.length]}`} style={`--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`} data-busca={limpo(`${l.titulo} ${l.resumo}`)} data-lingua={l.lingua} hidden>
+        <Caixa class="livro__caixa" {...destino}>
           <span class="livro__capa">
             {l.capa ? <Image src={l.capa} alt="" widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, 300px" /> : <span class="livro__sem">{l.titulo}</span>}
           </span>

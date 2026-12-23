@@ -95,7 +95,7 @@ if (PLANILHA) {
 cpSync(join(local, "loja-umlivro.json"), join(dados, "loja-umlivro.json"));
 cpSync(join(local, "drive", "loja"), join(imagens, "loja"), { recursive: true });
 cpSync(join(local, "perguntas.json"), join(dados, "perguntas.json"));
-for (const f of ["playlists.json", "projetos.json", "parceiros.json", "imprimir.json"]) cpSync(join(local, f), join(dados, f));
+for (const f of ["playlists.json", "projetos.json", "parceiros.json", "imprimir.json", "resumos-traducoes.json", "textos-lidos.json"]) cpSync(join(local, f), join(dados, f));
 cpSync(join(local, "drive-indice.json"), join(dados, "drive-indice.json"));
 for (const f of ["traducoes.json", "presskit.json"]) writeFileSync(join(dados, f), "[]");
 // Material gratuito das crianças e vídeos: arquivos servidos como estão

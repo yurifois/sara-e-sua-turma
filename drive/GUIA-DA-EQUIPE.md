@@ -284,6 +284,7 @@ Se estiver tudo certo e mesmo assim não aparecer, me mande uma mensagem com o n
 | Material para imprimir | Materiais infantis para imprimir | Nome do material.pdf |
 | Capa do material para imprimir | Capas materiais infantis | O mesmo nome do PDF, em .jpg |
 | Texto | Textos do site | Personagens, Livros, Projetos, Autora ou Coleção |
+| Resumos dos livros em planilha | Textos do site | Livros.xlsx (outra língua: Livros em espanhol.xlsx). Colunas: Título, Texto, Idade |
 | Foto da Gisele | Autora | Qualquer nome, uma foto só |
 | Logo de parceiro | Parceiros | Nome do parceiro.png |
 | Material para a imprensa | Press kit | Nome que vai aparecer no link |

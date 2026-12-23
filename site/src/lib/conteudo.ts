@@ -7,6 +7,7 @@ import midiaCsv from "../data/midia.csv?raw";
 import videosCsv from "../data/videos.csv?raw";
 import textosJson from "../data/textos.json";
 import traducoesJson from "../data/traducoes.json";
+import resumosJson from "../data/resumos-traducoes.json";
 
 /** CSV simples com aspas (padrão do Google Sheets). */
 function parseCsv(texto: string): Record<string, string>[] {
@@ -69,6 +70,7 @@ export const personagens: Personagem[] = parseCsv(personagensCsv).filter(publica
 export interface Livro {
   id: string; numero: number; titulo: string; resumo: string; linkCompra: string; naLoja: boolean;
   capa?: ImageMetadata; ordem: number; personagens: Personagem[]; revisar: boolean; paginas: string; idioma: string;
+  /** "6 a 10 anos" */ idade: string;
 }
 
 /** Personagens citados pelo nome no resumo (até a coluna "personagens" ser preenchida). */
@@ -101,13 +103,13 @@ const daLoja: Livro[] = loja.filter(ehPortugues).filter((p) => !tirados.has(chav
     id: r?.id || p.id, numero: 0, titulo: p.nome, resumo, linkCompra: p.link, naLoja: true,
     capa: (r?.capa_drive ? imagem("capas", r.arquivo_capa) : undefined) || imagem("loja", p.capa) || (r ? imagem("capas", r.arquivo_capa) : undefined),
     ordem: Number(r?.ordem) || 500, personagens: citados(resumo, r?.personagens || ""),
-    revisar: false, paginas: p.paginas, idioma: "Português",
+    revisar: false, paginas: p.paginas, idioma: "Português", idade: r?.faixa_etaria || "",
   };
 });
 const foraDaLoja: Livro[] = daPlanilha.filter((r) => !porTitulo.has(chave(r.titulo))).map((r) => ({
   id: r.id, numero: 0, titulo: r.titulo, resumo: r.resumo_drive || r.resumo, linkCompra: "", naLoja: false,
   capa: imagem("capas", r.arquivo_capa), ordem: 900 + (Number(r.ordem) || 0),
-  personagens: citados(r.resumo_drive || r.resumo, r.personagens), revisar: false, paginas: "", idioma: "Português",
+  personagens: citados(r.resumo_drive || r.resumo, r.personagens), revisar: false, paginas: "", idioma: "Português", idade: r.faixa_etaria || "",
 }));
 
 export const livros: Livro[] = [...daLoja, ...foraDaLoja]
@@ -127,14 +129,29 @@ const linguaDaLoja = (idioma: string): Lingua =>
   // A loja cadastrou os dois livros em alemão como "Nenhum conteúdo linguístico"
   ?? "de";
 
-/** Livros em outras línguas: aparecem na lista pela bandeira. O link vai direto para a loja. */
-export interface Traducao { titulo: string; link: string; capa?: ImageMetadata; lingua: Lingua }
+/** Livros em outras línguas: aparecem na lista pela bandeira. Com texto, têm página própria; sem texto, o link vai para a loja. */
+export interface Traducao { titulo: string; link: string; capa?: ImageMetadata; lingua: Lingua; id: string; resumo: string; idade: string; paginas: string }
+const semSinais = (s: string) => s.replace(/['’]/g, "");
+export const palavras = (s: string) => new Set(chave(semSinais(s)).split("-").filter((p) => p.length > 2));
+/** De 0 a 1, quanto dois títulos se parecem ("El Saci en el huerto" e "El saci en huerto"). Iguais: 2. */
+export function semelhanca(x: string, y: string) {
+  if (chave(semSinais(x)) === chave(semSinais(y))) return 2;
+  const a = palavras(x), b = palavras(y);
+  return [...a].filter((p) => b.has(p)).length / new Set([...a, ...b]).size;
+}
+const resumosFora = resumosJson as { lingua: Lingua; titulo: string; resumo: string; idade: string }[];
+function comTexto(titulo: string, lingua: Lingua) {
+  const r = resumosFora.filter((x) => x.lingua === lingua).map((x) => ({ x, n: semelhanca(x.titulo, titulo) })).sort((a, b) => b.n - a.n)[0];
+  const ok = r && r.n >= 0.6 ? r.x : undefined;
+  return { id: `${lingua}-${chave(titulo)}`, resumo: ok?.resumo || "", idade: ok?.idade || "" };
+}
 const traducoesLoja: Traducao[] = loja.filter((p) => !ehPortugues(p)).map((p) => ({
-  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa), lingua: linguaDaLoja(p.idioma),
+  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa), lingua: linguaDaLoja(p.idioma), paginas: p.paginas,
+  ...comTexto(p.nome, linguaDaLoja(p.idioma)),
 }));
 // Capas em outra língua que chegaram pelo Drive e ainda não estão na loja (escritas pelo sync)
 const traducoesDrive: Traducao[] = (traducoesJson as { titulo: string; arquivo: string; lingua: Lingua }[]).map((t) => ({
-  titulo: t.titulo, link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua,
+  titulo: t.titulo, link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua, paginas: "", ...comTexto(t.titulo, t.lingua),
 }));
 export const traducoes: Traducao[] = [...traducoesLoja, ...traducoesDrive];
 
@@ -150,6 +167,16 @@ export const videos: Video[] = parseCsv(videosCsv).filter(publicado)
     categoria: r.categoria, ordem: Number(r.ordem) || 999 })).sort(porOrdem);
 
 export const textos = textosJson as Record<string, string>;
+
+/** Apresentação da Gisele (documento "Autora" do Drive). Linhas com "## " são os títulos do documento. */
+const partes = (textos["autora-drive"] || "").split("\n").map((l) => l.trim()).filter(Boolean).reduce((s, l) => {
+  if (l.startsWith("## ")) s.push({ titulo: l.slice(3), paragrafos: [] }); else s.at(-1)!.paragrafos.push(l);
+  return s;
+}, [{ titulo: "", paragrafos: [] }] as { titulo: string; paragrafos: string[] }[]).filter((s) => s.paragrafos.length);
+export const autoraCurta = partes.find((s) => chave(s.titulo) === "versao-curta")?.paragrafos ?? [];
+const longa = partes.filter((s) => chave(s.titulo) !== "versao-curta");
+export const autoraFrase = longa[0]?.paragrafos[0] ?? "";
+export const autoraPartes = longa.map((s, i) => (i ? s : { titulo: "A educadora", paragrafos: s.paragrafos.slice(1) })).filter((s) => s.paragrafos.length);
 export const LOJA = "https://loja.umlivro.com.br/busca?fq=H:6489";
 export const REDES = [
   { nome: "Instagram", url: "https://www.instagram.com/saraeturma/" },

@@ -15,6 +15,8 @@ const P = PropertiesService.getScriptProperties();
 const PASTA = 'application/vnd.google-apps.folder';
 const DOCUMENTO = 'application/vnd.google-apps.document';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const PLANILHA = 'application/vnd.google-apps.spreadsheet';
+const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 // Pasta da planilha de cadastros: fica fora do site (senão cada cadastro novo mandaria publicar de novo)
 const FORA_DO_SITE = 'Cadastros do site';
 const ABAS = {
@@ -98,8 +100,8 @@ function listar_(so) {
 }
 
 function assinatura_(arquivos) {
-  // Arquivo solto fora das pastas (o guia da equipe, por exemplo) não aparece no site: mexer nele não publica nada
-  const t = arquivos.filter((a) => a.cam).map((a) => [a.cam, a.n, a.md5 || a.mod].join('|')).sort().join('\n');
+  // Solto fora das pastas, só contam os textos do site que a equipe deixou ali (o guia, por exemplo, não publica nada)
+  const t = arquivos.filter((a) => a.cam || /personage|livro|cat[aá]logo|autora/i.test(a.n)).map((a) => [a.cam, a.n, a.md5 || a.mod].join('|')).sort().join('\n');
   return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8));
 }
 
@@ -159,7 +161,8 @@ function naPasta_(f) {
 
 function bytes_(id, tipo) {
   const base = 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id);
-  const url = tipo === DOCUMENTO ? base + '/export?mimeType=' + encodeURIComponent(DOCX) : base + '?alt=media&supportsAllDrives=true';
+  const exportar = tipo === DOCUMENTO ? DOCX : tipo === PLANILHA ? XLSX : '';
+  const url = exportar ? base + '/export?mimeType=' + encodeURIComponent(exportar) : base + '?alt=media&supportsAllDrives=true';
   return UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() } }).getContent();
 }
 
@@ -269,11 +272,14 @@ function classificar_(titulo, arquivo) {
   if (n.startsWith(limpo(titulo) + ' ')) n = n.slice(limpo(titulo).length + 1);
   if (n.includes('sara vai ao japao') && !limpo(titulo).includes('japao')) return null;
   if (/\bextra\b/.test(n)) return 'extra';
-  if (/gabarito|solucionario/.test(n)) return 'gabarito';
-  if (/orientac/.test(n)) return 'orientacoes';
+  if (/gabarito|solucionario|answer key|corriges?\b|losung|antwortschlussel/.test(n)) return 'gabarito';
+  if (/orientac|guidelines|orientations? pedagogiques?|(padagogische|didaktische)\w* (hinweise|leitlinien|orientierung)/.test(n)) return 'orientacoes';
   if (/(caderno|cuaderno)( (do|del|de))?( la| el)? (professor|profesor|docente)/.test(n)) return 'professor';
   if (/(caderno|cuaderno).*(atividade|actividad|estudante|estudiante|aluno|alumno)/.test(n)) return 'atividades';
   if (/^\d* ?(professor|profesor|docente)\b/.test(n)) return 'professor';
+  // Inglês, francês e alemão. O do professor vem antes: "Arbeitsheft für Lehrer" é do professor
+  if (/teacher|professeur|enseignant|lehrer|lehrkra/.test(n)) return 'professor';
+  if (/student|activity book|\beleve|cahier d activites|schuler|arbeitsheft|aktivitat|ubungsheft/.test(n)) return 'atividades';
   if (/^\d* ?(estudante|estudiante|aluno|alumno|atividades?|actividad(es)?)\b/.test(n)) return 'atividades';
   return null;
 }

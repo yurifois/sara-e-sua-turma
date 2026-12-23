@@ -20,11 +20,14 @@ export function classificar(titulo, arquivo) {
   // Caderno de outro livro guardado na pasta errada: não oferece
   if (n.includes("sara vai ao japao") && !limpo(titulo).includes("japao")) return null;
   if (/\bextra\b/.test(n)) return "extra";
-  if (/gabarito|solucionario/.test(n)) return "gabarito";
-  if (/orientac/.test(n)) return "orientacoes";
+  if (/gabarito|solucionario|answer key|corriges?\b|losung|antwortschlussel/.test(n)) return "gabarito";
+  if (/orientac|guidelines|orientations? pedagogiques?|(padagogische|didaktische)\w* (hinweise|leitlinien|orientierung)/.test(n)) return "orientacoes";
   if (/(caderno|cuaderno)( (do|del|de))?( la| el)? (professor|profesor|docente)/.test(n)) return "professor";
   if (/(caderno|cuaderno).*(atividade|actividad|estudante|estudiante|aluno|alumno)/.test(n)) return "atividades";
   if (/^\d* ?(professor|profesor|docente)\b/.test(n)) return "professor";
+  // Inglês, francês e alemão. O do professor vem antes: "Arbeitsheft für Lehrer" é do professor
+  if (/teacher|professeur|enseignant|lehrer|lehrkra/.test(n)) return "professor";
+  if (/student|activity book|\beleve|cahier d activites|schuler|arbeitsheft|aktivitat|ubungsheft/.test(n)) return "atividades";
   if (/^\d* ?(estudante|estudiante|aluno|alumno|atividades?|actividad(es)?)\b/.test(n)) return "atividades";
   return null;
 }

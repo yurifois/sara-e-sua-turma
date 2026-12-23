@@ -4,7 +4,7 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import presskit from "../data/presskit.json";
-import { textos, midia, imagem, CONTATO } from "../lib/conteudo";
+import { textos, midia, imagem, CONTATO, autoraFrase, autoraPartes } from "../lib/conteudo";
 
 const maeAdulta = imagem("personagens", "mae-de-sara-adulta.webp");
 const maeCrianca = imagem("personagens", "mae-de-sara-crianca.webp");
@@ -13,13 +13,13 @@ const sara = imagem("personagens", "sara.webp");
 
 const paragrafos = (t: string, tirar: string[]) =>
   (t || "").split("\n").map((l) => l.trim()).filter((l) => l && !tirar.includes(l) && !l.startsWith("©"));
-// Texto novo mandado pelo Drive ("Textos do site/Autora") entra inteiro; o antigo vem dividido em duas partes
-const novo = textos["autora-drive"];
-const autora = paragrafos(novo || textos["a-autora"], ["A Autora"]);
+// A apresentação vem do documento "Autora" do Drive; do texto do site antigo fica a parte da infância
+const antigo = paragrafos(textos["a-autora"], ["A Autora"]);
+const frase = autoraFrase || antigo[0];
 const colecao = paragrafos(textos["colecao"], ["Coleção", "Como Surgiu a Coleção", "Por Gisele Gama"]);
 // Infância e estudos (até começar a dar aulas) com a mãe da Sara criança; o resto com a mãe adulta
-const infancia = novo ? [] : autora.slice(1, 4);
-const carreira = autora.slice(novo ? 1 : 4);
+const infancia = antigo.slice(1, 4);
+const carreira = autoraFrase ? autoraPartes : [{ titulo: "A educadora", paragrafos: antigo.slice(4) }];
 const press = presskit as { titulo: string; arquivo: string }[];
 const materias = midia.filter((m) => m.url).slice(0, 12);
 ---
@@ -29,7 +29,7 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
       <div>
         <p class="rotulo">A autora</p>
         <h1>Gisele Gama</h1>
-        <p class="cab-autora__frase">{autora[0]}</p>
+        <p class="cab-autora__frase">{frase}</p>
       </div>
       <figure class="retrato">
         {gisele && <Image src={gisele} alt="Gisele Gama" width={380} densities={[1, 1.5]} loading="eager" class="retrato__foto" />}
@@ -55,8 +55,7 @@ const materias = midia.filter((m) => m.url).slice(0, 12);
   <section class="parte parte--creme">
     <div class="wrap parte__grade parte__grade--inverso">
       <div class="texto">
-        <h2>A educadora</h2>
-        {carreira.map((p) => <p>{p}</p>)}
+        {carreira.map((s) => <Fragment><h2>{s.titulo}</h2>{s.paragrafos.map((p) => <p>{p}</p>)}</Fragment>)}
       </div>
       <figure class="parte__figura parte__figura--fixa">
         {maeAdulta && <Image src={maeAdulta} alt="" width={340} densities={[1, 1.5]} class="redonda redonda--azul" />}

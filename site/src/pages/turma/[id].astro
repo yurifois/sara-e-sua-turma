@@ -13,6 +13,8 @@ const anterior = personagens[(i - 1 + personagens.length) % personagens.length];
 const proximo = personagens[(i + 1) % personagens.length];
 // A história vem do site antigo com a assinatura "© 2020 Gisele Gama" no fim
 const historia = p.historia.replace(/©.*$/s, "").trim();
+// Os textos novos são a Sara apresentando a turma; os antigos (com a assinatura) falam dela de fora
+const falaDaSara = !!historia && !p.historia.includes("©");
 const nosLivros = livros.filter((l) => l.personagens.some((x) => x.base === p.base)).slice(0, 10);
 const cores = ["amarelo", "rosa", "azul", "verde", "laranja", "roxo"];
 const cor = cores[i % cores.length];
@@ -26,6 +28,7 @@ const cor = cores[i % cores.length];
       <div class="perso__texto">
         <nav class="trilha" aria-label="Você está em"><a href="/turma">A Turma</a><span aria-hidden="true">/</span><span>{p.nome}</span></nav>
         <h1>{p.nome}</h1>
+        {falaDaSara && <p class="rotulo">{p.id === "sara" ? "Oi, galera!" : "A Sara conta"}</p>}
         {historia ? <p class="perso__historia">{historia}</p> : <p class="perso__historia">A história deste personagem está chegando. Volte logo!</p>}
         {historia && <p class="perso__credito">© Gisele Gama</p>}
       </div>

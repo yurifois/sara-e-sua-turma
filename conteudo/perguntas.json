@@ -15,7 +15,7 @@
   { "pergunta": "A Terra gira em volta de quê?", "opcoes": ["Da Lua", "De Marte", "Do Sol"], "certa": 2, "explica": "A Terra leva um ano para dar uma volta completa em torno do Sol." },
   { "pergunta": "Qual das avós da Sara adora o Natal?", "opcoes": ["Vovó Cida", "Vó Zoé", "Tia Dhi"], "certa": 0, "explica": "A Vovó Cida é bondosa, paciente, adora o Natal e passear com a netinha.", "personagem": "vovo-cida" },
   { "pergunta": "Quantos dentes de leite uma criança costuma ter?", "opcoes": ["32", "20", "10"], "certa": 1, "explica": "São 20 dentes de leite. Depois eles caem e nascem os permanentes, como na história do dente da Sara!" },
-  { "pergunta": "O que o João é da Sara?", "opcoes": ["Irmão", "Vizinho", "Primo"], "certa": 2, "explica": "O João é o primo com quem a Sara está sempre conversando. Ele tem 8 anos, igual a ela.", "personagem": "joao" },
+  { "pergunta": "O que o João é da Sara?", "opcoes": ["Irmão", "Vizinho", "Primo"], "certa": 2, "explica": "O João é o primo mais velho da Sara, filho da irmã da mãe dela. Os dois se dão muito bem!", "personagem": "joao" },
   { "pergunta": "Que animal consegue mudar de cor?", "opcoes": ["Camaleão", "Cachorro", "Coelho"], "certa": 0, "explica": "O camaleão muda de cor conforme o ambiente, a temperatura e até o humor." },
   { "pergunta": "Qual é a profissão da mãe da Sara?", "opcoes": ["Médica", "Educadora", "Cozinheira"], "certa": 1, "explica": "A mãe da Sara é educadora e sempre faz os filhos pensarem sobre o que acontece no dia a dia.", "personagem": "mae-de-sara-adulta" },
   { "pergunta": "Que órgão bombeia o sangue pelo nosso corpo?", "opcoes": ["Pulmão", "Estômago", "Coração"], "certa": 2, "explica": "O coração bate sem parar, levando o sangue para o corpo todo." },

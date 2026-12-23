@@ -2,16 +2,22 @@
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import GradeLivros from "../../components/GradeLivros.astro";
-import { livros, CONTATO, type Livro } from "../../lib/conteudo";
+import { livros, traducoes, LINGUAS, CONTATO, type Livro, type Lingua } from "../../lib/conteudo";
 
 export function getStaticPaths() {
-  return livros.map((livro) => ({ params: { id: livro.id }, props: { livro } }));
+  // Livros em outra língua com texto mandado pela equipe também têm página
+  const fora = LINGUAS.map(({ id, nome }) => traducoes.filter((t) => t.lingua === id && t.resumo).map((t, k): Livro => ({
+    ...t, numero: k + 1, linkCompra: t.link, naLoja: !!t.link, ordem: k, personagens: [], revisar: false, idioma: nome,
+  }))).map((lista, k) => ({ lista, lingua: LINGUAS[k].id }));
+  return [{ lista: livros, lingua: "pt" as Lingua }, ...fora].flatMap(({ lista, lingua }) =>
+    lista.map((livro) => ({ params: { id: livro.id }, props: { livro, lista, lingua } })));
 }
-const { livro } = Astro.props as { livro: Livro };
-const i = livros.findIndex((l) => l.id === livro.id);
-const anterior = livros[(i - 1 + livros.length) % livros.length];
-const proximo = livros[(i + 1) % livros.length];
-const outros = [1, 2, 3, 4, 5].map((k) => livros[(i + k) % livros.length]);
+const { livro, lista, lingua } = Astro.props as { livro: Livro; lista: Livro[]; lingua: Lingua };
+const lang = lingua === "pt" ? undefined : lingua;
+const i = lista.findIndex((l) => l.id === livro.id);
+const anterior = lista[(i - 1 + lista.length) % lista.length];
+const proximo = lista[(i + 1) % lista.length];
+const outros = [1, 2, 3, 4, 5].slice(0, lista.length - 1).map((k) => lista[(i + k) % lista.length]);
 const resumoCurto = livro.resumo.length > 155 ? livro.resumo.slice(0, 152).trimEnd() + "..." : livro.resumo;
 ---
 <Base titulo={`${livro.titulo} | Sara e Sua Turma`} descricao={resumoCurto || `${livro.titulo}, da coleção Sara e Sua Turma.`}>
@@ -22,9 +28,9 @@ const resumoCurto = livro.resumo.length > 155 ? livro.resumo.slice(0, 152).trimE
           <nav class="trilha" aria-label="Você está em">
             <a href="/livros">Livros</a><span aria-hidden="true">/</span><span>{livro.titulo}</span>
           </nav>
-          <h1>{livro.titulo}</h1>
-          {livro.resumo && <p class="livro__resumo">{livro.resumo}</p>}
-          {livro.paginas && <p class="livro__ficha">{livro.paginas} páginas · {livro.idioma}</p>}
+          <h1 lang={lang}>{livro.titulo}</h1>
+          {livro.resumo && <p class="livro__resumo" lang={lang}>{livro.resumo}</p>}
+          {(livro.paginas || livro.idade) && <p class="livro__ficha">{[livro.idade && `Para ${livro.idade.replace("años", "anos")}`, livro.paginas && `${livro.paginas} páginas`, livro.idioma].filter(Boolean).join(" · ")}</p>}
 
           {livro.personagens.length > 0 && (
             <div class="livro__turma">
