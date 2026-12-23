@@ -1,5 +1,7 @@
 [
   { "titulo": "A família da Sara", "tipo": "Recorte, vista e brinque", "arquivo": "recorte-a-familia-da-sara.pdf", "capa": "recorte-a-familia-da-sara.webp", "drive": "Sara_e_sua_turma_Recorte_Vista_e_Brinque_Familia.pdf" },
   { "titulo": "A turma da escola", "tipo": "Recorte, vista e brinque", "arquivo": "recorte-a-turma-da-escola.pdf", "capa": "recorte-a-turma-da-escola.webp", "drive": "Sara_e_sua_turma_Recorte_Vista_e_Brinque.pdf" },
-  { "titulo": "A turma do condomínio", "tipo": "Recorte, vista e brinque", "arquivo": "recorte-a-turma-do-condominio.pdf", "capa": "recorte-a-turma-do-condominio.webp", "drive": "Sara_e_sua_turma_Recorte_Vista_e_Brinque_Condominio.pdf" }
+  { "titulo": "A turma do condomínio", "tipo": "Recorte, vista e brinque", "arquivo": "recorte-a-turma-do-condominio.pdf", "capa": "recorte-a-turma-do-condominio.webp", "drive": "Sara_e_sua_turma_Recorte_Vista_e_Brinque_Condominio.pdf" },
+  { "titulo": "Máscaras da turma", "tipo": "Recorte e brinque", "arquivo": "mascaras-da-turma.pdf", "capa": "mascaras-da-turma.webp", "drive": "Caderno de Máscaras da Turma - Sara e sua Turma.pdf" },
+  { "titulo": "Máscaras para colorir", "tipo": "Pinte, recorte e brinque", "arquivo": "mascaras-para-colorir.pdf", "capa": "mascaras-para-colorir.webp", "drive": "Caderno de Máscaras para Colorir - Sara e sua Turma (1).pdf" }
 ]
