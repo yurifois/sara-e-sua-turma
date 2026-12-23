@@ -161,6 +161,9 @@ assert.ok(j("drive-indice.json").arquivos.some(([c]) => c.endsWith("O livro que 
 assert.equal(avisos.length, 2, avisos.join("\n"));
 // --servir: deixa o Google simulado no ar para montar o site contra ele
 if (process.argv.includes("--servir")) { console.log(`SERVINDO ${op.url} ${segredo}`); await new Promise(() => {}); }
+// Pasta importante com o nome mudado: para, e o site continua como estava
+const cad = nos.get(pasta("Cadernos pedagógicos em português")), nomeCerto = cad.name;
+cad.name = "Cadernos novos"; await assert.rejects(aplicarDrive(op), /Mudaram o nome/); cad.name = nomeCerto;
 // Drive vazio ou sem acesso: para, não esvazia o site
 for (const [id, n] of nos) if (n.dados === undefined && n.mimeType !== PASTA) nos.delete(id);
 await assert.rejects(aplicarDrive(op), /Não vou esvaziar/);

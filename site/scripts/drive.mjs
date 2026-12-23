@@ -24,6 +24,7 @@ export const chave = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").t
 const semExt = (n) => n.replace(/\.[a-z0-9]{2,5}$/i, "").trim();
 const ehImagem = (a) => /^image\/(jpeg|png|webp)$/.test(a.tipo);
 const LINGUAS = { "português": "pt", espanhol: "es", "inglês": "en", "francês": "fr", "alemão": "de" };
+const PASTAS_VITAIS = ["Personagens", "Capas dos livros em português", "Cadernos pedagógicos em português", "Cadernos pedagógicos em espanhol"];
 const MAX_IMAGEM = 25e6, MAX_PDF = 30e6;
 
 const csv = (linhas) => {
@@ -66,6 +67,12 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
   const { arquivos } = await pedir({ acao: "indice", gancho });
   if (arquivos.length < foto.arquivos.length * 0.6) {
     throw new Error(`O Drive mostrou só ${arquivos.length} arquivos (eram ${foto.arquivos.length}). Pasta movida ou sem acesso? Não vou esvaziar o site.`);
+  }
+  // Pasta grande renomeada ou apagada sem querer: para aqui, e o site no ar continua completo
+  for (const p of PASTAS_VITAIS) {
+    if (foto.arquivos.some(([c]) => c.normalize("NFC").split("/")[0] === p) && !arquivos.some((a) => a.cam.split("/")[0] === p)) {
+      throw new Error(`Não achei a pasta "${p}" no Drive. Mudaram o nome dela? Não vou tirar esse conteúdo do site.`);
+    }
   }
   const antigos = new Set(foto.arquivos.map(([c, n]) => `${c}/${n}`.normalize("NFC")));
   const mudou = (a) => !antigos.has(`${a.cam}/${a.n}`) || Date.parse(a.mod) > Date.parse(foto.lidoEm);
