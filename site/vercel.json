@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "(www\\.)?saraeturma\\.com\\.br" }],
+      "destination": "https://www.saraesuaturma.com.br/:path*",
+      "permanent": true
+    }
+  ]
+}

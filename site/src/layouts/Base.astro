@@ -27,6 +27,7 @@ const rodapeMenu = [{ nome: "Sou Criança", href: "/criancas" }, { nome: "Para i
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
+    <link rel="canonical" href={new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site)} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     <meta name="theme-color" content="#7429F5" />
