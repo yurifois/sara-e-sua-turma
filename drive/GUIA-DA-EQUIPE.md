@@ -1,6 +1,6 @@
 # Como atualizar o site da Sara pelo Google Drive
 
-Oi! Aqui é o Yuri. Escrevi este guia para vocês cuidarem do site sem depender de mim e sem precisar entender de computador. Se você sabe mandar uma foto por e-mail, consegue fazer tudo o que está aqui.
+Escrevi este guia para vocês cuidarem do site.
 
 Não precisa ler inteiro de uma vez. Leia as três primeiras partes com calma e, depois, volte só na parte do que quiser fazer no dia.
 
@@ -35,6 +35,10 @@ Os nomes são parecidos, então vale deixar as duas à mão:
 
 Pronto. Agora as duas aparecem em **Meu Drive** sempre que você entrar.
 
+### Os links de todas as pastas
+
+(No documento do Google há uma tabela com o link de cada pasta. Os links não ficam aqui porque este projeto é público.)
+
 ## 3. Os movimentos básicos no Drive
 
 Tudo no resto do guia usa estes cinco movimentos.
@@ -57,6 +61,8 @@ O nome do arquivo é muito importante, porque é ele que aparece no site.
 1. Clique no arquivo com o botão direito e escolha **Renomear**.
 2. Escreva o nome como quer ler no site, com acento e letra maiúscula: "Vovó Zoé", e não "vovo_zoe_final2".
 3. Se o nome termina com .jpg, .png ou .pdf, deixe esse final como está.
+
+Acerte o nome logo que enviar o arquivo. O que já está no site deve ficar com o nome que tem. A parte 7 explica o porquê.
 
 ### Criar uma pasta
 
@@ -231,12 +237,29 @@ Os arquivos das pastas continuam privados: ninguém entra no Drive de vocês pel
 
 ## 7. O que não pode fazer
 
-- **Não mude o nome das pastas principais nem tire do lugar.** O site procura por esses nomes exatos. Dentro delas, pode mexer à vontade.
+- **Não mude o nome das pastas nem tire do lugar.** Isso vale para todas as pastas da lista de links, na parte 2. O site procura por esses nomes exatos.
 - **Não coloque uma pasta principal dentro da outra.**
 - **Não guarde coisa particular ou rascunho nessas pastas.** O que está ali pode ir para o site.
 - **Não me tire do compartilhamento.** O robô entra nas pastas com a minha conta. Sem acesso, ele para de atualizar.
 
 E se alguém apagar uma pasta inteira sem querer? Restaure a pasta na lixeira, e tudo volta ao site na atualização seguinte. Se sumir quase tudo de uma vez, o site nem chega a atualizar e continua no ar como estava. Nos dois casos, me avise.
+
+### Posso mudar o nome de um arquivo ou de uma pasta?
+
+A regra é simples: o que já está no site não muda de nome. É pelo nome que o site reconhece cada coisa. Veja caso a caso:
+
+| O que é | Pode mudar o nome? | O que acontece |
+|---|---|---|
+| Pasta da lista de links | Não | O site não acha a pasta. O conteúdo dela pode sumir ou o site inteiro para de atualizar |
+| Imagem de personagem | Não | O personagem sai, e entra outro no lugar, sem a história |
+| Capa de livro | Não | O livro sai, e entra outro no lugar, sem o resumo e sem o botão de comprar |
+| Pasta de um livro, nos cadernos | Só para corrigir | O título muda no Kit do professor. Se ficar diferente do título do livro, a capa pode não aparecer |
+| PDF do professor | Só se continuar dizendo o que é | Com um nome como "final.pdf", o PDF some do site |
+| PDF para imprimir | Só para corrigir | O nome muda no site. Mude também o nome da capa, igual ao do PDF |
+| Documento de Textos do site | Não | O site volta a mostrar o texto antigo |
+| Planilha de cadastros e as abas dela | Não | O site pode parar de gravar os cadastros |
+
+Mudou sem querer? Coloque o nome antigo de volta, igual ao que era. De 20 a 30 minutos depois, o site volta ao normal.
 
 ## 8. Coloquei e não apareceu
 

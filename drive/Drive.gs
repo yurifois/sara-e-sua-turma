@@ -98,7 +98,8 @@ function listar_(so) {
 }
 
 function assinatura_(arquivos) {
-  const t = arquivos.map((a) => [a.cam, a.n, a.md5 || a.mod].join('|')).sort().join('\n');
+  // Arquivo solto fora das pastas (o guia da equipe, por exemplo) não aparece no site: mexer nele não publica nada
+  const t = arquivos.filter((a) => a.cam).map((a) => [a.cam, a.n, a.md5 || a.mod].join('|')).sort().join('\n');
   return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t, Utilities.Charset.UTF_8));
 }
 
