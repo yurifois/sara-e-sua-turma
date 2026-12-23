@@ -1,5 +1,5 @@
 ---
-// Página inicial: só a porta de entrada. A Sara se apresenta e a criança (ou o professor)
+// Página inicial: só a porta de entrada. A Sara se apresenta e a criança (ou o adulto)
 // escolhe por onde entrar. O site começa depois desses dois botões.
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
@@ -45,7 +45,7 @@ const achar = (ids: string[]) => ids.map((id) => personagens.find((p) => p.id ==
           <span class="porta__seta" aria-hidden="true"></span>
         </a>
         <a class="porta porta--professor" href="/professores">
-          <span class="porta__nome">Sou Professor</span>
+          <span class="porta__nome">Sou Adulto</span>
           <span class="porta__texto">Material de aula e projetos</span>
           <span class="porta__seta" aria-hidden="true"></span>
         </a>

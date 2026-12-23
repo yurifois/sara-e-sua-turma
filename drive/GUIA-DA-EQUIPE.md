@@ -156,7 +156,7 @@ Cada assunto fica em um documento, com um destes nomes exatos:
 |---|---|
 | Personagens | A história de cada personagem |
 | Livros | O resumo de cada livro |
-| Projetos | Os projetos para escolas, na página Sou Professor |
+| Projetos | Os projetos para escolas, na página Sou Adulto |
 | Autora | O texto sobre a Gisele |
 | Coleção | O texto de como surgiu a coleção |
 
@@ -197,7 +197,7 @@ Pasta: **Site Sara e Sua Turma > Parceiros**
 2. Dê o nome do parceiro. Os que já estão no site são "Árvore", "Um Livro", "Bookwire" e "Bok2". Com esse mesmo nome, o logo entra no lugar do texto.
 3. Envie para a pasta.
 
-Um nome diferente desses entra como parceiro novo. Os logos aparecem no fim da página **Sou Professor**.
+Um nome diferente desses entra como parceiro novo. Os logos aparecem no fim da página **Sou Adulto**.
 
 ### Colocar material para a imprensa
 

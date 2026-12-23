@@ -6,11 +6,11 @@ import logo from "../assets/drive/marca/logo-lettering.png";
 import { REDES, CONTATO } from "../lib/conteudo";
 import Premio from "../components/Premio.astro";
 
-// portal: a página inicial é só a porta de entrada (Sara + Sou Criança / Sou Professor), sem menu nem rodapé
+// portal: a página inicial é só a porta de entrada (Sara + Sou Criança / Sou Adulto), sem menu nem rodapé
 interface Props { titulo: string; descricao: string; fundo?: string; portal?: boolean }
 const { titulo, descricao, fundo = "creme", portal = false } = Astro.props;
 const atual = Astro.url.pathname;
-// Topo enxuto: só as páginas. "Sou Criança" e "Sou Professor" ficam nas portas da página inicial.
+// Topo enxuto: só as páginas. "Sou Criança" e "Sou Adulto" ficam nas portas da página inicial.
 const menu = [
   { nome: "Livros", href: "/livros", cor: "laranja" },
   { nome: "TV da Sara", href: "/tv", cor: "rosa" },
