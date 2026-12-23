@@ -40,16 +40,18 @@ const pasta = (cam) => {
   const i = cam.lastIndexOf("/"), pai = pasta(i < 0 ? "" : cam.slice(0, i)), id = `p${nos.size}`;
   nos.set(id, { id, name: cam.slice(i + 1), mimeType: PASTA, parents: [pai] }); pastas.set(cam, id); return id;
 };
-const por = (cam, name, mimeType, dados, mod = "2026-12-01T00:00:00Z") => {
-  const id = `f${nos.size}`; nos.set(id, { id, name, mimeType, parents: [pasta(cam)], modifiedTime: mod, md5Checksum: dados ? createHash("md5").update(dados).digest("hex") : `m${id}`, size: String(dados?.length ?? 1000), dados }); return id;
+const por = (cam, name, mimeType, dados, mod = "2026-12-01T00:00:00Z", criado = mod) => {
+  const id = `f${nos.size}`; nos.set(id, { id, name, mimeType, parents: [pasta(cam)], createdTime: criado, modifiedTime: mod, md5Checksum: dados ? createHash("md5").update(dados).digest("hex") : `m${id}`, size: String(dados?.length ?? 1000), dados }); return id;
 };
 const tipoDe = (n) => (/\.pdf$/i.test(n) ? PDF : /\.png$/i.test(n) ? "image/png" : /\.jpe?g$/i.test(n) ? "image/jpeg" : "application/octet-stream");
-for (const [c, n] of foto.arquivos) if (n !== "Hirano.jpeg") por(c.normalize("NFC"), n, tipoDe(n));
+for (const [c, n] of foto.arquivos) if (n !== "Hirano.jpeg" && n.normalize("NFC") !== "Baú.jpeg") por(c.normalize("NFC"), n, tipoDe(n));
 
 const HOJE = new Date(Date.parse(foto.lidoEm) + 864e5).toISOString();
 const boneco = await sharp({ create: { width: 600, height: 900, channels: 3, background: "#fff" } })
   .composite([{ input: Buffer.from('<svg width="600" height="900"><ellipse cx="300" cy="840" rx="190" ry="22" fill="#d8d8d8"/><rect x="180" y="120" width="240" height="710" rx="90" fill="#c04020"/><rect x="230" y="350" width="140" height="160" fill="#fff"/></svg>') }]).jpeg().toBuffer();
 por("Personagens", "Tio Novo.jpg", "image/jpeg", boneco, HOJE);
+// Trocada hoje por uma foto antiga: a data do arquivo é velha, a do envio é nova
+por("Personagens", "Baú.jpeg", "image/jpeg", boneco, "2025-01-01T00:00:00.000Z", HOJE);
 por("Capas dos livros em português", "O livro que chegou hoje.jpg", "image/jpeg", boneco, HOJE);
 por("Capas dos livros em português", "Estragado.jpg", "image/jpeg", Buffer.from("isto não é imagem"), HOJE);
 por("Capas dos livros em francês", "Un nouveau livre.png", "image/png", await sharp(boneco).png().toBuffer(), HOJE);
@@ -140,6 +142,7 @@ await new Promise((ok) => servidor.listen(Number(process.env.PORTA || 0), "127.0
 const fonte = readFileSync(join(aqui, "sync-conteudo.mjs"), "utf8"), ini = fonte.indexOf("function lerCsv"), lerCsv = new Function(fonte.slice(ini, fonte.indexOf("\nasync function baixar")) + ";return lerCsv")();
 const op = { url: `http://127.0.0.1:${servidor.address().port}`, segredo, dados, imagens, publicos, lerCsv };
 const { feitos, avisos } = await aplicarDrive(op);
+assert.ok(feitos.includes("Personagens/Baú.jpeg"), "foto antiga enviada hoje precisa entrar no lugar da outra");
 const j = (f) => JSON.parse(readFileSync(join(dados, f), "utf8")), t = (f) => lerCsv(readFileSync(join(dados, f), "utf8"));
 const pers = t("personagens.csv"), liv = t("livros.csv"), P = (id) => pers.find((p) => p.id === id);
 assert.equal(P("tio-novo").publicado, "sim"); assert.equal(P("hirano").publicado, "não"); assert.equal(P("lia").historia, "A vizinha & amiga."); assert.equal(P("bau").historia, "Texto novo do Baú.\nSegunda linha.");

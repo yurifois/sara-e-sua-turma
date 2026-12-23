@@ -76,7 +76,7 @@ function listar_(so) {
       do {
         const r = Drive.Files.list({
           q: '(' + lote.map((p) => "'" + p.id + "' in parents").join(' or ') + ') and trashed = false',
-          fields: 'nextPageToken, files(id,name,mimeType,modifiedTime,md5Checksum,size,parents)',
+          fields: 'nextPageToken, files(id,name,mimeType,createdTime,modifiedTime,md5Checksum,size,parents)',
           pageSize: 1000, pageToken: pagina, supportsAllDrives: true, includeItemsFromAllDrives: true,
         });
         (r.files || []).forEach((f) => {
@@ -86,7 +86,8 @@ function listar_(so) {
           if (f.mimeType === PASTA) {
             const cam = camDe[pai] ? camDe[pai] + '/' + nome : nome;
             if (cam !== FORA_DO_SITE && (!so || cam.split('/')[0] === so)) proximo.push({ id: f.id, cam: cam });
-          } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: f.modifiedTime, md5: f.md5Checksum || '', tam: Number(f.size || 0) });
+          // Foto antiga enviada hoje: o Drive guarda a data do computador em modifiedTime, então vale a mais recente das duas
+          } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: [f.createdTime || '', f.modifiedTime].sort().pop(), md5: f.md5Checksum || '', tam: Number(f.size || 0) });
         });
         pagina = r.nextPageToken;
       } while (pagina);
