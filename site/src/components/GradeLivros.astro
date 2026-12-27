@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import Capa from "./Capa.astro";
 import type { Livro, Traducao } from "../lib/conteudo";
 
 // traducoes: livros em outras línguas, escondidos até a bandeira ser tocada
@@ -15,7 +15,7 @@ const limpo = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\
       <a href={`/livros/${l.id}`}>
         <span class="livro__capa">
           {l.capa
-            ? <Image src={l.capa} alt="" widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 300px" />
+            ? <Capa src={l.capa} widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 300px" />
             : <span class="livro__sem">{l.titulo}</span>}
         </span>
         <span class="livro__titulo">{l.titulo}</span>
@@ -29,7 +29,7 @@ const limpo = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\
       <li class={`livro livro--${cores[i % cores.length]}`} style={`--inc:${[-2, 1.5, -1, 2.5][i % 4]}deg`} data-busca={limpo(`${l.titulo} ${l.resumo}`)} data-lingua={l.lingua} hidden>
         <Caixa class="livro__caixa" {...destino}>
           <span class="livro__capa">
-            {l.capa ? <Image src={l.capa} alt="" widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, 300px" /> : <span class="livro__sem">{l.titulo}</span>}
+            {l.capa ? <Capa src={l.capa} widths={[240, 360, 480]} sizes="(max-width: 640px) 45vw, 300px" /> : <span class="livro__sem">{l.titulo}</span>}
           </span>
           <span class="livro__titulo" lang={l.lingua}>{l.titulo}</span>
         </Caixa>
@@ -43,7 +43,6 @@ const limpo = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\
   .livro a, .livro__caixa { display: grid; gap: 12px; text-decoration: none; transform: rotate(var(--inc)); transition: transform .4s var(--mola); }
   .livro a:hover { transform: rotate(0deg) translateY(-8px) scale(1.04); }
   .livro__capa { display: block; border: var(--borda); border-radius: 18px; overflow: hidden; box-shadow: var(--pulo); background: #fff; }
-  .livro__capa img { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .livro__sem { display: grid; place-items: center; aspect-ratio: 1; padding: 16px; text-align: center; font: 800 20px/1.1 var(--display); }
   .livro--amarelo .livro__sem { background: var(--amarelo); }
   .livro--rosa .livro__sem { background: var(--rosa); color: #fff; }

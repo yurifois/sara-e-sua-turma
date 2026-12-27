@@ -131,7 +131,8 @@ const linguaDaLoja = (idioma: string): Lingua =>
 
 /** Livros em outras línguas: aparecem na lista pela bandeira. Com texto, têm página própria; sem texto, o link vai para a loja. */
 export interface Traducao { titulo: string; link: string; capa?: ImageMetadata; lingua: Lingua; id: string; resumo: string; idade: string; paginas: string }
-const semSinais = (s: string) => s.replace(/['’]/g, "");
+// "Kaetzchen" e "Kätzchen" são a mesma palavra
+const semSinais = (s: string) => s.replace(/['’]/g, "").normalize("NFC").replace(/([äöü])e/gi, "$1").normalize("NFD").replace(/([aou])\u0308?e/gi, "$1").normalize("NFC");
 export const palavras = (s: string) => new Set(chave(semSinais(s)).split("-").filter((p) => p.length > 2));
 /** De 0 a 1, quanto dois títulos se parecem ("El Saci en el huerto" e "El saci en huerto"). Iguais: 2. */
 export function semelhanca(x: string, y: string) {
@@ -153,7 +154,12 @@ const traducoesLoja: Traducao[] = loja.filter((p) => !ehPortugues(p)).map((p) =>
 const traducoesDrive: Traducao[] = (traducoesJson as { titulo: string; arquivo: string; lingua: Lingua }[]).map((t) => ({
   titulo: t.titulo, link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua, paginas: "", ...comTexto(t.titulo, t.lingua),
 }));
-export const traducoes: Traducao[] = [...traducoesLoja, ...traducoesDrive];
+// O mesmo livro na loja e no Drive é um só: vale o link da loja com a capa que a equipe mandou
+const doDrive = (l: Traducao) => traducoesDrive.find((d) => d.lingua === l.lingua && semelhanca(d.titulo, l.titulo) >= 0.6);
+export const traducoes: Traducao[] = [
+  ...traducoesLoja.map((l) => ({ ...l, capa: doDrive(l)?.capa || l.capa })),
+  ...traducoesDrive.filter((d) => !traducoesLoja.some((l) => doDrive(l) === d)),
+];
 
 export interface Materia { titulo: string; veiculo: string; url: string; tipo: string }
 export const midia: Materia[] = parseCsv(midiaCsv).filter(publicado)

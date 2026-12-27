@@ -4,7 +4,7 @@
  * 1. vigiar(): de 10 em 10 minutos olha a pasta compartilhada. Mudou alguma coisa e parou de mudar:
  *    manda o site se montar de novo (deploy hook da Vercel).
  * 2. doPost(): atende o site.
- *      indice, arquivo   só para a montagem do site, com a senha da Vercel
+ *      indice, arquivo, miniaturas   só para a montagem do site, com a senha da Vercel
  *      cadastro, baixar  professor se cadastra, recebe um passe e baixa os PDFs
  *      escola            pedido de orçamento: vai para a planilha e para o e-mail da equipe
  *
@@ -78,7 +78,7 @@ function listar_(so) {
       do {
         const r = Drive.Files.list({
           q: '(' + lote.map((p) => "'" + p.id + "' in parents").join(' or ') + ') and trashed = false',
-          fields: 'nextPageToken, files(id,name,mimeType,createdTime,modifiedTime,md5Checksum,size,parents)',
+          fields: 'nextPageToken, files(id,name,mimeType,createdTime,modifiedTime,md5Checksum,size,parents,thumbnailLink)',
           pageSize: 1000, pageToken: pagina, supportsAllDrives: true, includeItemsFromAllDrives: true,
         });
         (r.files || []).forEach((f) => {
@@ -89,7 +89,7 @@ function listar_(so) {
             const cam = camDe[pai] ? camDe[pai] + '/' + nome : nome;
             if (cam !== FORA_DO_SITE && (!so || cam.split('/')[0] === so)) proximo.push({ id: f.id, cam: cam });
           // Foto antiga enviada hoje: o Drive guarda a data do computador em modifiedTime, então vale a mais recente das duas
-          } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: [f.createdTime || '', f.modifiedTime].sort().pop(), md5: f.md5Checksum || '', tam: Number(f.size || 0) });
+          } else arquivos.push({ id: f.id, cam: camDe[pai], n: nome, tipo: f.mimeType, mod: [f.createdTime || '', f.modifiedTime].sort().pop(), md5: f.md5Checksum || '', tam: Number(f.size || 0), mini: f.thumbnailLink || '' });
         });
         pagina = r.nextPageToken;
       } while (pagina);
@@ -111,7 +111,7 @@ function doPost(e) {
   let r;
   try {
     const d = JSON.parse(e.postData.contents);
-    const acao = new Map([['indice', indice_], ['arquivo', arquivo_], ['cadastro', cadastro_], ['baixar', baixar_], ['escola', escola_]]).get(d.acao);
+    const acao = new Map([['indice', indice_], ['arquivo', arquivo_], ['miniaturas', miniaturas_], ['cadastro', cadastro_], ['baixar', baixar_], ['escola', escola_]]).get(d.acao);
     if (!acao) throw aviso_('Pedido desconhecido.');
     r = Object.assign({ ok: true }, acao(d));
   } catch (erro) {
@@ -136,7 +136,20 @@ function resumo_(t) {
 function indice_(d) {
   soMontagem_(d);
   if (/^https:\/\/api\.vercel\.com\/v1\/integrations\/deploy\/[\w-]+\/[\w-]+$/.test(String(d.gancho || ''))) P.setProperty('DEPLOY_HOOK', d.gancho);
-  return { arquivos: listar_() };
+  return { arquivos: listar_().map((a) => { delete a.mini; return a; }) };
+}
+
+/** A primeira página de cada PDF, como imagem (o próprio Drive faz). Até 40 por vez. */
+function miniaturas_(d) {
+  soMontagem_(d);
+  const pedidos = (Array.isArray(d.ids) ? d.ids : []).slice(0, 40).map(String);
+  const prontas = listar_().filter((a) => pedidos.includes(a.id) && /^https:\/\/[\w-]+\.googleusercontent\.com\//.test(a.mini));
+  const imagens = {};
+  if (!prontas.length) return { imagens: imagens };
+  UrlFetchApp.fetchAll(prontas.map((a) => ({
+    url: a.mini.replace(/=s\d+$/, '=w640'), headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true,
+  }))).forEach((r, i) => { if (r.getResponseCode() === 200) imagens[prontas[i].id] = Utilities.base64Encode(r.getContent()); });
+  return { imagens: imagens };
 }
 
 function arquivo_(d) {
@@ -183,14 +196,25 @@ function baixar_(d) {
   if (!quem) throw aviso_('Seu cadastro venceu. Preencha de novo.', 'passe');
   limite_('passe:' + quem, 60);
   limite_('downloads', 600);
-  const lingua = LINGUAS.get(d.lingua);
-  const titulo = String(d.titulo || '').normalize('NFC');
-  if (!lingua || !titulo) throw aviso_('Material não encontrado.');
-  const raiz = 'Cadernos pedagógicos em ' + lingua;
-  const f = listar_(raiz).filter((a) => a.cam === raiz + '/' + titulo && classificar_(titulo, a.n) === d.tipo)[0];
+  const f = d.arquivo ? peloNome_(d) : peloTipo_(d);
   if (!f) throw aviso_('Este material saiu do lugar. Avise a equipe.');
   if (f.tam > 30e6) throw aviso_('Este arquivo é grande demais para baixar por aqui. Escreva para a equipe.');
   return { nome: f.n, pdf: Utilities.base64Encode(bytes_(f.id, f.tipo)) };
+}
+
+/** O site diz a pasta e o nome exatos do PDF: nome fora do padrão não atrapalha. */
+function peloNome_(d) {
+  const pasta = String(d.pasta || '').normalize('NFC'), nome = String(d.arquivo).normalize('NFC'), raiz = pasta.split('/')[0];
+  if (!/^Cadernos pedagógicos /.test(raiz)) throw aviso_('Material não encontrado.');
+  return listar_(raiz).filter((a) => a.cam === pasta && a.n === nome && /\.pdf$/i.test(a.n))[0];
+}
+
+/** Jeito antigo, para quem estava com a página aberta antes de 26/12/2026. Só português e espanhol. */
+function peloTipo_(d) {
+  const lingua = LINGUAS.get(d.lingua), titulo = String(d.titulo || '').normalize('NFC');
+  if (!lingua || !titulo || !d.tipo) throw aviso_('Material não encontrado.');
+  const raiz = 'Cadernos pedagógicos em ' + lingua;
+  return listar_(raiz).filter((a) => a.cam === raiz + '/' + titulo && classificar_(titulo, a.n) === d.tipo)[0];
 }
 
 /** Passe assinado: código aleatório + validade. Não leva nenhum dado da pessoa. */
@@ -263,7 +287,7 @@ function limite_(nome, max) {
   c.put(k, String(n), 3700);
 }
 
-/** A MESMA regra de site/src/lib/tipos-pdf.mjs. O teste confere se as duas concordam. */
+/** Só para peloTipo_. A regra que vale para o site é a de site/src/lib/tipos-pdf.mjs. */
 function classificar_(titulo, arquivo) {
   const limpo = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   if (!/\.pdf$/i.test(arquivo)) return null;

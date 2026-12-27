@@ -1,7 +1,7 @@
 ---
 // Para imprimir: material gratuito das crianças. Os arquivos vêm da pasta "Materiais infantis para imprimir".
-import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
+import Capa from "../components/Capa.astro";
 import SaraOlhos from "../components/SaraOlhos.astro";
 import { imagem } from "../lib/conteudo";
 import imprimir from "../data/imprimir.json";
@@ -23,7 +23,7 @@ const breve = ["Caderno de desenhos", "Caderno de colagens"];
         return (
           <li class="folha" data-reveal data-olhar>
             <a href={`/arquivos/imprimir/${m.arquivo}`} download>
-              {capa ? <Image src={capa} alt="" width={360} densities={[1, 1.5]} /> : <span class="folha__sem">{m.titulo}</span>}
+              {capa ? <span class="folha__capa"><Capa src={capa} razao={5 / 7} widths={[300, 420, 640]} sizes="(max-width: 560px) 84vw, (max-width: 860px) 42vw, 360px" /></span> : <span class="folha__sem">{m.titulo}</span>}
               <span class="folha__tipo">{m.tipo}</span>
               <h2>{m.titulo}</h2>
               <span class="folha__acao">Baixar para imprimir</span>
@@ -48,8 +48,8 @@ const breve = ["Caderno de desenhos", "Caderno de colagens"];
   .imp__lista { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
   .folha a { display: grid; gap: 10px; height: 100%; padding: 18px; background: #fff; border: var(--borda); border-radius: 28px; box-shadow: 0 9px 0 var(--noite); text-decoration: none; transition: transform .3s var(--mola); }
   .folha a:hover { transform: translateY(-6px) rotate(-1deg); }
-  .folha img, .folha__sem { width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border: 3px solid var(--noite); border-radius: 14px; }
-  .folha__sem { display: grid; place-items: center; text-align: center; padding: 20px; background: var(--amarelo); font: 800 30px/1.1 var(--display); }
+  .folha__capa, .folha__sem { display: block; border: 3px solid var(--noite); border-radius: 14px; overflow: hidden; }
+  .folha__sem { aspect-ratio: 5 / 7; display: grid; place-items: center; text-align: center; padding: 20px; background: var(--amarelo); font: 800 30px/1.1 var(--display); }
   .folha__tipo { font: 800 15px var(--display); color: var(--roxo); }
   .folha h2 { font-size: 28px; }
   .folha__acao { justify-self: start; margin-top: 4px; background: var(--amarelo); border: 3px solid var(--noite); border-radius: 99px; padding: 8px 18px; font: 800 17px var(--display); }

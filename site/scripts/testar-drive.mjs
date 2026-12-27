@@ -63,6 +63,14 @@ const pdfNovo = Buffer.from("%PDF-1.4 kit novo");
 por("Cadernos pedagógicos em português/O livro que chegou hoje", "Caderno_de_Atividades.pdf", PDF, pdfNovo, HOJE);
 por("Materiais infantis para imprimir", "Caderno de desenhos.pdf", PDF, pdfNovo, HOJE);
 por("Capas materiais infantis", "Caderno de desenhos.jpg", "image/jpeg", boneco, HOJE);
+// Nomes reais de 24/12/2026: capa com "Capa" na frente, PDF com "Sara_"; e um PDF sem capa nenhuma
+por("Materiais infantis para imprimir", "Sara_Brincando_no_condominio.pdf", PDF, pdfNovo, HOJE);
+por("Capas materiais infantis", "Capa Brincando no Condomínio.jpg", "image/jpeg", boneco, HOJE);
+por("Materiais infantis para imprimir", "Sara_Sem_capa.pdf", PDF, pdfNovo, HOJE);
+por("Cadernos pedagógicos em alemão/Die zuflucht", "01_Leitfaden.pdf", PDF, pdfNovo, HOJE);
+por("Cadernos pedagógicos em alemão/Die zuflucht", "02_Lehrerhandbuch_Cover(1).jpg", "image/jpeg", boneco, HOJE);
+por("", "Catalogo_English.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx({ planilha: [["Book title", "Book description", "Recommended age"], ["The trap", "English text.", "8 to 12 years"]] }), HOJE);
+por("", "Catalogo_Deutsch.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx({ planilha: [["Buchtitel", "Buchbeschreibung", "Empfohlenes Alter"], ["Die Zuflucht", "Deutscher Text.", "ab 7 Jahren"]] }), HOJE);
 por("Parceiros", "Árvore.png", "image/png", await sharp(boneco).png().toBuffer(), HOJE);
 por("Press kit", "Release da coleção.pdf", PDF, pdfNovo, HOJE);
 por("Press kit", "pagina.html", "text/html", Buffer.from("<script>"), HOJE);
@@ -82,7 +90,7 @@ const deFora = (nos.set("espiao", { id: "espiao", name: "Particular.pdf", mimeTy
 /* ---- o Google simulado ---- */
 const segredo = createHash("sha1").update(String(Math.random())).digest("hex"), GANCHO = "https://api.vercel.com/v1/integrations/deploy/prj_teste/abc";
 const props = new Map([["RAIZ_ID", "raiz, extra"], ["PLANILHA_ID", "s"], ["SEGREDO_HASH", createHash("sha256").update(segredo).digest("hex")], ["EMAIL_CONTATO", "equipe@exemplo.test"]]);
-const planilha = {}, emails = [], hooks = [], cache = new Map(); let consultas = 0;
+const planilha = {}, emails = [], hooks = [], cache = new Map(); let consultas = 0, baixados = 0;
 const aba = (n) => ({ setName(x) { this.n = x; return this; }, n, appendRow(l) { planilha[this.n].push(l); return this; } });
 const google = {
   console: { error() {} }, Date, JSON, Map, Math, Number, String, Object, Error,
@@ -97,12 +105,12 @@ const google = {
   SpreadsheetApp: { openById: () => ({ getSheetByName: (n) => (n in planilha ? aba(n) : null), insertSheet: (n) => { planilha[n] = []; return aba(n); } }) },
   MailApp: { sendEmail: (m) => emails.push(m) },
   ContentService: { MimeType: {}, createTextOutput: (t) => ({ t, setMimeType() { return this; } }) },
-  UrlFetchApp: { fetch: (u) => { if (u === GANCHO) { hooks.push(u); return { getResponseCode: () => 201 }; } return { getContent: () => nos.get(u.match(/files\/([^/?]+)/)[1]).dados }; } },
+  UrlFetchApp: { fetchAll: (l) => (baixados += l.length, l).map(({ url }) => ({ getResponseCode: () => (/=w640$/.test(url) ? 200 : 500), getContent: () => boneco })), fetch: (u) => { if (u === GANCHO) { hooks.push(u); return { getResponseCode: () => 201 }; } baixados++; return { getContent: () => nos.get(u.match(/files\/([^/?]+)/)[1]).dados }; } },
   Drive: { Files: {
     list: ({ q, pageToken }) => {
       consultas++; const pais = [...q.matchAll(/'([^']+)' in parents/g)].map((m) => m[1]); assert.ok(pais.length <= 40);
       const todos = [...nos.values()].filter((f) => pais.includes(f.parents[0])), i = Number(pageToken || 0);
-      return { files: todos.slice(i, i + 100), nextPageToken: i + 100 < todos.length ? String(i + 100) : undefined };
+      return { files: todos.slice(i, i + 100).map((f) => (f.mimeType === PDF ? { ...f, thumbnailLink: `https://lh3.googleusercontent.com/d/${f.id}=s220` } : f)), nextPageToken: i + 100 < todos.length ? String(i + 100) : undefined };
     },
     get: (id) => nos.get(id),
   } },
@@ -135,20 +143,30 @@ const { passe } = chamar({ acao: "cadastro", ...prof });
 assert.equal(planilha.Professores.at(-1)[1], "'=HYPERLINK(1)"); assert.deepEqual([...planilha.Professores.at(-1)].slice(2), ["'+55 (81) 99999-0000", "Escola", "prof@escola.test", "A cilada: Gabarito", "sim", "não"]); assert.equal(chamar({ acao: "cadastro", ...prof, email: "" }).ok, true);
 assert.equal(Buffer.from(chamar({ acao: "baixar", passe, ...pedido }).pdf, "base64").toString(), String(pdfNovo));
 assert.equal(chamar({ acao: "baixar", passe, ...pedido, tipo: "gabarito" }).ok, false); assert.equal(chamar({ acao: "baixar", passe, ...pedido, titulo: "../Personagens" }).ok, false);
+const peloNome = (pasta, arquivo) => chamar({ acao: "baixar", passe, pasta, arquivo });
+assert.equal(Buffer.from(peloNome("Cadernos pedagógicos em alemão/Die zuflucht", "01_Leitfaden.pdf").pdf, "base64").toString(), String(pdfNovo), "nome fora do padrão baixa");
+assert.equal(peloNome("Press kit", "Release da coleção.pdf").ok, false); assert.equal(peloNome("Cadernos pedagógicos em alemão/Die zuflucht", "02_Lehrerhandbuch_Cover(1).jpg").ok, false);
+assert.equal(chamar({ acao: "miniaturas", segredo: "errado", ids: ["f1"] }).ok, false);
+assert.deepEqual(chamar({ acao: "miniaturas", segredo, ids: [deFora] }).imagens, {}, "nada de fora da pasta");
 let r; for (let i = 0; i < 61; i++) r = chamar({ acao: "baixar", passe, ...pedido }); assert.match(r.erro, /Muitos/);
 const escola = { acao: "escola", nome: "Ana", escola: "E.M.\r\nBcc: x@y.z", email: "ana@escola.test", cidade: "Natal", uf: "RN", aceite: "sim", projeto: "Levar", mensagem: "Oi" };
 assert.equal(chamar(escola).ok, true); assert.equal(emails.length, 1); assert.ok(!/[\r\n]/.test(emails[0].subject)); assert.equal(emails[0].to, "equipe@exemplo.test"); assert.equal(planilha.Escolas.length, 2);
 assert.match(chamar({ ...escola, email: "a@b.com,c@d.com" }).erro, /e-mail/);
 
-/* ---- a mesma regra dos dois lados ---- */
+/* ---- o tipo de cada PDF, pelo nome ---- */
 let pares = 0;
-for (const [c, n] of foto.arquivos) { const t = c.split("/")[1] || ""; assert.equal(google.classificar_(t, n), classificar(t, n), n); pares++; }
+for (const [c, n] of foto.arquivos) if (/^Cadernos/.test(c) && /pdf$/i.test(n)) { assert.notEqual(classificar(c.split("/")[1], n), "outro", n); pares++; }
 for (const [t, n, tipo] of [
   ["Sara's family", "Sara_s_Family_Students_Activity_Book.pdf", "atividades"], ["The trap", "The_Trap_Teachers_Workbook.pdf", "professor"], ["The trap", "The_Trap_Teaching_Guidelines.pdf", "orientacoes"],
   ["The girl who liked to know", "The_Girl_Who_Liked_to_Know_Pedagogical_Guidelines.pdf", "orientacoes"], ["The trap", "The_Trap_Annotated_Answer_Key.pdf", "gabarito"],
   ["Le refuge", "Le_Refuge_Cahier_d_activites_de_l_eleve.pdf", "atividades"], ["Le refuge", "Le_Refuge_Cahier_de_l_enseignant.pdf", "professor"], ["Le refuge", "Le_Refuge_Orientations_pédagogiques.pdf", "orientacoes"], ["Le refuge", "Le_Refuge_Corrigé_commenté.pdf", "gabarito"],
   ["Die Zuflucht", "Die_Zuflucht_Arbeitsheft_für_Schüler.pdf", "atividades"], ["Die Zuflucht", "Die_Zuflucht_Lehrerheft.pdf", "professor"], ["Die Zuflucht", "Die_Zuflucht_Pädagogische_Hinweise.pdf", "orientacoes"], ["Die Zuflucht", "Die_Zuflucht_Kommentierte_Lösungen.pdf", "gabarito"],
-]) { assert.equal(classificar(t, n), tipo, n); assert.equal(google.classificar_(t, n), tipo, n); }
+  // Nomes reais que ficaram de fora em 23/12/2026
+  ["Sara goes to Japan", "Japan_answers.pdf", "gabarito"], ["Sara goes to Japan", "Japan_student.pdf", "atividades"], ["Sara goes to Japan", "Japan_guidelines.pdf", "orientacoes"], ["The Nerds", "The_Nerds_Activities.pdf", "atividades"], ["Grandma Zoé", "Teacher_Guide.pdf", "professor"],
+  ["Le refuge", "Refuge_Orientations.pdf", "orientacoes"], ["Le refuge", "Refuge_Activites.pdf", "atividades"], ["Le refuge", "Refuge_Corrige.pdf", "gabarito"], ["Le chaton de Sara", "01_guide_pedagogique.pdf", "orientacoes"], ["Le chaton de Sara", "03_cahier_eleve.pdf", "atividades"],
+  ["Saras käetzchen", "Saras_Kaetzchen_Leitfaden.pdf", "orientacoes"], ["Saras käetzchen", "Saras_Kaetzchen_Handbuch.pdf", "professor"], ["Saras käetzchen", "Saras_Kaetzchen_Loesungen.pdf", "gabarito"], ["Saras käetzchen", "Saras_Kaetzchen_Arbeitsheft.pdf", "atividades"],
+  ["The trap", "Bonus.pdf", "outro"],
+]) { assert.equal(classificar(t, n), tipo, n); pares++; }
 assert.equal(classificar("A decisão de Ágatha", "03_Caderno_do_Estudante_Sara_vai_ao_Japao.pdf"), null);
 
 /* ---- montagem ---- */
@@ -158,7 +176,7 @@ mkdirSync(join(imagens, "personagens"), { recursive: true });
 const servidor = createServer((q, s) => { let b = ""; s.setHeader("access-control-allow-origin", "*"); q.on("data", (c) => (b += c)).on("end", () => s.end(google.doPost({ postData: { contents: b } }).t)); });
 await new Promise((ok) => servidor.listen(Number(process.env.PORTA || 0), "127.0.0.1", ok));
 const fonte = readFileSync(join(aqui, "sync-conteudo.mjs"), "utf8"), ini = fonte.indexOf("function lerCsv"), lerCsv = new Function(fonte.slice(ini, fonte.indexOf("\nasync function baixar")) + ";return lerCsv")();
-const op = { url: `http://127.0.0.1:${servidor.address().port}`, segredo, dados, imagens, publicos, lerCsv };
+const op = { url: `http://127.0.0.1:${servidor.address().port}`, segredo, dados, imagens, publicos, lerCsv, cache: join(tmp, "cache") };
 const { feitos, avisos } = await aplicarDrive(op);
 assert.ok(feitos.includes("Personagens/Baú.jpeg"), "foto antiga enviada hoje precisa entrar no lugar da outra");
 const j = (f) => JSON.parse(readFileSync(join(dados, f), "utf8")), t = (f) => lerCsv(readFileSync(join(dados, f), "utf8"));
@@ -170,16 +188,21 @@ assert.equal(alfa(0, 0), 0, "fundo sai"); assert.equal(alfa(0.5, 0.4), 255, "rou
 const novo = liv.find((l) => l.id === "o-livro-que-chegou-hoje"); assert.equal(novo.resumo_drive, "Resumo do livro novo."); assert.ok(existsSync(join(imagens, "capas", novo.arquivo_capa)));
 assert.equal(liv.find((l) => l.titulo.toLowerCase() === "a cilada").resumo_drive, "Resumo novo."); assert.ok(!liv.some((l) => l.titulo === "Estragado"));
 assert.equal(liv.find((l) => l.titulo === "O refúgio").resumo_drive, "Texto & planilha."); assert.equal(liv.find((l) => l.titulo === "O refúgio").faixa_etaria, "7 a 11 anos");
-assert.ok(liv.find((l) => l.titulo === "A mentira").resumo_drive.startsWith("Depois de um feriado")); assert.equal(j("resumos-traducoes.json").find((x) => x.titulo === "La trampa").resumo, "Nuevo."); assert.equal(j("resumos-traducoes.json").length, 18);
+assert.ok(liv.find((l) => l.titulo === "A mentira").resumo_drive.startsWith("Depois de um feriado")); assert.equal(j("resumos-traducoes.json").find((x) => x.titulo === "La trampa").resumo, "Nuevo."); assert.equal(j("resumos-traducoes.json").find((x) => x.lingua === "en").resumo, "English text."); assert.equal(j("resumos-traducoes.json").find((x) => x.lingua === "de").idade, "ab 7 Jahren");
 assert.equal(P("nina").publicado, "não"); assert.equal(P("poliana").publicado, "não");
 assert.equal(liv.filter((l) => l.publicado === "não").length, t("livros.csv").filter((l) => l.publicado === "não").length);
 assert.deepEqual(j("traducoes.json"), [{ titulo: "Un nouveau livre", arquivo: "fr-un-nouveau-livre.webp", lingua: "fr" }]);
-assert.equal(j("imprimir.json").length, 4); assert.equal(j("imprimir.json")[3].capa, "caderno-de-desenhos.webp"); assert.ok(existsSync(join(publicos, "imprimir", "caderno-de-desenhos.pdf")));
+const imp = j("imprimir.json"), doPdf = (n) => imp.find((m) => m.drive === n);
+assert.equal(doPdf("Caderno de desenhos.pdf").capa, "caderno-de-desenhos.webp"); assert.deepEqual([doPdf("Sara_Brincando_no_condominio.pdf").titulo, doPdf("Sara_Brincando_no_condominio.pdf").capa], ["Brincando no Condomínio", "brincando-no-condominio.webp"]);
+assert.equal(doPdf("Sara_Sem_capa.pdf").capa, "sem-capa.webp"); assert.ok(imp.every((m) => m.capa), "todo material tem capa");
+const kitDe = j("drive-indice.json").arquivos.find(([, n]) => n === "01_Leitfaden.pdf"); assert.ok(existsSync(join(imagens, "cadernos", kitDe[2])), "primeira página do PDF");
+ assert.ok(existsSync(join(publicos, "imprimir", "caderno-de-desenhos.pdf")));
 assert.equal(j("parceiros.json").length, 4); assert.equal(j("parceiros.json")[0].logo, "arvore.webp"); assert.deepEqual(j("presskit.json").map((p) => p.arquivo), ["release-da-colecao.pdf"]);
 assert.equal(j("textos.json")["autora-drive"], "Texto novo da Gisele.\nSegundo parágrafo."); assert.ok(existsSync(join(imagens, "autora", "gisele.webp")));
 assert.equal(j("projetos.json")[1].texto, "Explicação."); assert.equal(j("projetos.json")[3].titulo, "Projeto inédito");
-assert.ok(j("drive-indice.json").arquivos.some(([c]) => c.endsWith("O livro que chegou hoje"))); assert.ok(!JSON.stringify(j("drive-indice.json")).includes('"f1'), "sem ids");
-assert.equal(avisos.length, 4, avisos.join("\n"));
+assert.ok(j("drive-indice.json").arquivos.some(([c]) => c.endsWith("O livro que chegou hoje"))); assert.ok(!/"f\d+"/.test(JSON.stringify(j("drive-indice.json"))), "sem ids");
+assert.equal(avisos.length, 5, avisos.join("\n"));
+const antes = baixados; assert.ok(antes > 10); await aplicarDrive(op); assert.equal(baixados, antes, "a segunda publicação usa o que já baixou");
 // --servir: deixa o Google simulado no ar para montar o site contra ele
 if (process.argv.includes("--servir")) { console.log(`SERVINDO ${op.url} ${segredo}`); await new Promise(() => {}); }
 // Pasta importante com o nome mudado: para, e o site continua como estava

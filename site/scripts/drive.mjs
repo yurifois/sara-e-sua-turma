@@ -5,8 +5,8 @@
 //
 //   Personagens/<Nome>.jpg                      personagem novo ou imagem nova (fundo branco é recortado)
 //   Capas dos livros em <língua>/<Título>.jpg   livro novo ou capa nova
-//   Cadernos pedagógicos em <língua>/<Título>/  kit do professor (só a lista; os PDFs ficam no Drive)
-//   Materiais infantis para imprimir/*.pdf      página Para imprimir (capa: mesmo nome em Capas materiais infantis)
+//   Cadernos pedagógicos em <língua>/<Título>/  kit do professor (a lista e a 1ª página de cada PDF; os PDFs ficam no Drive)
+//   Materiais infantis para imprimir/*.pdf      página Para imprimir (capa: nome parecido em Capas materiais infantis; sem capa, a 1ª página)
 //   Parceiros/<Nome>.png                        logo em Nossos parceiros
 //   Press kit/*                                 arquivos para a imprensa
 //   Autora/*.jpg                                foto da Gisele
@@ -16,7 +16,8 @@
 //
 // Falha de rede ou de acesso para a montagem: o site que já está no ar continua como estava.
 // Um arquivo estranho só gera aviso.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import sharp from "sharp";
 import { paragrafos, blocos, linhas } from "./docx.mjs";
@@ -39,6 +40,9 @@ export function parecido(lista, titulo, de) {
   }
   return nota >= 0.6 ? melhor : undefined;
 }
+/** Nome de material sem o que não é título: "Capa ", "Sara_", " - Sara e sua Turma", "(1)". */
+const limpo = (n) => semExt(n).replace(/^capa[ _-]+/i, "").replace(/^sara[ _]e[ _]sua[ _]turma[ _-]+/i, "").replace(/^Sara_(?=[A-ZÀ-Ú])/, "")
+  .replace(/\s*\(\d+\)$/, "").replace(/[ _-]+sara[ _]e[ _]sua[ _]turma$/i, "").replace(/[_\s-]+/g, " ").trim();
 const PASTAS_VITAIS = ["Personagens", "Capas dos livros em português", "Cadernos pedagógicos em português", "Cadernos pedagógicos em espanhol"];
 const MAX_IMAGEM = 25e6, MAX_PDF = 30e6;
 
@@ -48,7 +52,7 @@ const csv = (linhas) => {
   return [cols.join(","), ...linhas.map((l) => cols.map((k) => c(l[k])).join(","))].join("\n") + "\n";
 };
 
-export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publicos, lerCsv }) {
+export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publicos, lerCsv, cache }) {
   async function pedir(corpo) {
     for (let i = 1; ; i++) {
       try {
@@ -62,7 +66,33 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
       }
     }
   }
-  const baixar = async (a) => Buffer.from((await pedir({ acao: "arquivo", id: a.id })).dados, "base64");
+  // O que já foi baixado numa publicação anterior fica guardado (a Vercel conserva node_modules/.cache)
+  const usados = new Set();
+  const guardado = (a, sufixo) => { const n = createHash("sha1").update(`${a.id}|${a.md5 || a.mod}`).digest("hex") + sufixo; usados.add(n); return cache && join(cache, n); };
+  if (cache) mkdirSync(cache, { recursive: true });
+  const baixar = async (a) => {
+    const g = guardado(a, "");
+    if (g && existsSync(g)) return readFileSync(g);
+    const b = Buffer.from((await pedir({ acao: "arquivo", id: a.id })).dados, "base64");
+    if (g) writeFileSync(g, b);
+    return b;
+  };
+  /** Primeira página de cada PDF, em imagem. Sem ela o site mostra a capa do livro, então falha aqui só avisa. */
+  const primeirasPaginas = async (lista) => {
+    const r = new Map(), faltam = [];
+    for (const a of lista) { const g = guardado(a, "-p1"); if (g && existsSync(g)) r.set(a.id, readFileSync(g)); else faltam.push(a); }
+    const lotes = []; for (let i = 0; i < faltam.length; i += 40) lotes.push(faltam.slice(i, i + 40));
+    const um = async () => {
+      for (let l; (l = lotes.shift()); ) {
+        try {
+          const { imagens: m } = await pedir({ acao: "miniaturas", ids: l.map((a) => a.id) });
+          for (const a of l) if (m[a.id]) { const b = Buffer.from(m[a.id], "base64"), g = guardado(a, "-p1"); r.set(a.id, b); if (g) writeFileSync(g, b); }
+        } catch (e) { avisos.push(`primeiras páginas: ${e.message}`); }
+      }
+    };
+    await Promise.all([um(), um(), um()]);
+    return r;
+  };
   const ler = (f) => JSON.parse(readFileSync(join(dados, f), "utf8"));
   const gravar = (f, v) => writeFileSync(join(dados, f), JSON.stringify(v, null, 1));
   const avisos = [], feitos = [];
@@ -92,7 +122,23 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
   const antigos = new Set(foto.arquivos.map(([c, n]) => `${c}/${n}`.normalize("NFC")));
   const mudou = (a) => !antigos.has(`${a.cam}/${a.n}`) || Date.parse(a.mod) > Date.parse(foto.lidoEm);
   const em = (cam) => arquivos.filter((a) => a.cam === cam);
-  gravar("drive-indice.json", { lidoEm: foto.lidoEm, arquivos: arquivos.map((a) => [a.cam, a.n]) });
+
+  /* Kits: cada PDF leva a imagem da própria primeira página, sem depender do nome das capas */
+  const ehPdf = (a) => a.tipo === "application/pdf";
+  const doKit = arquivos.filter((a) => /^Cadernos pedagógicos .+\//.test(a.cam) && ehPdf(a));
+  const paraImprimir = em("Materiais infantis para imprimir").filter(ehPdf);
+  const paginas = await primeirasPaginas([...doKit, ...paraImprimir]);
+  const imagemDe = new Map();
+  mkdirSync(join(imagens, "cadernos"), { recursive: true });
+  for (const a of doKit) {
+    if (!paginas.has(a.id)) continue;
+    const arq = createHash("sha1").update(a.id).digest("hex").slice(0, 14) + ".webp";
+    try { await sharp(paginas.get(a.id)).webp({ quality: 80 }).toFile(join(imagens, "cadernos", arq)); imagemDe.set(a.id, arq); } catch (e) { avisos.push(`${a.cam}/${a.n}: primeira página: ${e.message}`); }
+  }
+  const semPagina = doKit.filter((a) => !imagemDe.has(a.id)).length;
+  if (semPagina) avisos.push(`${semPagina} PDFs dos kits ainda sem imagem da primeira página (aparece a capa do livro)`);
+  for (const a of arquivos.filter((x) => /^Cadernos pedagógicos /.test(x.cam) && !ehPdf(x))) avisos.push(`${a.cam}/${a.n}: não é PDF, não entra no kit`);
+  gravar("drive-indice.json", { lidoEm: foto.lidoEm, arquivos: arquivos.map((a) => (imagemDe.has(a.id) ? [a.cam, a.n, imagemDe.get(a.id)] : [a.cam, a.n])) });
 
   /* Personagens */
   const pers = lerCsv(readFileSync(join(dados, "personagens.csv"), "utf8"));
@@ -144,20 +190,25 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
   gravar("traducoes.json", traducoes);
 
   /* Para imprimir */
-  const pdfs = em("Materiais infantis para imprimir").filter((a) => a.tipo === "application/pdf");
+  const pdfs = paraImprimir;
   if (pdfs.length) {
     const lista = ler("imprimir.json").filter((m) => pdfs.some((a) => a.n === m.drive));
     const capas = em("Capas materiais infantis").filter(ehImagem);
     for (const a of pdfs.filter(mudou)) {
       let m = lista.find((x) => x.drive === a.n);
-      const titulo = semExt(a.n).replace(/[_-]+/g, " ").trim(), arq = m?.arquivo || `${chave(titulo)}.pdf`;
+      // "Capa Um dia na escola" é a capa de "Sara_Um_dia_na_escola.pdf"
+      const c = parecido(capas, limpo(a.n), (x) => limpo(x.n));
+      const igual = c && chave(limpo(c.n)) === chave(limpo(a.n));
+      const titulo = limpo(igual ? c.n : a.n), arq = m?.arquivo || `${chave(titulo)}.pdf`;
       if (!(await tentar(a, (b) => {
         if (b.subarray(0, 5).toString() !== "%PDF-") throw new Error("não é um PDF");
         mkdirSync(join(publicos, "imprimir"), { recursive: true }); writeFileSync(join(publicos, "imprimir", arq), b);
       }))) continue;
       if (!m) lista.push((m = { titulo, tipo: "Para imprimir", arquivo: arq, capa: "", drive: a.n }));
-      const c = capas.find((x) => chave(semExt(x.n)) === chave(semExt(a.n)));
-      if (c && (await tentar(c, (b) => emWebp(b, "imprimir", `${chave(titulo)}.webp`)))) m.capa = `${chave(titulo)}.webp`;
+      const capa = `${chave(titulo)}.webp`;
+      if (c && (await tentar(c, (b) => emWebp(b, "imprimir", capa)))) m.capa = capa;
+      else if (!m.capa && paginas.has(a.id)) { await emWebp(paginas.get(a.id), "imprimir", capa); m.capa = capa; }
+      if (!m.capa) avisos.push(`${a.cam}/${a.n}: sem capa`);
     }
     gravar("imprimir.json", lista);
   }
@@ -196,7 +247,7 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
     if (/spreadsheetml|google-apps\.spreadsheet/.test(a.tipo) && /livro|catalogo/.test(chave(semExt(a.n)))) {
       await tentar(a, (b) => {
         const [cab, ...resto] = linhas(b), col = (re) => cab.findIndex((c) => re.test(chave(c)));
-        const t = col(/^titul|^title|^titre|^titel/), x = col(/texto|resum|text|present/), i = col(/idade|edad|faixa|age|alter/);
+        const t = col(/titul|title|titre|titel/), x = col(/text|resum|present|descri|beschreib|summary/), i = col(/idade|edad|faixa|\bage|alter/);
         if (t < 0 || x < 0) throw new Error("a primeira linha precisa ter as colunas título e texto");
         const q = chave(a.n), lingua = /espan|spanish/.test(q) ? "es" : /ingl|english/.test(q) ? "en" : /franc|french/.test(q) ? "fr" : /alem|deutsch|german/.test(q) ? "de" : "pt";
         for (const l of resto.filter((r) => r[t] && r[x])) {
@@ -248,6 +299,9 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
   gravar("resumos-traducoes.json", resumos);
   writeFileSync(join(dados, "personagens.csv"), csv(pers));
   writeFileSync(join(dados, "livros.csv"), csv(livros));
+
+  // Guarda só o que esta publicação usou
+  if (cache) for (const f of readdirSync(cache)) if (!usados.has(f)) rmSync(join(cache, f), { force: true });
 
   console.log(`Drive: ${arquivos.length} arquivos na pasta, ${feitos.length} novos ou mudados`);
   feitos.forEach((f) => console.log("  +", f));

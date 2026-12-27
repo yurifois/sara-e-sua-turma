@@ -1,16 +1,15 @@
 ---
 // Material do professor, um cartão por livro. modo "kit": orientações, caderno do professor e gabarito.
 // modo "atividades": caderno do aluno. Baixar pede um cadastro (uma vez por aparelho).
-import { Image } from "astro:assets";
+import Capa from "./Capa.astro";
 import Bandeiras from "./Bandeiras.astro";
 import { kits } from "../lib/materiais";
 import { chave, CONTATO, LINGUAS } from "../lib/conteudo";
 
 interface Props { modo: "kit" | "atividades"; titulo: string; texto: string }
 const { modo, titulo, texto } = Astro.props;
-const NOMES = { orientacoes: "Orientações pedagógicas", professor: "Caderno do professor", gabarito: "Gabarito comentado", atividades: "Caderno de atividades", extra: "Caderno extra" } as const;
-const ordem = modo === "kit" ? (["orientacoes", "professor", "gabarito"] as const) : (["atividades", "extra"] as const);
-const lista = kits.filter((k) => ordem.some((t) => k.tipos.includes(t)));
+const ordem: string[] = modo === "kit" ? ["orientacoes", "professor", "gabarito", "outro"] : ["atividades", "extra"];
+const lista = kits.map((k) => ({ ...k, docs: k.docs.filter((d) => ordem.includes(d.tipo)).sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo)) })).filter((k) => k.docs.length);
 const linguas = LINGUAS.map((l) => l.id).filter((id) => lista.some((k) => k.lingua === id));
 const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
 ---
@@ -36,13 +35,14 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
     {lista.map((k, i) => (
       <li class={`kit kit--${cores[i % cores.length]}`} data-lingua={k.lingua} data-busca={chave(k.titulo).replace(/-/g, " ")} hidden={k.lingua !== "pt"}>
         <div class="kit__capa">
-          {k.capa ? <Image src={k.capa} alt="" width={240} densities={[1, 1.5]} /> : <span class="kit__sem">{k.titulo}</span>}
+          {k.capa ? <Capa src={k.capa} widths={[240, 360]} sizes="(max-width: 520px) 104px, (max-width: 1100px) 40vw, 260px" /> : <span class="kit__sem">{k.titulo}</span>}
         </div>
         <h2>{k.titulo}</h2>
         <ul class="kit__docs">
-          {ordem.filter((t) => k.tipos.includes(t)).map((t) => (
-            <li><button type="button" data-baixar data-lingua-doc={k.lingua} data-titulo={k.titulo} data-tipo={t} data-doc={NOMES[t]}>
-              <span>{NOMES[t]}</span><span class="kit__seta" aria-hidden="true"></span>
+          {k.docs.map((d) => (
+            <li><button type="button" data-baixar data-titulo={k.titulo} data-pasta={d.pasta} data-arquivo={d.arquivo} data-doc={d.nome}>
+              {d.capa && <span class="kit__pagina"><Capa src={d.capa} razao={5 / 7} widths={[62, 124, 186]} sizes="62px" /></span>}
+              <span class="kit__nome">{d.nome}</span><span class="kit__seta" aria-hidden="true"></span>
             </button></li>
           ))}
         </ul>
@@ -100,7 +100,7 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
     dizer(`Preparando ${p.doc!.toLowerCase()} de "${p.titulo}"…`, true);
     const demora = window.setTimeout(() => dizer("Quase lá! Este arquivo é grande e pode levar meio minuto.", true), 9000);
     try {
-      const r = await chamar<{ nome: string; pdf: string }>({ acao: "baixar", passe, lingua: p.linguaDoc, titulo: p.titulo, tipo: p.tipo });
+      const r = await chamar<{ nome: string; pdf: string }>({ acao: "baixar", passe, pasta: p.pasta, arquivo: p.arquivo });
       const bytes = Uint8Array.from(atob(r.pdf), (c) => c.charCodeAt(0));
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
       const a = Object.assign(document.createElement("a"), { href: url, download: r.nome });
@@ -156,7 +156,6 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
   .kit--amarelo { background: var(--amarelo); } .kit--azul { background: #c9edff; } .kit--verde { background: #c5f6d8; }
   .kit--rosa { background: #ffd1e6; } .kit--laranja { background: #ffdcb8; }
   .kit__capa { border: 3px solid var(--noite); border-radius: 16px; overflow: hidden; background: #fff; }
-  .kit__capa img { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .kit__sem { display: grid; place-items: center; aspect-ratio: 1; padding: 14px; text-align: center; font: 800 22px/1.1 var(--display); }
   .kit h2 { font-size: 22px; line-height: 1.1; }
   .kit__docs { display: grid; gap: 8px; }
@@ -164,6 +163,9 @@ const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];
     display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 46px; padding: 6px 8px 6px 14px; text-align: left; cursor: pointer;
     background: #fff; color: var(--noite); border: 3px solid var(--noite); border-radius: 14px; font: 700 15px/1.15 var(--texto); transition: background .2s, color .2s;
   }
+  .kit__docs button:has(.kit__pagina) { padding: 7px 8px 7px 7px; }
+  .kit__pagina { flex: 0 0 62px; border: 2px solid var(--noite); border-radius: 8px; overflow: hidden; background: #fff; }
+  .kit__nome { flex: 1; min-width: 0; overflow-wrap: break-word; }
   .kit__docs button:hover { background: var(--noite); color: #fff; }
   .kit__seta { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--rosa); position: relative; }
   .kit__seta::before { content: ""; position: absolute; left: 12.5px; top: 6px; width: 3px; height: 11px; background: #fff; }

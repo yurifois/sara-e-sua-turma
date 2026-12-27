@@ -13,7 +13,7 @@ import parceiros from "../../data/parceiros.json";
 const mae = imagem("personagens", "mae-de-sara-adulta.webp");
 const sara = imagem("personagens", "sara.webp");
 const linguas = 1 + new Set(traducoes.map((t) => t.lingua)).size;
-const comAtividade = kits.filter((k) => k.tipos.includes("atividades")).length;
+const comAtividade = kits.filter((k) => k.docs.some((d) => d.tipo === "atividades")).length;
 const listas = await playlistsDoCanal("professor");
 const conversas = [
   { n: 1, titulo: "Uma aula que começa com uma história" },
