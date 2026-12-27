@@ -144,7 +144,7 @@ Pasta: **Sara e sua turma > Materiais infantis para imprimir**
 3. **Antes de enviar o PDF**, coloque a capa dele na pasta **Capas materiais infantis**. A capa é uma imagem com o mesmo nome: "Caderno de desenhos.jpg".
 4. Agora envie o PDF para a pasta Materiais infantis para imprimir.
 
-Ele aparece na página **Para imprimir**. Sem a capa, o material aparece do mesmo jeito, só que sem imagem.
+Ele aparece na página **Para imprimir**. Sem a capa, o site mostra a primeira página do próprio PDF.
 
 ### Escrever ou mudar um texto
 
