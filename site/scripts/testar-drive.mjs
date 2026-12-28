@@ -165,6 +165,8 @@ for (const [t, n, tipo] of [
   ["Sara goes to Japan", "Japan_answers.pdf", "gabarito"], ["Sara goes to Japan", "Japan_student.pdf", "atividades"], ["Sara goes to Japan", "Japan_guidelines.pdf", "orientacoes"], ["The Nerds", "The_Nerds_Activities.pdf", "atividades"], ["Grandma Zoé", "Teacher_Guide.pdf", "professor"],
   ["Le refuge", "Refuge_Orientations.pdf", "orientacoes"], ["Le refuge", "Refuge_Activites.pdf", "atividades"], ["Le refuge", "Refuge_Corrige.pdf", "gabarito"], ["Le chaton de Sara", "01_guide_pedagogique.pdf", "orientacoes"], ["Le chaton de Sara", "03_cahier_eleve.pdf", "atividades"],
   ["Saras käetzchen", "Saras_Kaetzchen_Leitfaden.pdf", "orientacoes"], ["Saras käetzchen", "Saras_Kaetzchen_Handbuch.pdf", "professor"], ["Saras käetzchen", "Saras_Kaetzchen_Loesungen.pdf", "gabarito"], ["Saras käetzchen", "Saras_Kaetzchen_Arbeitsheft.pdf", "atividades"],
+  // Nomes de 28/12/2026
+  ["Die Zuflucht", "02_Lehrerhandbuch.pdf", "professor"], ["Die Zuflucht", "03_Arbeitsheft.pdf", "atividades"], ["Die Zuflucht", "04_Loesungen.pdf", "gabarito"], ["Sara goes to the beach", "04_Annotated_Answer_Key.pdf", "gabarito"],
   ["The trap", "Bonus.pdf", "outro"],
 ]) { assert.equal(classificar(t, n), tipo, n); pares++; }
 assert.equal(classificar("A decisão de Ágatha", "03_Caderno_do_Estudante_Sara_vai_ao_Japao.pdf"), null);

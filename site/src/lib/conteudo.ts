@@ -100,7 +100,7 @@ const daLoja: Livro[] = loja.filter(ehPortugues).filter((p) => !tirados.has(chav
   // O texto que a equipe escreveu no Drive vale mais que o da loja
   const resumo = r?.resumo_drive || p.descricao || r?.resumo || "";
   return {
-    id: r?.id || p.id, numero: 0, titulo: p.nome, resumo, linkCompra: p.link, naLoja: true,
+    id: r?.id || p.id, numero: 0, titulo: p.nome.replace(/^E de menino/, "É de menino"), resumo, linkCompra: p.link, naLoja: true,
     capa: (r?.capa_drive ? imagem("capas", r.arquivo_capa) : undefined) || imagem("loja", p.capa) || (r ? imagem("capas", r.arquivo_capa) : undefined),
     ordem: Number(r?.ordem) || 500, personagens: citados(resumo, r?.personagens || ""),
     revisar: false, paginas: p.paginas, idioma: "Português", idade: r?.faixa_etaria || "",
@@ -144,15 +144,16 @@ const resumosFora = resumosJson as { lingua: Lingua; titulo: string; resumo: str
 function comTexto(titulo: string, lingua: Lingua) {
   const r = resumosFora.filter((x) => x.lingua === lingua).map((x) => ({ x, n: semelhanca(x.titulo, titulo) })).sort((a, b) => b.n - a.n)[0];
   const ok = r && r.n >= 0.6 ? r.x : undefined;
-  return { id: `${lingua}-${chave(titulo)}`, resumo: ok?.resumo || "", idade: ok?.idade || "" };
+  // O título certo é o da planilha da equipe: a loja escreve "Saras kitten", e a pasta pode ter erro. O endereço da página não muda.
+  return { id: `${lingua}-${chave(titulo)}`, titulo: ok?.titulo || titulo, resumo: ok?.resumo || "", idade: ok?.idade || "" };
 }
 const traducoesLoja: Traducao[] = loja.filter((p) => !ehPortugues(p)).map((p) => ({
-  titulo: p.nome, link: p.link, capa: imagem("loja", p.capa), lingua: linguaDaLoja(p.idioma), paginas: p.paginas,
+  link: p.link, capa: imagem("loja", p.capa), lingua: linguaDaLoja(p.idioma), paginas: p.paginas,
   ...comTexto(p.nome, linguaDaLoja(p.idioma)),
 }));
 // Capas em outra língua que chegaram pelo Drive e ainda não estão na loja (escritas pelo sync)
 const traducoesDrive: Traducao[] = (traducoesJson as { titulo: string; arquivo: string; lingua: Lingua }[]).map((t) => ({
-  titulo: t.titulo, link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua, paginas: "", ...comTexto(t.titulo, t.lingua),
+  link: "", capa: imagem("capas", t.arquivo), lingua: t.lingua, paginas: "", ...comTexto(t.titulo, t.lingua),
 }));
 // O mesmo livro na loja e no Drive é um só: vale o link da loja com a capa que a equipe mandou
 const doDrive = (l: Traducao) => traducoesDrive.find((d) => d.lingua === l.lingua && semelhanca(d.titulo, l.titulo) >= 0.6);

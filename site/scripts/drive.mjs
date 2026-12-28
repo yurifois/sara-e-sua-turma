@@ -254,7 +254,7 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
           const idade = i < 0 ? "" : l[i] || "";
           if (lingua !== "pt") {
             const r = resumos.find((y) => y.lingua === lingua && chave(y.titulo) === chave(l[t]));
-            if (r) Object.assign(r, { resumo: l[x], idade }); else resumos.push({ lingua, titulo: l[t], resumo: l[x], idade });
+            if (r) Object.assign(r, { titulo: l[t], resumo: l[x], idade }); else resumos.push({ lingua, titulo: l[t], resumo: l[x], idade });
             continue;
           }
           const p = parecido(ptLoja, l[t], (y) => y.nome);

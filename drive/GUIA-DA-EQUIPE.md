@@ -118,7 +118,7 @@ Pasta: **Sara e sua turma > Cadernos pedagógicos em português** (ou espanhol, 
 Cada livro tem a sua pasta, e dentro dela ficam os PDFs daquele livro.
 
 1. Entre na pasta da língua certa.
-2. Veja se já existe uma pasta com o título do livro. Se não existir, crie uma com o título igual ao da capa. É assim que o site sabe qual capa mostrar.
+2. Veja se já existe uma pasta com o título do livro. Se não existir, crie uma com o título igual ao da capa. É assim que o site sabe qual capa mostrar. Se escapar um erro pequeno no nome da pasta, o site mostra o título certo, o da lista de livros.
 3. Entre na pasta do livro e envie os PDFs.
 4. Confira os nomes. O site descobre o que é cada PDF pelo nome:
 
@@ -129,7 +129,7 @@ Cada livro tem a sua pasta, e dentro dela ficam os PDFs daquele livro.
 | Respostas | Gabarito comentado.pdf | Solucionario comentado.pdf |
 | Atividades do aluno | Caderno de Atividades.pdf | Cuaderno de actividades.pdf |
 
-Pode ter o título do livro na frente, como "El intruso - Cuaderno del docente.pdf". O que não pode é um nome que não diz o que é, como "versão final.pdf": esse o site ignora.
+Pode ter o título do livro na frente, como "El intruso - Cuaderno del docente.pdf". Um nome que não diz o que é, como "versão final.pdf", aparece no site assim mesmo, com esse nome. Em inglês, use Pedagogical Guidelines, Teacher's Guide, Annotated Answer Key e Student Activity Book. Em francês, Orientations pédagogiques, Cahier de l'enseignant, Corrigé commenté e Cahier d'activités. Em alemão, Leitfaden, Lehrerhandbuch, Lösungen e Arbeitsheft. Só PDF entra no kit: a imagem da capa do caderno, em JPG, não vale como material.
 
 As orientações, o caderno do professor e o gabarito aparecem no **Kit do professor**. As atividades aparecem em **Cadernos de atividades**. Se faltar um dos quatro, tudo bem: o site mostra os que tiver.
 
@@ -253,8 +253,8 @@ A regra é simples: o que já está no site não muda de nome. É pelo nome que 
 | Pasta da lista de links | Não | O site não acha a pasta. O conteúdo dela pode sumir ou o site inteiro para de atualizar |
 | Imagem de personagem | Não | O personagem sai, e entra outro no lugar, sem a história |
 | Capa de livro | Não | O livro sai, e entra outro no lugar, sem o resumo e sem o botão de comprar |
-| Pasta de um livro, nos cadernos | Só para corrigir | O título muda no Kit do professor. Se ficar diferente do título do livro, a capa pode não aparecer |
-| PDF do professor | Só se continuar dizendo o que é | Com um nome como "final.pdf", o PDF some do site |
+| Pasta de um livro, nos cadernos | Só para corrigir | Pode corrigir a escrita sem medo. O site mostra o título da lista de livros. Só não troque por um título diferente, porque a capa pode não aparecer |
+| PDF do professor | Só se continuar dizendo o que é | Com um nome como "final.pdf", o PDF aparece com esse nome, fora do lugar dele |
 | PDF para imprimir | Só para corrigir | O nome muda no site. Mude também o nome da capa, igual ao do PDF |
 | Documento de Textos do site | Não | O site volta a mostrar o texto antigo |
 | Planilha de cadastros e as abas dela | Não | O site pode parar de gravar os cadastros |

@@ -35,7 +35,9 @@ for (const [caminho, arquivo, pagina] of indice.arquivos as [string, string, str
   if (!tipo) continue;
   let k = porPasta.get(`${lingua}/${titulo}`);
   if (!k) {
-    k = { id: `${lingua}-${chave(titulo)}`, titulo: titulo.replace(/\s+/g, " "), lingua, capa: livroDe(titulo, lingua)?.capa, docs: [] };
+    // Vale o título do livro, não o nome da pasta ("Um gran lio" aparece como "Un gran lío")
+    const livro = livroDe(titulo, lingua);
+    k = { id: `${lingua}-${chave(titulo)}`, titulo: livro?.titulo || titulo.replace(/\s+/g, " "), lingua, capa: livro?.capa, docs: [] };
     porPasta.set(`${lingua}/${titulo}`, k);
   }
   const repetidos = k.docs.filter((d) => d.tipo === tipo).length;
@@ -48,6 +50,7 @@ for (const [caminho, arquivo, pagina] of indice.arquivos as [string, string, str
 export const kits: Kit[] = [...porPasta.values()].sort((a, b) => a.titulo.localeCompare(b.titulo, "pt"));
 
 for (const k of kits) {
+  if (kits.some((o) => o !== k && o.lingua === k.lingua && o.titulo === k.titulo)) console.warn(`[material] duas pastas para o mesmo livro: ${k.titulo}`);
   if (!k.capa) console.warn(`[material] sem capa de livro parecida: ${k.titulo}`);
   for (const d of k.docs) if (d.tipo === "outro") console.warn(`[material] tipo não reconhecido, aparece com o próprio nome: ${d.pasta}/${d.arquivo}`);
 }
