@@ -69,6 +69,9 @@ por("Capas materiais infantis", "Capa Brincando no Condomínio.jpg", "image/jpeg
 por("Materiais infantis para imprimir", "Sara_Sem_capa.pdf", PDF, pdfNovo, HOJE);
 por("Cadernos pedagógicos em alemão/Die zuflucht", "01_Leitfaden.pdf", PDF, pdfNovo, HOJE);
 por("Cadernos pedagógicos em alemão/Die zuflucht", "02_Lehrerhandbuch_Cover(1).jpg", "image/jpeg", boneco, HOJE);
+// 28/12/2026: a mesma pasta também na raiz do site, com um PDF que faltava e um repetido
+nos.set("gemea", { id: "gemea", name: "Cadernos pedagógicos em alemão", mimeType: PASTA, parents: ["extra"] }); nos.set("gemea2", { id: "gemea2", name: "Die zuflucht", mimeType: PASTA, parents: ["gemea"] });
+for (const n of ["01_Leitfaden.pdf", "03_Arbeitsheft.pdf"]) nos.get(por("Cadernos pedagógicos em alemão/Die zuflucht", n, PDF, pdfNovo, HOJE)).parents = ["gemea2"];
 por("", "Catalogo_English.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx({ planilha: [["Book title", "Book description", "Recommended age"], ["The trap", "English text.", "8 to 12 years"]] }), HOJE);
 por("", "Catalogo_Deutsch.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", docx({ planilha: [["Buchtitel", "Buchbeschreibung", "Empfohlenes Alter"], ["Die Zuflucht", "Deutscher Text.", "ab 7 Jahren"]] }), HOJE);
 por("Parceiros", "Árvore.png", "image/png", await sharp(boneco).png().toBuffer(), HOJE);
@@ -197,6 +200,7 @@ assert.deepEqual(j("traducoes.json"), [{ titulo: "Un nouveau livre", arquivo: "f
 const imp = j("imprimir.json"), doPdf = (n) => imp.find((m) => m.drive === n);
 assert.equal(doPdf("Caderno de desenhos.pdf").capa, "caderno-de-desenhos.webp"); assert.deepEqual([doPdf("Sara_Brincando_no_condominio.pdf").titulo, doPdf("Sara_Brincando_no_condominio.pdf").capa], ["Brincando no Condomínio", "brincando-no-condominio.webp"]);
 assert.equal(doPdf("Sara_Sem_capa.pdf").capa, "sem-capa.webp"); assert.ok(imp.every((m) => m.capa), "todo material tem capa");
+assert.deepEqual(j("drive-indice.json").arquivos.filter(([c]) => c.endsWith("Die zuflucht")).map(([, n]) => n).filter((n) => /pdf$/.test(n)).sort(), ["01_Leitfaden.pdf", "03_Arbeitsheft.pdf"], "pasta gêmea soma, sem repetir");
 const kitDe = j("drive-indice.json").arquivos.find(([, n]) => n === "01_Leitfaden.pdf"); assert.ok(existsSync(join(imagens, "cadernos", kitDe[2])), "primeira página do PDF");
  assert.ok(existsSync(join(publicos, "imprimir", "caderno-de-desenhos.pdf")));
 assert.equal(j("parceiros.json").length, 4); assert.equal(j("parceiros.json")[0].logo, "arvore.webp"); assert.deepEqual(j("presskit.json").map((p) => p.arquivo), ["release-da-colecao.pdf"]);

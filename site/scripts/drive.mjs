@@ -109,7 +109,9 @@ export async function aplicarDrive({ url, segredo, gancho, dados, imagens, publi
   };
 
   const foto = ler("drive-indice.json");
-  const { arquivos } = await pedir({ acao: "indice", gancho });
+  const { arquivos: todos } = await pedir({ acao: "indice", gancho });
+  // O mesmo PDF nas duas pastas do Drive (a da equipe e a do site) aparece uma vez só
+  const jaVi = new Set(), arquivos = todos.filter((a) => a.tipo !== "application/pdf" || (!jaVi.has(`${a.cam}/${a.n}`) && jaVi.add(`${a.cam}/${a.n}`)));
   if (arquivos.length < foto.arquivos.length * 0.6) {
     throw new Error(`O Drive mostrou só ${arquivos.length} arquivos (eram ${foto.arquivos.length}). Pasta movida ou sem acesso? Não vou esvaziar o site.`);
   }
