@@ -1,6 +1,6 @@
 ---
-// Material do professor, um cartão por livro. modo "kit": orientações, caderno do professor e gabarito.
-// modo "atividades": caderno do aluno. Baixar pede um cadastro (uma vez por aparelho).
+// Material do professor, um cartão por livro. modo "kit": orientações, caderno do professor, gabarito e caderno extra.
+// modo "atividades": caderno do aluno e caderno extra. Baixar pede um cadastro (uma vez por aparelho).
 import Capa from "./Capa.astro";
 import Bandeiras from "./Bandeiras.astro";
 import { kits } from "../lib/materiais";
@@ -8,7 +8,7 @@ import { chave, CONTATO, LINGUAS } from "../lib/conteudo";
 
 interface Props { modo: "kit" | "atividades"; titulo: string; texto: string }
 const { modo, titulo, texto } = Astro.props;
-const ordem: string[] = modo === "kit" ? ["orientacoes", "professor", "gabarito", "outro"] : ["atividades", "extra"];
+const ordem: string[] = modo === "kit" ? ["orientacoes", "professor", "gabarito", "extra", "outro"] : ["atividades", "extra"];
 const lista = kits.map((k) => ({ ...k, docs: k.docs.filter((d) => ordem.includes(d.tipo)).sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo)) })).filter((k) => k.docs.length);
 const linguas = LINGUAS.map((l) => l.id).filter((id) => lista.some((k) => k.lingua === id));
 const cores = ["amarelo", "azul", "verde", "rosa", "laranja"];

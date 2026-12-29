@@ -40,10 +40,12 @@ for (const [caminho, arquivo, pagina] of indice.arquivos as [string, string, str
     k = { id: `${lingua}-${chave(titulo)}`, titulo: livro?.titulo || titulo.replace(/\s+/g, " "), lingua, capa: livro?.capa, docs: [] };
     porPasta.set(`${lingua}/${titulo}`, k);
   }
+  // "X_Caderno_Extra_Alfabeto_Manual_de_Libras.pdf" aparece como "Caderno extra: Alfabeto Manual de Libras"
+  const assunto = tipo === "extra" ? arquivo.replace(/\.pdf$/i, "").replace(/[_\s]+/g, " ").match(/\bextra\b[\s:-]*(.+)$/i)?.[1] : undefined;
   const repetidos = k.docs.filter((d) => d.tipo === tipo).length;
   k.docs.push({
     tipo, pasta: caminho, arquivo, capa: pagina ? imagem("cadernos", pagina) : undefined,
-    nome: tipo === "outro" ? arquivo.replace(/\.pdf$/i, "").replace(/[_\s]+/g, " ") : NOMES[tipo] + (repetidos ? ` ${repetidos + 1}` : ""),
+    nome: tipo === "outro" ? arquivo.replace(/\.pdf$/i, "").replace(/[_\s]+/g, " ") : NOMES[tipo] + (assunto ? `: ${assunto}` : repetidos ? ` ${repetidos + 1}` : ""),
   });
 }
 
