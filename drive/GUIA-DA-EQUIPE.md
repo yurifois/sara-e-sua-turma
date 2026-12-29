@@ -160,7 +160,7 @@ Cada assunto fica em um documento, com um destes nomes exatos:
 | Autora | O texto sobre a Gisele |
 | Coleção | O texto de como surgiu a coleção |
 
-Para criar um deles:
+O documento Livros já está criado, com os títulos dos livros que ainda não têm texto. É só escrever embaixo de cada título. Para criar um dos outros:
 
 1. Entre na pasta Textos do site.
 2. Clique em **Novo** e depois em **Documentos Google**. Também serve um arquivo do Word.

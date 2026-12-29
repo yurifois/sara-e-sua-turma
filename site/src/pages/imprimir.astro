@@ -3,10 +3,11 @@
 import Base from "../layouts/Base.astro";
 import Capa from "../components/Capa.astro";
 import SaraOlhos from "../components/SaraOlhos.astro";
-import { imagem } from "../lib/conteudo";
+import { chave, imagem } from "../lib/conteudo";
 import imprimir from "../data/imprimir.json";
 
-const breve = ["Caderno de desenhos", "Caderno de colagens"];
+// Some da lista de "Em breve" quando o PDF chega ao Drive
+const breve = ["Caderno de desenhos", "Caderno de colagens"].filter((b) => !imprimir.some((m) => chave(m.titulo) === chave(b)));
 ---
 <Base titulo="Para imprimir | Sara e Sua Turma" descricao="Recorte, vista e brinque com a Sara, a família e a turma: material gratuito para imprimir.">
   <section class="imp">
@@ -32,9 +33,9 @@ const breve = ["Caderno de desenhos", "Caderno de colagens"];
         );
       })}
     </ul>
-    <ul class="wrap imp__breve">
+    {breve.length > 0 && <ul class="wrap imp__breve">
       {breve.map((b) => <li><b>{b}</b><span>Em breve</span></li>)}
-    </ul>
+    </ul>}
   </section>
 </Base>
 

@@ -84,7 +84,7 @@ const resumoCurto = livro.resumo.length > 155 ? livro.resumo.slice(0, 152).trimE
   .livro__texto { display: grid; gap: 20px; align-content: start; }
   .trilha { display: flex; flex-wrap: wrap; gap: 10px; font: 700 15px var(--display); }
   .livro h1 { font-size: clamp(40px, 5vw, 80px); max-width: 14ch; }
-  .livro__resumo { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 46ch; font-weight: 600; }
+  .livro__resumo { white-space: pre-line; font-size: clamp(18px, 1.5vw, 22px); line-height: 1.5; max-width: 46ch; font-weight: 600; }
   .livro__ficha { font: 800 15px var(--display); text-transform: uppercase; letter-spacing: .05em; }
   .livro__turma { display: grid; gap: 10px; }
   .livro__turma ul { display: flex; flex-wrap: wrap; gap: 14px; }
